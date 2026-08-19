@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/backend.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -108,7 +114,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
 <span class="k">def</span><span class="w"> </span><span class="nf">Senior</span><span class="p">():</span>
     <span class="k">return</span> <span class="n">Student</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="n">STUDENT</span><span class="o">.</span><span class="n">SENIOR</span><span class="p">)</span>
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">foo</span><span class="p">():</span>
     <span class="c1"># constructor</span>
@@ -120,7 +125,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="c1"># destructor</span>
     <span class="n">util_obj</span><span class="o">.</span><span class="n">delete</span><span class="p">()</span>
 </code></pre></div>
-
 <p>fixture에는 scope이란 용어로 테스트간 공유되는 범위를 지정할 수 있습니다.</p>
 <p>scope에 따라 범위기준으로 fixture가 재활용될지, 다시 생성할 지 결정됩니다.</p>
 <p><strong>scope</strong>:</p>
@@ -136,7 +140,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="c1"># global initialization here</span>
     <span class="o">...</span>
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 <span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="s1">&#39;class&#39;</span><span class="p">)</span>
@@ -157,7 +160,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="k">def</span><span class="w"> </span><span class="nf">test_case2</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">pass</span>
 </code></pre></div>
-
 <p><strong>reference</strong>:</p>
 <p>테스트가 fixture를 사용하는법은 아래와 같습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
@@ -168,7 +170,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="nb">print</span><span class="p">(</span><span class="n">foo</span><span class="p">)</span>
     <span class="c1"># &#39;Hello&#39; 출력</span>
 </code></pre></div>
-
 <p>fixture는 꼭 같은 module서 정의될 필요 없습니다.</p>
 <p>다른 모듈에서 정의 후 import 후 사용 가능합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># 위치: foo.py</span>
@@ -176,7 +177,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
 <span class="k">def</span><span class="w"> </span><span class="nf">foo</span><span class="p">():</span>
     <span class="k">return</span> <span class="s1">&#39;Hello&#39;</span>
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="c1"># 위치: bar.py</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">foo</span> <span class="n">impor</span> <span class="n">foo</span>
 
@@ -184,7 +184,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="nb">print</span><span class="p">(</span><span class="n">foo</span><span class="p">)</span>
     <span class="c1"># &#39;Hello&#39; 출력</span>
 </code></pre></div>
-
 <p>pytest는 hook이나 공용 fixture를 명시 할 수 있는 특별 모듈이 있습니다.</p>
 <p><code>conftest.py</code>이름의 파일 아래 모든 모듈은 import없이 해당 파일 내 모든 fixture 접근이 가능합니다. 이를 fixture discovery라고 합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># 위치: tests/conftest.py</span>
@@ -194,7 +193,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
 <span class="k">def</span><span class="w"> </span><span class="nf">foo</span><span class="p">():</span>
     <span class="k">return</span> <span class="s1">&#39;foo&#39;</span>
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="c1"># 위치: tests/bar.py</span>
 <span class="c1"># import 불필요</span>
 
@@ -202,7 +200,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="nb">print</span><span class="p">(</span><span class="n">foo</span><span class="p">)</span>
     <span class="c1"># &#39;foo&#39; 출력</span>
 </code></pre></div>
-
 <p>conftest.py파일을 root directory에 지정 시 해당 파일 내 모든 hook이나 fixture는 모든 테스트에 적용됩니다. hook function에 관한 내용은 아래 설명 참고 바랍니다.</p>
 <p><strong>autouse</strong>:</p>
 <p>autouse는 fixture를 reference할 수 있는 모든 test에 별도 각각 명시할 필요 없이 자동으로 적용됩니다.</p>
@@ -215,7 +212,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
 <span class="k">def</span><span class="w"> </span><span class="nf">foo</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;foo&#39;</span><span class="p">)</span>
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="c1"># 위치: tests/app/test_app.py</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_bar</span><span class="p">():</span>
@@ -223,7 +219,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;bar&#39;</span><span class="p">)</span>
     <span class="c1"># &#39;bar&#39; 출력</span>
 </code></pre></div>
-
 <p>scope이 session이고 autouse=True 일시 모든 접근가능한 테스트에 해당 fixture가 자동 적용되면서 공유되어 singleton 같은 효과를 얻을 수 있습니다. 단 database관련 singleton화는 transaction에 의해 영향을 받아  이슈가 발생할 수 있습니다(test와 transaction관련은 아래 참고).</p>
 <h3>mark</h3>
 <p>pytest.mark기능은 테스트에 커스텀 특징을 설정할 수 있습니다.</p>
@@ -234,7 +229,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="c1"># foo fixture starts here</span>
     <span class="o">...</span>
 </code></pre></div>
-
 <p><strong>pytest.mark.skip:</strong></p>
 <p>테스트코드를 유지한체 실행 시 테스트를 생략할 수 있습니다</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">skip</span><span class="p">(</span><span class="n">reason</span><span class="o">=</span><span class="s1">&#39;호환성 이슈&#39;</span><span class="p">)</span>
@@ -242,7 +236,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="c1"># skipped during test run</span>
     <span class="o">...</span>
 </code></pre></div>
-
 <p><strong>pytest.mark.parametrize:</strong></p>
 <p>동일 테스트를 다른 파라미터 조건으로 테스트 케이스 생성이 가능합니다</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
@@ -252,7 +245,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="c1"># True == True 와 False == False 두 테스트가 실행 됨</span>
     <span class="k">assert</span> <span class="n">cond</span> <span class="o">==</span> <span class="n">expected</span>
 </code></pre></div>
-
 <p><strong>pytest.mark.django_db:</strong></p>
 <p>django ORM을 접근하기 위해 필요한 mark입니다. pytest-django pakcage의 커스텀 mark입니다.</p>
 <p>pytest와 database관련해서는 아래 참고 바람</p>
@@ -261,7 +253,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="n">user</span> <span class="o">=</span> <span class="n">MedicalStaffFactory</span><span class="p">()</span>
     <span class="n">user</span><span class="o">.</span><span class="n">delete</span><span class="p">()</span>
 </code></pre></div>
-
 <h3>assert</h3>
 <p>테스트 함수 내 동작결과가 원하게 동작했는지 실패처리해야할 지를 명시하는 방법입니다.</p>
 <p><strong>기본사용법</strong></p>
@@ -270,7 +261,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="k">assert</span> <span class="kc">True</span> <span class="ow">is</span> <span class="kc">False</span>   <span class="c1"># 실패, test run에서 실패 및 error message</span>
     <span class="k">assert</span> <span class="kc">True</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;reason here&#39;</span>
 </code></pre></div>
-
 <p><strong>exception</strong></p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
@@ -279,7 +269,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">):</span>  <span class="c1"># 성공</span>
         <span class="n">a</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="s1">&#39;a&#39;</span><span class="p">]</span>
 </code></pre></div>
-
 <h3>mocker</h3>
 <p>mocker는 테스트 시 일부 모듈이나 3rd party라이브러리의 행위를 조종할 수 있게 합니다.</p>
 <p>복잡한 내부 로직을 생략하거나, 호출되면 안되는(예시: twilo API 호출) 3rd party 라이브러리를 실제로 호출하지 않고 호출 된걸로 간주하게 하여 기존 코드 수정없이 해당 로직을 테스트 할 수 있습니다.</p>
@@ -314,7 +303,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
             <span class="k">raise</span> <span class="n">AuthenticationError</span><span class="p">(</span><span class="s1">&#39;The reset link is invalid&#39;</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
         <span class="o">...</span>
 </code></pre></div>
-
 <p><strong>함수 호출정보 확인:</strong></p>
 <p>아래 처럼 지정 함수의 호출여부와 어떤 파라미터가 입력 됐는지도 확인 할 수 있습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># 위치: myapp/tests/test_views.py</span>
@@ -351,7 +339,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
         <span class="n">serializer</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">raise_exception</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">serializer</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_200_OK</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>unittest와의 호환성</h3>
 <p>pytest는 기본적으로 python unittest, nose 테스트가 100% 호환됩니다. 테스트 작성을 unittest 사용하고 싶으시면 가능합니다.</p>
 <h3>테스트 discovery</h3>
@@ -363,7 +350,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
 <span class="n">python_files</span> <span class="o">=</span> <span class="n">test</span><span class="o">*.</span><span class="n">py</span>
 <span class="n">python_functions</span> <span class="o">=</span> <span class="n">test</span><span class="o">*</span>
 </code></pre></div>
-
 <p>기본 설정으로는 <code>test*.py</code> 패턴의 파일명 모듈을 자동으로 찾습니다.</p>
 <p>pytest 기본값으로 <code>Test*</code> 패턴의 class를 찾거나 설정으로 <code>test*</code> 패턴의 함수를 찾습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># 위치: myapp/tests/test_serializers.py</span>
@@ -371,7 +357,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
     <span class="k">def</span><span class="w"> </span><span class="nf">test_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user</span><span class="p">):</span>
         <span class="o">...</span>
 </code></pre></div>
-
 <h3>reference</h3>
 <p>최대한 구현된 테스트 범위로 설명을 국한했습니다.</p>
 <p>더 자세한 사용법은 <a href="https://docs.pytest.org/en/latest/index.html">공식문서</a> 참고 부탁드립니다.</p>
@@ -396,14 +381,12 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
         <span class="k">def</span><span class="w"> </span><span class="nf">test_foo</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
                 <span class="n">passs</span>
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="c1"># 모듈 전체 django_db 적용</span>
 <span class="n">pytestmark</span> <span class="o">=</span> <span class="n">pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">django_db</span>
 
 <span class="c1"># test code here</span>
 <span class="o">...</span>
 </code></pre></div>
-
 <h3>기본 실행 설정</h3>
 <p>아래 처럼 디비관련 기본 실행 옵션은 <code>—-reuse-db —-nomigrations</code>입니다.</p>
 <div class="highlight"><pre><span></span><code><span class="p">[</span><span class="n">pytest</span><span class="p">]</span>
@@ -412,12 +395,10 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
 <span class="n">python_files</span> <span class="o">=</span> <span class="n">test</span><span class="o">*.</span><span class="n">py</span>
 <span class="n">python_functions</span> <span class="o">=</span> <span class="n">test</span><span class="o">*</span>
 </code></pre></div>
-
 <p>속도 때문에 test디비를 매번 재생성, 마이그레이션 하지 않고 재사용하고 있습니다.</p>
 <p>혹시 테스트 중 데이터베이스에 남은 데이터가 있어 충돌이 나거나, 마이그레이션에 문제가 있을 경우, 혹은 새로 추가 된 마이그레이션을 적용 하기 위해서는  아래 명령어로 디비 재생성이 필요합니다.</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>pytest<span class="w"> </span>--create-db<span class="w"> </span>--migrations
 </code></pre></div>
-
 <h2>🪨Custom Fixtures</h2>
 <h3>mem_cache : fixture</h3>
 <p>pytest(or unittest)는 cache isolation을 지원하지 않습니다. 즉 redis가 동일하게 사용됩니다.</p>
@@ -451,7 +432,6 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
         <span class="c1"># Assert that the cache key is set correctly</span>
         <span class="k">assert</span> <span class="n">my_instance</span><span class="o">.</span><span class="n">cache_key</span> <span class="o">==</span> <span class="n">key</span>
 </code></pre></div>
-
 <p>위 예제 처럼, 케시를 사용하는 테스트 케이스들은 <code>mem_cache</code> fixutre를 사용하는걸 권장합니다.</p>
 <p>redis 기능이 꼭 필요하다면 테스트 전 후 로 매번 clear를 해주시길 바랍니다.</p>
 <h2>👀code coverage</h2>
@@ -474,11 +454,9 @@ Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발
 <p>테스트 디비를 생성하기 때문에 디비 user의 권한설정이 필요합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="o">&gt;</span><span class="w"> </span><span class="k">GRANT</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">&#39;user&#39;</span><span class="o">@</span><span class="s1">&#39;%&#39;</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="k">GRANT</span><span class="w"> </span><span class="k">OPTION</span><span class="p">;</span><span class="w"> </span><span class="n">FLUSH</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="p">;</span>
 </code></pre></div>
-
 <p><code>requirements..txt</code> 설치</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements..txt
 </code></pre></div>
-
 <h3>기본 테스트</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 기본 실행</span>
 pytest
@@ -490,7 +468,6 @@ pytest<span class="w"> </span>myapp/tests/test_views.py::TestTokenGeneration::te
 <span class="c1"># 멀티 프로세싱 적용</span>
 pytest<span class="w"> </span>-n<span class="w"> </span>auto
 </code></pre></div>
-
 <p>관련 설정파일</p>
 <ul>
 <li>pytest.ini</li>
@@ -500,7 +477,6 @@ pytest<span class="w"> </span>-n<span class="w"> </span>auto
 <p>혹시 테스트 중 데이터베이스 남은데이터가 있어 충돌이 나거나, 마이그레이션에 문제가 있을 경우 혹은 새로 추가된 마이그레이션을 적용 하기 위해서는 아래 명령어로 다시 디비생성이 필요합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="err">$</span><span class="w"> </span><span class="n">pytest</span><span class="w"> </span><span class="c1">--create-db --migrations</span>
 </code></pre></div>
-
 <h3>커버리지 테스트</h3>
 <p>line coverage를 기준으로 합니다. 
 <a href="https://tecoble.techcourse.co.kr/post/2020-10-24-code-coverage/">코드 커버리지 관련브로그</a></p>
@@ -513,7 +489,6 @@ $<span class="w"> </span><span class="nv">pytest</span><span class="w"> </span><
 #<span class="w"> </span><span class="mi">80</span><span class="o">%</span><span class="w"> </span>커버리지<span class="w"> </span>이하<span class="w"> </span>시<span class="w"> </span><span class="k">exit</span><span class="w"> </span><span class="mi">1</span><span class="ss">(</span><span class="nv">fail</span><span class="ss">)</span>,<span class="w"> </span><span class="nv">CICD</span>에서<span class="w"> </span>많이<span class="w"> </span>사용
 $<span class="w"> </span><span class="nv">pytest</span><span class="w"> </span><span class="o">--</span><span class="nv">cov</span><span class="o">=</span>.<span class="w"> </span><span class="o">--</span><span class="nv">cov</span><span class="o">-</span><span class="nv">fail</span><span class="o">-</span><span class="nv">under</span><span class="o">=</span><span class="mi">80</span>
 </code></pre></div>
-
 <h2>⛓️Github Action(CI)</h2>
 <p>github action script로 특정 이벤트 트리거로 자동 테스트를 실행 할 수 있습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Python Tests</span>
@@ -593,6 +568,22 @@ $<span class="w"> </span><span class="nv">pytest</span><span class="w"> </span><
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

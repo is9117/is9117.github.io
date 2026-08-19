@@ -218,7 +218,6 @@
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
 &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;shared_mem_server.c&lt;/li&gt;
 &lt;/ul&gt;
@@ -322,7 +321,6 @@
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
 &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;ipc_client.c&lt;/li&gt;
 &lt;/ul&gt;
@@ -376,7 +374,6 @@
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
 &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;ipc_server.c&lt;/li&gt;
 &lt;/ul&gt;
@@ -455,7 +452,6 @@
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
 &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;Makefile&lt;/li&gt;
 &lt;/ul&gt;
@@ -479,7 +475,6 @@
 &lt;span class="nf"&gt;clean&lt;/span&gt;&lt;span class="o"&gt;:&lt;/span&gt;
 &lt;span class="w"&gt;    &lt;/span&gt;rm&lt;span class="w"&gt; &lt;/span&gt;-f&lt;span class="w"&gt; &lt;/span&gt;shared_mem_server&lt;span class="w"&gt; &lt;/span&gt;shared_mem_client&lt;span class="w"&gt; &lt;/span&gt;ipc_server&lt;span class="w"&gt; &lt;/span&gt;ipc_client
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;테스트 실행:&lt;/h3&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;# 빌드&lt;/span&gt;
 make
@@ -496,7 +491,6 @@ make
 &lt;span class="c1"&gt;# shared memory client&lt;/span&gt;
 ./shared_mem_client&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;10000&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;결과:&lt;/h3&gt;
 &lt;p&gt;&lt;img alt="image.png" src="../images/os_api/image%209.png"&gt;&lt;/p&gt;
 &lt;p&gt;단적인 케이스이지만 shared memory사용 시 System V Message queue보다 약 85배 속도 개선이 있었습니다.&lt;/p&gt;
@@ -743,7 +737,6 @@ make
 
 &lt;span class="n"&gt;asyncio&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;run&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;main&lt;/span&gt;&lt;span class="p"&gt;())&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;2. 멀티스레딩 대신 멀티프로세싱 사용&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;멀티프로세싱 모듈&lt;/strong&gt;: &lt;code&gt;multiprocessing&lt;/code&gt; 모듈을 사용하여 프로세스를 생성하면 GIL의 제한을 우회할 수 있습니다.&lt;/li&gt;
@@ -761,7 +754,6 @@ make
     &lt;span class="k"&gt;with&lt;/span&gt; &lt;span class="n"&gt;Pool&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;4&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="k"&gt;as&lt;/span&gt; &lt;span class="n"&gt;p&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
         &lt;span class="n"&gt;p&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;map&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;compute&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nb"&gt;range&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;10&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;3. 스레드 수 최소화 및 재사용&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;스레드 풀 사용&lt;/strong&gt;: &lt;code&gt;concurrent.futures.ThreadPoolExecutor&lt;/code&gt;를 사용하여 스레드를 관리하고 재사용하여 스레드 생성 오버헤드를 줄입니다.&lt;/li&gt;
@@ -778,7 +770,6 @@ make
     &lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="n"&gt;_&lt;/span&gt; &lt;span class="ow"&gt;in&lt;/span&gt; &lt;span class="nb"&gt;range&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;10&lt;/span&gt;&lt;span class="p"&gt;):&lt;/span&gt;
         &lt;span class="n"&gt;executor&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;submit&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;task&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;4. 작업 병합 및 일괄 처리&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;작업 병합&lt;/strong&gt;: 여러 작은 작업을 하나로 합쳐 컨텍스트 스위칭 횟수를 줄입니다.&lt;/li&gt;
@@ -800,7 +791,6 @@ make
     &lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="n"&gt;i&lt;/span&gt; &lt;span class="ow"&gt;in&lt;/span&gt; &lt;span class="nb"&gt;range&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;1000000&lt;/span&gt;&lt;span class="p"&gt;):&lt;/span&gt;
         &lt;span class="k"&gt;pass&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;7. CPU 어피니티(CPU Affinity)를 활용한 컨텍스트 스위칭 최소화&lt;/h3&gt;
 &lt;p&gt;&lt;img alt="image.png" src="../images/context_switch/image%2010.png"&gt;&lt;/p&gt;
 &lt;ul&gt;
@@ -828,7 +818,6 @@ make
     &lt;span class="n"&gt;os&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;sched_setaffinity&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;pid&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="n"&gt;cpu_id&lt;/span&gt;&lt;span class="p"&gt;})&lt;/span&gt;
     &lt;span class="n"&gt;compute&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;주의 사항&lt;/strong&gt;:&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;멀티프로세싱과 함께 사용&lt;/strong&gt;: 여러 프로세스를 생성할 때 각 프로세스에 다른 코어를 할당하여 병렬 처리를 최적화합니다.&lt;/li&gt;

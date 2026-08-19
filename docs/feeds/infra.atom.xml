@@ -61,7 +61,6 @@
 &lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="na"&gt;├── embedding-serving (generation span) [model&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;bge-m3, tokens=128]&lt;/span&gt;
 &lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="na"&gt;└── llm-serving (generation span) [model&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;gpt-4o, input=1520, output=380]&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;위 그림에서 모든 span은 &lt;strong&gt;같은 &lt;code&gt;trace_id&lt;/code&gt;&lt;/strong&gt; 를 공유하면서 부모-자식 관계로 묶입니다. 이 묶임을 가능하게 하는 게 context propagation입니다.&lt;/p&gt;
 &lt;h3&gt;1.3 W3C Trace Context&lt;/h3&gt;
 &lt;p&gt;분산 추적 헤더의 사실상 표준은 W3C &lt;strong&gt;Trace Context&lt;/strong&gt;입니다. 두 헤더로 구성됩니다.&lt;/p&gt;
@@ -69,7 +68,6 @@
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;traceparent&lt;/span&gt;&lt;span class="o"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;00&lt;/span&gt;&lt;span class="o"&gt;-{&lt;/span&gt;&lt;span class="n"&gt;trace_id&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;32&lt;/span&gt;&lt;span class="n"&gt;hex&lt;/span&gt;&lt;span class="o"&gt;}-{&lt;/span&gt;&lt;span class="n"&gt;span_id&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;16&lt;/span&gt;&lt;span class="n"&gt;hex&lt;/span&gt;&lt;span class="o"&gt;}-{&lt;/span&gt;&lt;span class="n"&gt;flags&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;2&lt;/span&gt;&lt;span class="n"&gt;hex&lt;/span&gt;&lt;span class="o"&gt;}&lt;/span&gt;
 &lt;span class="err"&gt;예&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;traceparent&lt;/span&gt;&lt;span class="o"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;00&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mi"&gt;4&lt;/span&gt;&lt;span class="n"&gt;bf92f3577b34da6a3ce929d0e0e4736&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mi"&gt;00&lt;/span&gt;&lt;span class="n"&gt;f067aa0ba902b7&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="mi"&gt;01&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -105,12 +103,10 @@
 &lt;p&gt;벤더 특화 메타데이터를 키-값으로 운반할 수 있는 헤더입니다. 여러 백엔드(Jaeger, Datadog 등)를 거치는 환경에서 각자의 컨텍스트를 잃지 않게 합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;tracestate&lt;/span&gt;&lt;span class="o"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;vendor1&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;value1&lt;/span&gt;&lt;span class="o"&gt;,&lt;/span&gt;&lt;span class="n"&gt;vendor2&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;value2&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;1.4 W3C Baggage&lt;/h3&gt;
 &lt;p&gt;&lt;code&gt;traceparent&lt;/code&gt;는 trace 위상만 전달하지 비즈니스 컨텍스트는 못 담습니다. 그 빈자리를 채우는 게 &lt;strong&gt;Baggage&lt;/strong&gt;입니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;baggage&lt;/span&gt;&lt;span class="o"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;userId&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;u123&lt;/span&gt;&lt;span class="o"&gt;,&lt;/span&gt;&lt;span class="n"&gt;sessionId&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;s456&lt;/span&gt;&lt;span class="o"&gt;,&lt;/span&gt;&lt;span class="n"&gt;tenant&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;acme&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;baggage에 실린 키들은 OpenTelemetry SDK가 자동으로 모든 span의 속성으로 복사할 수 있어, &lt;code&gt;사용자 X의 모든 trace 보기&lt;/code&gt;·&lt;code&gt;세션 Y의 한 대화 묶음 보기&lt;/code&gt; 같은 쿼리가 자연스럽게 가능해집니다.&lt;/p&gt;
 &lt;h3&gt;1.5 B3와의 비교&lt;/h3&gt;
 &lt;p&gt;W3C 전에 사실상 표준 위치를 차지했던 게 Twitter Zipkin이 만든 &lt;strong&gt;B3&lt;/strong&gt; 헤더입니다. Istio 서비스 메시도 기본은 B3를 씁니다.&lt;/p&gt;
@@ -189,7 +185,6 @@
        ▼
   Jaeger / Tempo / Datadog / Langfuse / ...
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;OTel API&lt;/strong&gt;: 애플리케이션 코드가 호출하는 인터페이스. 구현체에 의존하지 않습니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;OTel SDK&lt;/strong&gt;: API의 실제 구현체. span을 만들고 처리해 exporter에 넘깁니다.&lt;/li&gt;
@@ -242,7 +237,6 @@
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="c1"&gt;// ...&lt;/span&gt;
 &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h4&gt;trace_id / span_id 포맷&lt;/h4&gt;
 &lt;table&gt;
 &lt;thead&gt;
@@ -304,7 +298,6 @@
     &lt;span class="n"&gt;W3CBaggagePropagator&lt;/span&gt;&lt;span class="p"&gt;(),&lt;/span&gt;
 &lt;span class="p"&gt;]))&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;2.5 Instrumentation — Auto vs Manual&lt;/h3&gt;
 &lt;h4&gt;Auto-instrumentation&lt;/h4&gt;
 &lt;p&gt;각 라이브러리에 monkey-patch를 적용해 자동으로 span을 만들고 헤더를 inject/extract합니다. 대표적으로 다음 4개를 활성화하면 Python 백엔드에서는 사실상 사람이 추가 코드 한 줄 없이 분산 추적이 됩니다.&lt;/p&gt;
@@ -318,7 +311,6 @@
 &lt;span class="n"&gt;HTTPXClientInstrumentor&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;instrument&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
 &lt;span class="n"&gt;RequestsInstrumentor&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;instrument&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h4&gt;Manual instrumentation&lt;/h4&gt;
 &lt;p&gt;자동 계측이 닿지 않는 곳(파이썬 step 함수, RabbitMQ consumer 등)은 명시적으로 span을 만듭니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;tracer&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;trace&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;get_tracer&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;my.module&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
@@ -329,7 +321,6 @@
     &lt;span class="n"&gt;docs&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="n"&gt;vdb&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;search&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;query&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
     &lt;span class="n"&gt;span&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;set_attribute&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;vdb.result_count&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nb"&gt;len&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;docs&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;2.6 커스터마이징&lt;/h3&gt;
 &lt;p&gt;실무에서 거의 무조건 한 번은 건드리게 되는 포인트입니다.&lt;/p&gt;
 &lt;table&gt;
@@ -374,7 +365,6 @@
     &lt;span class="n"&gt;exclude_spans&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;receive&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;send&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;  &lt;span class="c1"&gt;# ASGI internal 0ms span 제거&lt;/span&gt;
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;2.7 유사·경쟁 기술&lt;/h3&gt;
 &lt;p&gt;OTel가 등장하기 전, 그리고 지금도 병행 사용되는 도구들입니다.&lt;/p&gt;
 &lt;table&gt;
@@ -506,7 +496,6 @@
 │&lt;span class="w"&gt;            &lt;/span&gt;└────────────────┘&lt;span class="w"&gt;                       &lt;/span&gt;│
 └─────────────────────────────────────────────────────┘
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;table&gt;
 &lt;thead&gt;
 &lt;tr&gt;
@@ -630,7 +619,6 @@
 │&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;scores&lt;/span&gt;&lt;span class="w"&gt;          &lt;/span&gt;│&lt;span class="w"&gt;     &lt;/span&gt;│&lt;span class="w"&gt;                  &lt;/span&gt;│
 └─────────────────┘&lt;span class="w"&gt;     &lt;/span&gt;└──────────────────┘
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;3.7 공통 속성 — 무엇을 박아야 하나&lt;/h3&gt;
 &lt;p&gt;모든 span이 가지면 좋은 attribute입니다.&lt;/p&gt;
 &lt;table&gt;
@@ -717,17 +705,14 @@
 &lt;span class="n"&gt;span&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;set_attribute&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;langfuse.observation.usage_details&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
                    &lt;span class="n"&gt;json&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;dumps&lt;/span&gt;&lt;span class="p"&gt;({&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;input&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="n"&gt;prompt_tokens&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;output&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="n"&gt;completion_tokens&lt;/span&gt;&lt;span class="p"&gt;}))&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;code&gt;gen_ai.*&lt;/code&gt; 와 &lt;code&gt;langfuse.*&lt;/code&gt; 두 표준 모두 인식하므로, 다른 backend와 호환을 원하면 OTel 표준을 우선 박고 Langfuse-특화 키는 옵션으로 둡니다.&lt;/p&gt;
 &lt;h3&gt;3.10 Input / Output 속성&lt;/h3&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;span&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;set_attribute&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;langfuse.observation.input&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;json&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;dumps&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;request_body&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
 &lt;span class="n"&gt;span&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;set_attribute&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;langfuse.observation.output&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;json&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;dumps&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;response_body&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;일정 크기(예 256 KB)를 초과면 Media API에 별도 업로드하고 reference token만 남기는 패턴도 있습니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="err"&gt;@@@&lt;/span&gt;&lt;span class="nx"&gt;langfuseMedia&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="k"&gt;type&lt;/span&gt;&lt;span class="p"&gt;=&lt;/span&gt;&lt;span class="nx"&gt;text&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="nx"&gt;plain&lt;/span&gt;&lt;span class="o"&gt;|&lt;/span&gt;&lt;span class="nx"&gt;id&lt;/span&gt;&lt;span class="p"&gt;={&lt;/span&gt;&lt;span class="mi"&gt;22&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="nx"&gt;char&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="nx"&gt;base62&lt;/span&gt;&lt;span class="p"&gt;}&lt;/span&gt;&lt;span class="o"&gt;|&lt;/span&gt;&lt;span class="nx"&gt;source&lt;/span&gt;&lt;span class="p"&gt;=&lt;/span&gt;&lt;span class="nx"&gt;file&lt;/span&gt;&lt;span class="err"&gt;@@@&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;3.11 그 외 자주 쓰는 속성&lt;/h3&gt;
 &lt;table&gt;
 &lt;thead&gt;
@@ -896,7 +881,6 @@
                      ↑             ↑             ↑
                      └──── Keeper / ZooKeeper ────┘
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h4&gt;4.3.5 백업&lt;/h4&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;BACKUP TABLE/DATABASE TO Disk('backups', ...)&lt;/code&gt;/&lt;code&gt;RESTORE&lt;/code&gt; 명령 (built-in)&lt;/li&gt;
@@ -980,7 +964,6 @@
 &lt;span class="k"&gt;FROM&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;observations&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;FINAL&lt;/span&gt;
 &lt;span class="k"&gt;WHERE&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;trace_id&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;abc...&amp;#39;&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;code&gt;ReplacingMergeTree&lt;/code&gt;에서 머지가 끝나기 전 중복 row를 거르려면 &lt;code&gt;FINAL&lt;/code&gt;이 필요합니다. 비용이 있으니 &lt;strong&gt;꼭 필요한 데이터셋&lt;/strong&gt;에만 사용. trace 상세처럼 데이터 정확성이 중요한 경로에서는 켜고, 대시보드 집계처럼 약간의 noise를 허용할 수 있으면 끄는 식.&lt;/p&gt;
 &lt;h4&gt;4.4.2 &lt;code&gt;FINAL&lt;/code&gt; 회피 — CTE + &lt;code&gt;LIMIT 1 BY&lt;/code&gt;로 skip index 살리기&lt;/h4&gt;
 &lt;p&gt;&lt;code&gt;FINAL&lt;/code&gt;은 정확하지만 비쌉니다. &lt;code&gt;ReplacingMergeTree&lt;/code&gt;의 중복을 쿼리 시점에 강제 머지로 해소하느라 &lt;strong&gt;skip index를 못 쓰고&lt;/strong&gt; 대상 파트를 풀스캔하는 경향이 있습니다. hot-path(예: 채팅 로그 상세 조회)에서는 이게 그대로 응답 지연이 됩니다.&lt;/p&gt;
@@ -999,7 +982,6 @@
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;span class="k"&gt;SELECT&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;sum&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;total_cost&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;FROM&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;selected_observations&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;원리:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;FINAL&lt;/code&gt;은 "머지를 강제"하지만, &lt;code&gt;ORDER BY event_ts DESC&lt;/code&gt; + &lt;code&gt;LIMIT 1 BY o.id&lt;/code&gt;는 "같은 &lt;code&gt;id&lt;/code&gt;의 최신 &lt;code&gt;event_ts&lt;/code&gt; 행만 남긴다" — &lt;code&gt;ReplacingMergeTree&lt;/code&gt;의 dedup semantics를 &lt;strong&gt;쿼리로 직접 재현&lt;/strong&gt;합니다. 결과는 &lt;code&gt;FINAL&lt;/code&gt;과 논리적으로 동등.&lt;/li&gt;
@@ -1011,7 +993,6 @@
 &lt;span class="c1"&gt;//   - isProjectOtelUser(projectId)                                → skip&lt;/span&gt;
 &lt;span class="c1"&gt;// 주석: &amp;quot;OTel projects use immutable spans - no need for deduplication&amp;quot;&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;OTel span은 emit 후 갱신되지 않는 &lt;strong&gt;immutable&lt;/strong&gt; 데이터입니다. 같은 &lt;code&gt;id&lt;/code&gt;로 새 버전이 들어올 일이 없으니 중복 자체가 존재하지 않고, &lt;code&gt;FINAL&lt;/code&gt;도 &lt;code&gt;LIMIT 1 BY&lt;/code&gt;도 불필요 — 평범한 &lt;code&gt;SELECT&lt;/code&gt;로 충분합니다. count 쿼리도 같은 논리로 약간의 오차를 허용해 &lt;code&gt;FINAL&lt;/code&gt;을 뗍니다(&lt;code&gt;// some inaccuracy in count is acceptable&lt;/code&gt;).&lt;/p&gt;
 &lt;p&gt;정리하면 비용 순서대로 세 단계:&lt;/p&gt;
 &lt;table&gt;
@@ -1052,7 +1033,6 @@
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;AND&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;type&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;GENERATION&amp;#39;&lt;/span&gt;&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="c1"&gt;-- 두 번째 ordering key&lt;/span&gt;
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;AND&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;start_time&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;2026-05-01&amp;#39;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="c1"&gt;-- partition pruning&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h4&gt;4.4.4 Partition pruning&lt;/h4&gt;
 &lt;p&gt;&lt;code&gt;toYYYYMM(start_time)&lt;/code&gt; 파티션이라면 WHERE에 &lt;code&gt;start_time BETWEEN ... AND ...&lt;/code&gt;가 들어가야 partition pruning이 동작합니다. 날짜 범위 없는 쿼리는 풀스캔이 되니 주의.&lt;/p&gt;
 &lt;h4&gt;4.4.5 Map 컬럼 + bloom filter&lt;/h4&gt;
@@ -1063,7 +1043,6 @@
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;AND&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;metadata&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;resource_id&amp;#39;&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;484&amp;#39;&lt;/span&gt;
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;AND&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;start_time&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;BETWEEN&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;2026-05-01&amp;#39;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;AND&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;2026-05-15&amp;#39;&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;code&gt;metadata['key']&lt;/code&gt; equality 비교는 bloom filter로 가속됩니다.&lt;/p&gt;
 &lt;h4&gt;4.4.6 JOIN 시 양쪽 다 &lt;code&gt;FINAL&lt;/code&gt;&lt;/h4&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;SELECT&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;o&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;id&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;o&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;trace_id&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;o&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;start_time&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;session_id&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;user_id&lt;/span&gt;
@@ -1072,7 +1051,6 @@
 &lt;span class="k"&gt;WHERE&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;o&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;project_id&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;p123&amp;#39;&lt;/span&gt;
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;AND&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;o&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;start_time&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;BETWEEN&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;2026-05-01&amp;#39;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;AND&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;2026-05-15&amp;#39;&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;한쪽만 &lt;code&gt;FINAL&lt;/code&gt;이면 중복이 JOIN에서 카르테시안으로 폭증할 수 있습니다.&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;5. 서비스 통합 — 실제 적용 사례&lt;/h2&gt;
@@ -1101,7 +1079,6 @@
        │ (FastAPI)    │
        └──────────────┘
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;5.2 단일 진실 공급원 — Dual-write 없음&lt;/h3&gt;
 &lt;p&gt;레거시 trace 시스템과 비교했을 때 가장 큰 운영 이득은 &lt;strong&gt;사용자 input/output을 별도 테이블에 따로 쓰지 않아도 된다&lt;/strong&gt;는 점입니다.&lt;/p&gt;
 &lt;p&gt;OTel span의 &lt;code&gt;langfuse.observation.input&lt;/code&gt; / &lt;code&gt;.output&lt;/code&gt; attribute가 그대로 ClickHouse &lt;code&gt;observations.input&lt;/code&gt; / &lt;code&gt;.output&lt;/code&gt;에 들어가므로, "trace 메타데이터는 Mongo/RDB에 쓰고 본문은 다른 컬렉션/오브젝트 스토리지에 쓰는" 식의 dual-write·dual-read를 만들지 않아도 됩니다. CSV 다운로드·채팅 로그 복원도 한 SQL.&lt;/p&gt;
@@ -1123,7 +1100,6 @@
 &lt;span class="w"&gt;       &lt;/span&gt;▼
 &lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;ClickHouse&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="ss"&gt;(&lt;/span&gt;암호문&lt;span class="w"&gt; &lt;/span&gt;저장&lt;span class="ss"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;애플리케이션이 OTel emit 직전 PII 필드를 암호화 (AES-256-GCM 등)&lt;/li&gt;
 &lt;li&gt;ClickHouse에는 암호문이 저장됨&lt;/li&gt;
@@ -1145,7 +1121,6 @@
         &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="n"&gt;encrypt_payload&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;x&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;keys&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="n"&gt;x&lt;/span&gt; &lt;span class="ow"&gt;in&lt;/span&gt; &lt;span class="n"&gt;data&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;
     &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="n"&gt;data&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;JSON 구조는 보존, 값만 암호화 → metadata는 검색 가능, 본문만 불투명&lt;/li&gt;
 &lt;li&gt;LLM 추론 호출처럼 payload 전체가 민감하면 통째로 &lt;code&gt;crypter.encrypt(json.dumps(...))&lt;/code&gt; 후 단일 base64 blob으로 저장&lt;/li&gt;
@@ -1211,7 +1186,6 @@
     &lt;span class="n"&gt;AioHttpClientInstrumentor&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;instrument&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
     &lt;span class="n"&gt;HTTPXClientInstrumentor&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;instrument&lt;/span&gt;&lt;span class="p"&gt;()&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;미들웨어로 Langfuse 1급 메타데이터를 박는 부분입니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;# otel_middleware.py&lt;/span&gt;
 &lt;span class="kn"&gt;import&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nn"&gt;json&lt;/span&gt;
@@ -1262,7 +1236,6 @@
 
         &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="n"&gt;response&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;서빙 호출에 LLM 특화 속성을 enrich하는 wrapper입니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;# llm_serving_wrapper.py&lt;/span&gt;
 &lt;span class="kn"&gt;import&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nn"&gt;json&lt;/span&gt;
@@ -1296,7 +1269,6 @@
         &lt;span class="n"&gt;span&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;set_attribute&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;langfuse.observation.output&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;json&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;dumps&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;body&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
         &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="n"&gt;body&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;5.5 코드 예제 — ClickHouse 직접 쿼리&lt;/h3&gt;
 &lt;p&gt;서비스 로직에서 토큰 합산을 Langfuse REST API 대신 ClickHouse SQL로 처리하는 예시입니다. clickhouse-connect 패키지를 씁니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;# token_aggregator.py&lt;/span&gt;
@@ -1350,7 +1322,6 @@
         &lt;span class="s2"&gt;&amp;quot;total_tokens&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;  &lt;span class="n"&gt;row&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="mi"&gt;3&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;
     &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;세션의 모든 trace를 한 번에 가져와 채팅 로그를 복원하는 예시입니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;def&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;get_session_chat_log&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;project_id&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="nb"&gt;str&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;session_id&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="nb"&gt;str&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="o"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="nb"&gt;list&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="nb"&gt;dict&lt;/span&gt;&lt;span class="p"&gt;]:&lt;/span&gt;
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="sd"&gt;&amp;quot;&amp;quot;&amp;quot;한 채팅 세션의 모든 trace를 시간순으로 — root observation의 input/output만 사용.&amp;quot;&amp;quot;&amp;quot;&lt;/span&gt;
@@ -1383,7 +1354,6 @@
         &lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="n"&gt;r&lt;/span&gt; &lt;span class="ow"&gt;in&lt;/span&gt; &lt;span class="n"&gt;rows&lt;/span&gt;
     &lt;span class="p"&gt;]&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이 패턴의 핵심은 &lt;strong&gt;서비스 코드가 Langfuse SDK·REST에 의존하지 않는다&lt;/strong&gt;는 점입니다. 만약 Langfuse를 Tempo로 바꾸기로 결정한다면, OTel SDK 통합 코드는 한 줄도 안 바뀌고, ClickHouse 쿼리 코드만 Tempo의 trace store(예: 자체 ClickHouse 또는 Loki)에 맞춰 SQL을 다시 짜면 됩니다. 표준 + 직접 쿼리 조합이 갖는 vendor-independence의 실질입니다.&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;마무리&lt;/h2&gt;
@@ -1450,7 +1420,6 @@ LogQL은 두 가지 주요 구성 요소로 구성됩니다: &lt;strong&gt;로�
 &lt;p&gt;LogQL 쿼리는 기본적으로 다음과 같은 구조로 이루어져 있습니다:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;{selector} | filter | parser | ... | metric_function
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;{selector}&lt;/strong&gt;: 로그 스트림을 선택하는 라벨 셀렉터입니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;filter&lt;/strong&gt;: 로그 라인에서 특정 텍스트 패턴을 찾기 위한 필터입니다.&lt;/li&gt;
@@ -1463,19 +1432,16 @@ LogQL은 두 가지 주요 구성 요소로 구성됩니다: &lt;strong&gt;로�
 &lt;p&gt;라벨 셀렉터는 로그 스트림을 선택하는 데 사용됩니다. 라벨 셀렉터는 중괄호 &lt;code&gt;{}&lt;/code&gt; 안에 key-value 쌍으로 표현됩니다. 예를 들어:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;{container_name=&amp;quot;gunicorn&amp;quot;}
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;위의 쿼리는 &lt;code&gt;container_name&lt;/code&gt; 라벨이 &lt;code&gt;gunicorn&lt;/code&gt;인 로그 스트림을 선택합니다.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;필터링&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;파이프 &lt;code&gt;|&lt;/code&gt; 기호를 사용하여 필터를 추가할 수 있습니다. 필터는 로그 라인에서 특정 문자열을 찾는 데 사용됩니다. 예를 들어:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;{container_name=&amp;quot;gunicorn&amp;quot;} |= &amp;quot;error&amp;quot;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이 쿼리는 &lt;code&gt;container_name&lt;/code&gt; 라벨이 &lt;code&gt;gunicorn&lt;/code&gt;인 로그 스트림에서 &lt;code&gt;"error"&lt;/code&gt; 문자열이 포함된 로그 라인을 필터링합니다.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;네거티브 필터&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;특정 문자열이 포함되지 않은 로그 라인을 찾을 때는 &lt;code&gt;!=&lt;/code&gt; 연산자를 사용합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;{container_name=&amp;quot;gunicorn&amp;quot;} != &amp;quot;info&amp;quot;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이 쿼리는 &lt;code&gt;container_name&lt;/code&gt; 라벨이 &lt;code&gt;gunicorn&lt;/code&gt;인 로그 스트림에서 &lt;code&gt;"info"&lt;/code&gt; 문자열이 포함되지 않은 로그 라인을 필터링합니다.&lt;/p&gt;
 &lt;h3&gt;3. 메트릭 쿼리&lt;/h3&gt;
 &lt;p&gt;메트릭 쿼리는 로그 라인에서 메트릭을 계산하는 데 사용됩니다. 메트릭을 계산하려면 &lt;code&gt;rate&lt;/code&gt; 함수와 같은 함수와 함께 사용합니다.&lt;/p&gt;
@@ -1483,25 +1449,21 @@ LogQL은 두 가지 주요 구성 요소로 구성됩니다: &lt;strong&gt;로�
 &lt;p&gt;로그 라인을 카운트하여 메트릭을 생성할 수 있습니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;count_over_time({container_name=&amp;quot;gunicorn&amp;quot;}[5m])
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이 쿼리는 &lt;code&gt;container_name&lt;/code&gt; 라벨이 &lt;code&gt;gunicorn&lt;/code&gt;인 로그 스트림에서 최근 5분 동안의 로그 라인 수를 카운트합니다.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;속도 계산&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;로그 라인의 속도를 계산하려면 &lt;code&gt;rate&lt;/code&gt; 함수를 사용할 수 있습니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;rate({container_name=&amp;quot;gunicorn&amp;quot;}[1m])
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이 쿼리는 &lt;code&gt;container_name&lt;/code&gt; 라벨이 &lt;code&gt;gunicorn&lt;/code&gt;인 로그 스트림에서 매 분당 로그 라인의 생성 속도를 계산합니다.&lt;/p&gt;
 &lt;h3&gt;4. 파싱 로그 라인&lt;/h3&gt;
 &lt;p&gt;LogQL은 로그 라인을 파싱하여 구조화된 데이터를 추출할 수 있습니다. &lt;code&gt;| json&lt;/code&gt; 또는 &lt;code&gt;| logfmt&lt;/code&gt;와 같은 파서(parser)를 사용하여 로그 데이터를 구조화할 수 있습니다.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;JSON 파서&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;{container_name=&amp;quot;gunicorn&amp;quot;} | json
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이 쿼리는 &lt;code&gt;container_name&lt;/code&gt; 라벨이 &lt;code&gt;gunicorn&lt;/code&gt;인 로그 스트림을 선택하고, 로그 라인을 JSON 형식으로 파싱하여 키-값 쌍으로 변환합니다.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Logfmt 파서&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;{container_name=&amp;quot;nginx&amp;quot;} | logfmt
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이 쿼리는 &lt;code&gt;container_name&lt;/code&gt; 라벨이 &lt;code&gt;nginx&lt;/code&gt;인 로그 스트림을 선택하고, 로그 라인을 logfmt 형식으로 파싱하여 키-값 쌍으로 변환합니다.&lt;/p&gt;
 &lt;h3&gt;5. 정리&lt;/h3&gt;
 &lt;p&gt;LogQL은 강력한 로그 분석 도구로서, 라벨 셀렉터를 사용하여 로그 스트림을 선택하고, 다양한 필터와 파서를 사용하여 로그 데이터를 분석할 수 있습니다. 
@@ -1532,7 +1494,6 @@ False Positive의 확률은 0보다 크고 1보다 작습니다. 이 확률은 �
 &lt;p&gt;문자열 필터링을 쿼리 가장 앞에서 사용 시 bloom filters가 활용됩니다. 예시:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="n"&gt;cluster&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;prod&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;}&lt;/span&gt; &lt;span class="o"&gt;|&lt;/span&gt; &lt;span class="n"&gt;traceID&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;3c0e3dcd33e7&amp;quot;&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;strong&gt;Reference:&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;https://grafana.com/blog/2024/04/09/grafana-loki-3.0-release-all-the-new-features/&lt;/li&gt;
@@ -1552,7 +1513,6 @@ False Positive의 확률은 0보다 크고 1보다 작습니다. 이 확률은 �
 &lt;span class="o"&gt;[&lt;/span&gt;profile&lt;span class="w"&gt; &lt;/span&gt;isaac&lt;span class="o"&gt;]&lt;/span&gt;
 &lt;span class="nv"&gt;region&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;ap-northeast-2
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;region, format 등 설정파일을 저장하는 장소입니다.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;[profile {profile_name}]&lt;/code&gt; 포멧으로 프로파일을 구분할 수 있습니다.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;~/.aws/credentials&lt;/code&gt;&lt;/p&gt;
@@ -1568,7 +1528,6 @@ False Positive의 확률은 0보다 크고 1보다 작습니다. 이 확률은 �
 &lt;span class="nv"&gt;aws_access_key_id&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;AK....HF
 &lt;span class="nv"&gt;aws_secret_access_key&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;Zs....uS
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;access key, access secret key 등 credential정보 저장소 입니다.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;[{profile_name}]&lt;/code&gt; 포멧으로 프로파일을 구분하고 있습니다.&lt;/p&gt;
 &lt;h2&gt;AWS 환경변수&lt;/h2&gt;
@@ -1587,7 +1546,6 @@ aws&lt;span class="w"&gt; &lt;/span&gt;sts&lt;span class="w"&gt; &lt;/span&gt;ge
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;Arn&amp;quot;&lt;/span&gt;:&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;arn:aws:iam::357044998936:user/jesse@huinno.com&amp;quot;&lt;/span&gt;
 &lt;span class="o"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;주의 해야 할 부분은 &lt;code&gt;AWS_ACCESS_KEY_ID&lt;/code&gt;, &lt;code&gt;AWS_SECRET_ACCESS_KEY&lt;/code&gt; 환경변수가 설정 되어있을 경우에는 override되어 AWS_PROFILE을 무시하고 &lt;code&gt;AWS_ACCESS_KEY_ID&lt;/code&gt;, &lt;code&gt;AWS_SECRET_ACCESS_KEY&lt;/code&gt;기준으로 aws api호출하게 됩니다.&lt;/p&gt;
 &lt;h3&gt;Option&lt;/h3&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="nb"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;AWS_PROFILE&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;default&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# 이 부분 무시 됨&lt;/span&gt;
@@ -1598,7 +1556,6 @@ aws&lt;span class="w"&gt; &lt;/span&gt;sts&lt;span class="w"&gt; &lt;/span&gt;ge
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;Arn&amp;quot;&lt;/span&gt;:&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;arn:aws:iam::357044998936:user/isaac.park@huinno.com&amp;quot;&lt;/span&gt;
 &lt;span class="o"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;code&gt;—-profile&lt;/code&gt; 옵션으로 환경변수 설정을 override할 수 있습니다.&lt;/p&gt;
 &lt;h2&gt;Profile 추가&lt;/h2&gt;
 &lt;h3&gt;AWS CLI사용&lt;/h3&gt;
@@ -1608,7 +1565,6 @@ AWS&lt;span class="w"&gt; &lt;/span&gt;Secret&lt;span class="w"&gt; &lt;/span&gt
 Default&lt;span class="w"&gt; &lt;/span&gt;region&lt;span class="w"&gt; &lt;/span&gt;name&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;[&lt;/span&gt;None&lt;span class="o"&gt;]&lt;/span&gt;:&lt;span class="w"&gt; &lt;/span&gt;ap-norteast-2
 Default&lt;span class="w"&gt; &lt;/span&gt;output&lt;span class="w"&gt; &lt;/span&gt;format&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;[&lt;/span&gt;None&lt;span class="o"&gt;]&lt;/span&gt;:
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;설정 파일 수정&lt;/h3&gt;
 &lt;p&gt;&lt;code&gt;~/.aws/config&lt;/code&gt;&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="o"&gt;[&lt;/span&gt;default&lt;span class="o"&gt;]&lt;/span&gt;
@@ -1623,7 +1579,6 @@ Default&lt;span class="w"&gt; &lt;/span&gt;output&lt;span class="w"&gt; &lt;/spa
 &lt;span class="o"&gt;[&lt;/span&gt;profile&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;{&lt;/span&gt;new_profile_name&lt;span class="o"&gt;}]&lt;/span&gt;
 &lt;span class="nv"&gt;region&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;ap-notrheast-2
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;code&gt;~/.aws/credentials&lt;/code&gt;&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="o"&gt;[&lt;/span&gt;default&lt;span class="o"&gt;]&lt;/span&gt;
 &lt;span class="nv"&gt;aws_access_key_id&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;AK....EW

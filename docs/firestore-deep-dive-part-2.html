@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ko" prefix="og: http://ogp.me/ns#">
+	<head>
+		<link href="http://gmpg.org/xfn/11" rel="profile">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+		<!-- Metadata -->
+	<meta name="description" content="">
+	<meta property="og:description" content="">
+	<meta property="og:title" content="Firestore Deep Dive - Part 2: 확장 한계와 워밍업" />
+	<meta property="og:type" content="article" />
+	<meta property="og:url" content="https://blog.i544c.com/firestore-deep-dive-part-2.html" />
+		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
+
+		<!-- Enable responsiveness on mobile devices-->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+
+		<title>Isaac's Tech Blog</title>
+
+		<!-- CSS -->
+		<link href="//fonts.googleapis.com/" rel="dns-prefetch">
+		<link href="//fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext" rel="stylesheet">
+
+		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/poole.css" />
+		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/hyde.css" />
+		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/syntax.css" />
+			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.1.7/css/fork-awesome.min.css" crossorigin="anonymous">
+
+		<!-- Feeds -->
+<link href="https://blog.i544c.com/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Full Atom Feed" />
+<link href="https://blog.i544c.com/feeds/database.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
+
+		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
+	</head>
+
+	<body class="theme-base-0d">
+<div class="sidebar">
+	<div class="container sidebar-sticky">
+		<div class="sidebar-about">
+
+			<h1>
+				<a href="https://blog.i544c.com/">
+					<img class="profile-picture" src="https://blog.i544c.com/images/profile.jpeg">
+					Isaac's Tech Blog
+				</a>
+			</h1>
+			<p class="lead"></p>
+			<p class="lead"> </p>
+			<p></p>
+		</div>
+			<ul class="sidebar-nav">
+			</ul>
+		<nav class="sidebar-social">
+					<a class="sidebar-social-item" href="mailto:is9117@me.com">
+						<i class="fa fa-envelope"></i>
+					</a>
+					<a class="sidebar-social-item" href="https://x.com/i544c_park" target="_blank">
+						<i class="fa fa-twitter"></i>
+					</a>
+					<a class="sidebar-social-item" href="https://solved.ac/profile/is9117" target="_blank">
+						<i class="fa fa-trophy"></i>
+					</a>
+			<a class="sidebar-social-item" href="https://blog.i544c.com/feeds/all.atom.xml">
+				<i class="fa fa-rss"></i>
+			</a>
+		</nav>
+	</div>
+</div>		<div class="content container">
+<div class="post">
+	<h1 class="post-title">Firestore Deep Dive - Part 2: 확장 한계와 워밍업</h1>
+	<span class="post-date">Wed 19 August 2026</span>
+	<hr>
+<blockquote>
+<p>이 글에서 다루는 사내 사례와 데이터는 기밀 유지를 위해 일부 이름과 용어를 익명화했습니다. 컬렉션은 <code>A</code>~<code>G</code>, 프로젝트는 <code>P</code>로 표기하며, 날짜는 상대 표기로 바꿨습니다. 수치는 전부 실측 그대로입니다.</p>
+</blockquote>
+<p><a href="https://blog.i544c.com/firestore-deep-dive-part-1.html">1부: 역사, 구조, 그리고 Spanner</a>에서 Firestore가 Spanner 위에 서 있고, 데이터가 문서 ID 사전순으로 정렬돼 <strong>split</strong> 단위로 서버에 나뉘며, split은 <strong>부하를 보고 생긴다</strong>는 것까지 확인했습니다.</p>
+<p>이 글은 그 구조에 실제로 부하를 걸어 본 기록입니다.</p>
+<p><strong>미리 결론부터 적습니다.</strong></p>
+<div class="highlight"><pre><span></span><code>읽기 확장(split)   구조다.  부하를 멈춰도 남는다.       약 24시간
+쓰기 허용량        정책이다. 부하를 멈추면 되감긴다.   40분 정지에 5배 축소
+</code></pre></div>
+<p>이 프로젝트는 8일 동안 <em>"split이 형성되는가"</em> 만 물었습니다. 그 답은 참이었습니다. 그런데 <strong>워밍업의 절반은 그 질문 바깥에 있었습니다.</strong></p>
+<hr>
+<h2>1. 한계 — 용량을 미리 잡아 둘 수 없다</h2>
+<p>Firestore의 가장 큰 장점이자 이 글의 문제 전부입니다.</p>
+<p><strong>Firestore에는 인스턴스 크기라는 개념이 없습니다.</strong> RDS나 Spanner라면 런칭 전에 노드를 늘려 두면 됩니다. Firestore에는 늘릴 대상이 없습니다. 1부 §2-1에서 본 대로 노드 수도, split 수도, CPU 사용률도 값 자체가 존재하지 않습니다.</p>
+<p>대신 <strong>부하를 보고 따라옵니다.</strong> 평소에는 이게 압도적으로 편합니다. 문제는 딱 한 순간입니다.</p>
+<div class="highlight"><pre><span></span><code>평상시 운영    부하가 완만히 변한다   →  확장이 여유 있게 따라온다   ✅
+런칭 순간      부하가 0에서 최대로     →  확장이 도착보다 늦는다     ❌
+</code></pre></div>
+<h3>1-1. 늦으면 무슨 일이 일어나는가</h3>
+<p><code>429 RESOURCE_EXHAUSTED</code>가 돌아옵니다. 📐 우리가 실제로 받은 메시지는 이랬습니다.</p>
+<div class="highlight"><pre><span></span><code>429 This database has exceeded their maximum
+    request_rate/bandwidth/document_rate for writes,
+    please retry with exponential backoff.
+</code></pre></div>
+<p>세 가지를 눈여겨볼 만합니다.</p>
+<ul>
+<li><strong><code>for writes</code></strong> — 읽기가 아니라 쓰기라고 명시합니다. 이 구분이 이 글 전체의 결론으로 이어집니다.</li>
+<li><strong><code>request_rate / bandwidth / document_rate</code></strong> — 막히는 축이 하나가 아닙니다. QPS만 보고 있으면 대역폭에 걸린 걸 놓칩니다(후반부에서 실제 사례가 나옵니다).</li>
+<li><strong><code>This database has exceeded</code></strong> — 데이터베이스 단위라고 말합니다. 🔴 <strong>그런데 실제 동작은 컬렉션 단위였습니다.</strong> 이것도 후반부에서 다룹니다.</li>
+</ul>
+<h3>1-2. 500/50/5 — 공식적으로 허용된 상승 속도</h3>
+<p>📘 Firestore 문서는 트래픽을 올리는 속도에 규칙을 둡니다.</p>
+<blockquote>
+<p><em>"The best practice is to distribute operations across the key range, while ramping up traffic on a collection in a database with </em><em>500 operations per second</em><em>. After this gradual ramp up, increase the traffic by up to </em><em>50% every five minutes</em><em>."</em></p>
+</blockquote>
+<p>짧지만 조건이 세 개나 들어 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th>문구</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>operations</code></strong></td>
+<td>쓰기가 아니라 <strong>읽기+쓰기 전체</strong>입니다</td>
+</tr>
+<tr>
+<td><strong><code>on a collection</code></strong></td>
+<td>데이터베이스가 아니라 <strong>컬렉션 단위</strong>입니다</td>
+</tr>
+<tr>
+<td><strong><code>best practice</code></strong></td>
+<td>서버가 강제하는 값이 아니라 <strong>클라이언트가 지켜야 하는 규칙</strong>입니다</td>
+</tr>
+</tbody>
+</table>
+<p>마지막 항목이 중요합니다. 500/50/5는 Firestore가 걸어 놓은 스로틀이 아니라, <strong>split이 형성될 시간을 주기 위해 클라이언트가 자발적으로 지키는 상승 속도</strong>입니다. 어기면 막히는 게 아니라, 어기면 확장이 못 따라와서 429를 보게 되는 구조입니다.</p>
+<blockquote>
+<p>🔴 <strong>여기서 계산을 해 보면 문제가 드러납니다.</strong>
+500에서 시작해 5분마다 1.5배씩 올리면 100,000 ops/s에 도달하는 데 <strong>약 65분</strong>이 걸립니다.
+런칭 트래픽은 65분을 기다려 주지 않습니다.</p>
+</blockquote>
+<hr>
+<h2>2. 핫스팟 — 처리량은 split 수가 정한다</h2>
+<p>1부 §10에서 본 구조를 다시 꺼냅니다.</p>
+<div class="highlight"><pre><span></span><code>키 공간 (문서 ID 사전순)
+├─────────────┬─────────────┬─────────────┤
+   split A        split B       split C
+   서버 1         서버 2        서버 3
+</code></pre></div>
+<p>split 하나는 서버 하나가 담당합니다. 그래서 <strong>트래픽이 한 split에 몰리면 그 서버 한 대의 한계가 곧 전체의 한계</strong>가 됩니다. 이것이 핫스팟이고, Firestore에서 "느리다"의 대부분은 여기서 옵니다.</p>
+<p>역으로 <strong>처리량은 split 수에 비례</strong>합니다. 그리고 split 수는 <strong>지금까지 받아 본 부하</strong>에 비례합니다. 부하를 받은 적 없는 콜드 DB는 split이 적습니다.</p>
+<h3>2-1. split이 고치지 못하는 것</h3>
+<p>여기서 중요한 구분이 하나 필요합니다. 핫스팟이라고 다 같은 게 아닙니다.</p>
+<table>
+<thead>
+<tr>
+<th>현상</th>
+<th style="text-align: center;">split이 고치는가</th>
+<th>왜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>넓은 키 범위에 고른 부하</td>
+<td style="text-align: center;">✅</td>
+<td>쪼개면 서버가 늘어난다</td>
+</tr>
+<tr>
+<td><strong>단조증가 키</strong></td>
+<td style="text-align: center;">❌</td>
+<td>꼬리를 쪼개도 새 꼬리가 생긴다 (1부 §10-1)</td>
+</tr>
+<tr>
+<td><strong>단일 문서 집중</strong></td>
+<td style="text-align: center;">❌</td>
+<td>문서 하나보다 작게 쪼갤 수 없다</td>
+</tr>
+<tr>
+<td><strong>문서 락 경합</strong> (<code>ABORTED</code>)</td>
+<td style="text-align: center;">❌</td>
+<td>같은 행을 동시에 쓰는 문제</td>
+</tr>
+<tr>
+<td><strong>인덱스 팬아웃</strong></td>
+<td style="text-align: center;">❌</td>
+<td>participant 수를 늘리는 문제 (1부 §9-3)</td>
+</tr>
+<tr>
+<td><strong>쓰기 rate 제한</strong> (<code>429</code>)</td>
+<td style="text-align: center;">❌</td>
+<td>별도의 규칙이다 (§1-2)</td>
+</tr>
+</tbody>
+</table>
+<p>🔴 <strong>이 표가 실험 설계를 지배합니다.</strong> 부하를 걸었는데 지연이 안 내려간다면, 그게 <em>"split이 아직 안 생겼다"</em> 인지 <em>"split으로는 원래 안 풀리는 문제"</em> 인지 구분해야 합니다. 구분하지 못하면 영원히 기다리게 됩니다.</p>
+<p>그래서 실험에서는 <strong>에러의 종류가 다음 행동을 정합니다.</strong> <code>429</code>면 더 밀어도 되고(정확히는, 밀어야 열립니다), <code>ABORTED</code>면 밀어 봐야 소용없습니다.</p>
+<hr>
+<h2>3. 공식 문서가 말하는 확장, 그리고 말하지 않는 것</h2>
+<p>부하를 걸기 전에 문서에 있는 숫자를 모았습니다.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>📘 공식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>split 형성 시간</td>
+<td>높은 부하 <strong>수 분</strong> 후</td>
+</tr>
+<tr>
+<td>split 유지 시간</td>
+<td><em>"retained for around </em><em>~24 hours</em><em> even if the traffic goes away"</em></td>
+</tr>
+<tr>
+<td>확장 속도 기대치 (Spanner)</td>
+<td><em>"write throughput should </em><em>double every few minutes</em><em>"</em></td>
+</tr>
+<tr>
+<td>못 따라갈 때</td>
+<td><em>"a split can potentially </em><em>use up its available compute and memory resources</em><em>"</em></td>
+</tr>
+<tr>
+<td>pushback 지속</td>
+<td>최대 1분, 심하면 수 분</td>
+</tr>
+</tbody>
+</table>
+<p>노드당 처리량도 공표돼 있습니다. Spanner 기준, SSD·1KB 행 가정입니다.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Regional</th>
+<th style="text-align: right;"><strong>Multi-region</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reads/s per node</td>
+<td style="text-align: right;">22,500</td>
+<td style="text-align: right;"><strong>15,000</strong></td>
+</tr>
+<tr>
+<td>writes/s per node</td>
+<td style="text-align: right;">3,500</td>
+<td style="text-align: right;"><strong>2,700</strong></td>
+</tr>
+<tr>
+<td>권장 최대 CPU</td>
+<td style="text-align: right;">65%</td>
+<td style="text-align: right;"><strong>45%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>우리 DB는 멀티리전(<code>nam5</code>)이라 오른쪽 열입니다. 여기서 <strong>쓰기 1건 ≈ 읽기 5.5건</strong>(<code>15,000 ÷ 2,700</code>)이 나오고, 이 글에서 읽기와 쓰기가 섞인 부하를 하나의 단위로 비교할 때 쓰는 <strong><code>read-equiv</code></strong> 환산이 이것입니다.</p>
+<h3>3-1. 🔴 그런데 정작 필요한 숫자가 없다</h3>
+<p>문제는 이 표에 <strong>split 하나가 얼마나 받는지가 없다</strong>는 것입니다.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단위</td>
+<td>위 수치는 전부 <strong>노드당</strong>입니다. 노드 하나는 split을 여러 개 담습니다</td>
+</tr>
+<tr>
+<td>가정</td>
+<td><strong>1KB 행</strong> 기준입니다. 📐 우리 컬렉션 A의 문서는 <strong>9.4KB</strong>였습니다</td>
+</tr>
+<tr>
+<td>적용 대상</td>
+<td><strong>프로비저닝해서 소유하는 인스턴스</strong>의 수치입니다. Firestore에는 노드라는 값이 없습니다(§1)</td>
+</tr>
+</tbody>
+</table>
+<p>그러니까 이 숫자들은 <strong>상한을 짐작하는 데는 쓸 수 있지만, "얼마를 걸면 split이 생기는가"라는 문턱으로는 쓸 수 없습니다.</strong></p>
+<p>그리고 1부 §2-1에서 본 대로 <strong>split 수는 조회할 방법이 없습니다.</strong> Cloud Monitoring에도 없습니다.</p>
+<blockquote>
+<p>정리하면 이런 상황입니다.
+<strong>① 확장은 부하를 보고 일어나는데 ② 얼마를 걸어야 하는지 공표된 문턱이 없고 ③ 일어났는지 확인할 계기판도 없다.</strong></p>
+</blockquote>
+<p>그래서 실험은 "행동으로 추론하기"가 될 수밖에 없었습니다.</p>
+<hr>
+<h2>4. 가설 — split은 바깥에서 관측될 수 있는가</h2>
+<p>시스템을 만들기 전에 <strong>전제부터 반증하려 했습니다.</strong> 워밍업 시스템을 다 만들어 놓고 "그런데 split이 생겼는지 알 방법이 없네"가 되면 전부 헛수고이기 때문입니다. 가장 싸게 계획 전체를 무효화할 수 있는 실험을 먼저 했습니다.</p>
+<p>세운 가설은 이렇습니다.</p>
+<blockquote>
+<p><strong>가설</strong> — 콜드 DB의 좁은 key range 하나에 고정 rate로 부하를 유지하면,
+그 range의 읽기 p95가 <strong>상승한 뒤 하강해 안정화</strong>한다.</p>
+</blockquote>
+<p>논리는 이렇습니다.</p>
+<div class="highlight"><pre><span></span><code>콜드 DB에 부하를 건다
+    → split 하나가 자기 자원을 다 쓴다        → 지연 상승 📈
+    → Spanner가 split을 추가한다 (수 분)
+    → 부하가 여러 서버로 나뉜다               → 지연 하강 📉
+    → 새 split 구성에서 안정화                → 평탄 ➡️
+</code></pre></div>
+<p>즉 <strong>p95 시계열에 혹(hump)이 생겼다 꺼지면 그게 split이 형성된 흔적</strong>이라는 것입니다.</p>
+<h3>4-1. 🔴 이 가설의 결정적 조건</h3>
+<p>여기에 함정이 하나 있습니다. "지연이 올랐다 내려왔다"만으로는 아무것도 증명하지 못합니다. <strong>부하가 끝나서 내려온 것</strong>일 수도 있으니까요.</p>
+<p>그래서 판정 조건을 이렇게 좁혔습니다.</p>
+<blockquote>
+<p><strong>부하를 줄이지 않았는데 지연이 회복되어야 한다.</strong>
+더 강하게는, <strong>부하가 늘어나는 중에 지연이 회복되면</strong> 대안 설명이 사라진다.</p>
+</blockquote>
+<p>부하가 유지·증가하는 동안 지연이 baseline으로 돌아왔다면, 그 사이에 <strong>시스템이 처리 능력을 확보했다</strong>는 뜻이고, Firestore에서 실행 중에 처리 능력이 늘어나는 메커니즘은 load-based splitting밖에 없습니다.</p>
+<hr>
+<h2>5. 계측 설계 — 부하 생성기에서 지연을 재면 안 된다</h2>
+<p>가설을 검증하려면 지연을 재야 하는데, <strong>어디서 재느냐가 결과를 바꿉니다.</strong></p>
+<p>📐 실측 한 장면입니다. 같은 순간, 같은 DB를 두 곳에서 쟀습니다.</p>
+<table>
+<thead>
+<tr>
+<th>재는 주체</th>
+<th style="text-align: right;">p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>부하 워커</td>
+<td style="text-align: right;"><strong>235 ms</strong></td>
+</tr>
+<tr>
+<td>별도 프로브</td>
+<td style="text-align: right;"><strong>44.6 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>5배 차이입니다.</strong> 워커가 본 235ms는 Firestore의 지연이 아니라 <strong>자기 CPU가 포화해서 요청을 못 내보내고 있는 시간</strong>이 섞인 값입니다. 부하 생성기에서 지연을 재면 <strong>서버 포화와 클라이언트 포화를 구분할 수 없습니다.</strong></p>
+<p>그래서 계측을 부하에서 물리적으로 떼어냈습니다.</p>
+<div class="mermaid">graph LR
+    subgraph M["계측 평면 — 별도 노드"]
+        P["프로브&lt;br/&gt;&lt;i&gt;상수 rate · 랜덤 키 · 읽기 전용&lt;/i&gt;"]
+    end
+    subgraph L["부하 평면"]
+        W["비동기 워커 × N&lt;br/&gt;&lt;i&gt;목표 rate 생성&lt;/i&gt;"]
+    end
+    P --&gt;|"p95 (권위)"| DB[(Firestore)]
+    W --&gt;|"부하"| DB</div>
+<p>프로브의 설계 원칙은 다섯 가지였고, 전부 "계측기가 실험을 바꾸지 않게" 하려는 것입니다.</p>
+<table>
+<thead>
+<tr>
+<th>원칙</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>부하와 <strong>다른 노드</strong>에 둔다</td>
+<td>워커 CPU 포화가 지연에 섞이면 안 된다</td>
+</tr>
+<tr>
+<td><strong>상수 rate</strong></td>
+<td>부하가 늘어도 프로브는 안 늘린다. 기준선이 흔들리면 비교가 불가능하다</td>
+</tr>
+<tr>
+<td>rate가 <strong>지연과 독립</strong></td>
+<td>지연이 늘 때 요청도 줄면 되먹임이 생긴다</td>
+</tr>
+<tr>
+<td>키 풀에서 <strong>매번 랜덤 추출</strong></td>
+<td>순회하면 캐시 적중률만 오른다</td>
+</tr>
+<tr>
+<td><strong>자동 종료 없음</strong></td>
+<td>판정 규칙을 계측기에 넣으면 계측기가 실험을 바꾼다</td>
+</tr>
+</tbody>
+</table>
+<h3>5-1. 대조군이 핵심이다</h3>
+<p>그리고 프로브는 <strong>두 개의 키 범위</strong>를 동시에 잽니다.</p>
+<ul>
+<li><strong>hot range</strong> — 부하를 거는 범위</li>
+<li><strong>control range</strong> — 부하를 걸지 않는 범위</li>
+</ul>
+<p>둘 다 같이 느려지면 DB 전체의 사정이고, hot만 느려지면 그 키 범위의 사정입니다. 이 구분이 없으면 <em>"split이 생겼다"</em> 와 <em>"그냥 DB가 느려졌다 나아졌다"</em> 를 가를 수 없습니다.</p>
+<blockquote>
+<p>📐 <strong>부수적으로 얻은 검증</strong>: 부하를 걸기 전 서버측 read가 정확히 <strong>48/s</strong> 로 찍혔는데, 프로브 설정이 <code>16 타깃 × 3 req/s = 48</code>이었습니다. 소수점까지 일치했습니다. 프로브가 의도대로 동작한다는 독립 확인이 됐습니다.</p>
+</blockquote>
+<hr>
+<h2>6. 실험 A — 전제 검증</h2>
+<h3>6-1. 먼저 네 번 실패했다</h3>
+<p>첫 성공까지 다섯 번 시도했고, <strong>앞선 네 번은 전부 부하가 모자라서</strong> 아무 신호도 못 봤습니다. 실패의 내용이 오히려 정보였습니다.</p>
+<table>
+<thead>
+<tr>
+<th>시도</th>
+<th style="text-align: right;">서버측 read-equiv</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>초기 시도들</td>
+<td style="text-align: right;">~26,000</td>
+<td>❌ 신호 없음</td>
+</tr>
+<tr>
+<td><strong>성공한 시도</strong></td>
+<td style="text-align: right;"><strong>~32,000</strong></td>
+<td>✅ 명확한 혹 + 회복</td>
+</tr>
+</tbody>
+</table>
+<p><strong>26,000에서는 아무 일도 없었고 32,000에서 일어났습니다.</strong> 문턱은 그 사이 어딘가에 있습니다. §3-1에서 본 대로 공표된 문턱이 없으니, 이렇게 좁히는 수밖에 없었습니다.</p>
+<p>그리고 부수적으로 알게 된 것 — <strong>서울에서는 이 실험을 돌릴 수 없었습니다.</strong> 📐 RTT가 244ms라 서버측 20~80ms 신호가 묻히고, <code>in-flight ÷ RTT</code>가 상한이라 처리량도 ~1,050 ops/s에 갇힙니다. 같은 코드가 <code>us-central1</code>에서는 프로세스당 1,230 ops/s를 냈습니다. <strong>RTT가 만든 천장이지 클라이언트 천장이 아니었습니다.</strong> 그래서 생성기와 프로브를 전부 DB와 같은 리전에 뒀습니다.</p>
+<h3>6-2. 왜 write-only가 아니라 3:1인가</h3>
+<p>워크로드를 읽기 75% / 쓰기 25%로 잡았습니다. 이유가 §2-1의 표에 있습니다.</p>
+<div class="highlight"><pre><span></span><code>write-only로 20,000 writes/s ÷ 문서 12,000건 = 1.6 writes/s/doc
+    → 같은 문서를 초당 1.6번 쓴다
+    → 문서 락 경합(ABORTED)이 오른다
+    → 그런데 락 경합은 split으로 해결되지 않는 문제다
+    → &quot;split이 안 생겼다&quot;와 구분이 안 된다 → 실험이 오염된다
+</code></pre></div>
+<p>3:1이면 문서당 0.4 writes/s로 떨어져 경합이 사라집니다. 그리고 이 비율은 라이브 타이틀에서 실측한 3.3:1과도 맞았습니다.</p>
+<h3>6-3. 결과 — 혹이 생겼고, 부하가 느는 중에 회복했다</h3>
+<p>📐 신규 DB에 좁은 range 두 개(hot / control, 각 12,000건)를 만들고 부하를 걸었습니다.</p>
+<p><strong>프로브 p95 시계열 (60초 창)</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">t+(초)</th>
+<th style="text-align: right;">hot p50</th>
+<th style="text-align: right;"><strong>hot p95</strong></th>
+<th style="text-align: right;">control p95</th>
+<th style="text-align: right;">ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">540</td>
+<td style="text-align: right;">9.0</td>
+<td style="text-align: right;"><strong>15.8</strong> ← baseline</td>
+<td style="text-align: right;">17.4</td>
+<td style="text-align: right;">0.91</td>
+</tr>
+<tr>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">10.1</td>
+<td style="text-align: right;"><strong>61.1</strong> ← 부하 시작</td>
+<td style="text-align: right;">49.2</td>
+<td style="text-align: right;">1.24</td>
+</tr>
+<tr>
+<td style="text-align: right;">720</td>
+<td style="text-align: right;">16.3</td>
+<td style="text-align: right;"><strong>299.0</strong></td>
+<td style="text-align: right;">303.5</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>840</strong></td>
+<td style="text-align: right;">21.0</td>
+<td style="text-align: right;"><strong>319.7</strong> ← <strong>정점</strong></td>
+<td style="text-align: right;">295.2</td>
+<td style="text-align: right;">1.08</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>900</strong></td>
+<td style="text-align: right;">12.0</td>
+<td style="text-align: right;"><strong>21.4</strong> ← <strong>회복</strong></td>
+<td style="text-align: right;">22.2</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td style="text-align: right;">1,200</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">14.0</td>
+<td style="text-align: right;">15.1</td>
+<td style="text-align: right;">0.93</td>
+</tr>
+<tr>
+<td style="text-align: right;">2,160</td>
+<td style="text-align: right;">9.5</td>
+<td style="text-align: right;"><strong>18.1</strong> ← 21분째 유지</td>
+<td style="text-align: right;">18.5</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+</tbody>
+</table>
+<p>baseline 15.8ms → 정점 <strong>319.7ms(20배)</strong> → 1분 만에 21.4ms로 회복 → 21분간 유지.</p>
+<p><strong>그런데 결정적인 것은 이 표가 아니라 같은 시각의 서버측 부하입니다.</strong></p>
+<table>
+<thead>
+<tr>
+<th>시각</th>
+<th style="text-align: right;">read/s</th>
+<th style="text-align: right;">write/s</th>
+<th style="text-align: right;">read-equiv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정점 무렵</td>
+<td style="text-align: right;">11,342</td>
+<td style="text-align: right;">3,749</td>
+<td style="text-align: right;">~32,000</td>
+</tr>
+<tr>
+<td>정착 이후</td>
+<td style="text-align: right;"><strong>15,822</strong></td>
+<td style="text-align: right;"><strong>5,278</strong></td>
+<td style="text-align: right;"><strong>~44,800</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>정점 시점 부하   read 11,342/s + write 3,749/s
+정착 시점 부하   read 15,822/s + write 5,278/s   ← 39% 증가
+                 ↑ 그런데 p95는 319.7 → 21.4ms (93% 감소)
+</code></pre></div>
+<p>🔴 <strong>부하를 39% 늘렸는데 지연이 93% 줄었습니다.</strong> §4-1에서 정한 조건이 충족됐습니다. "부하가 끝나서 내려간 것"이라는 대안 설명이 여기서는 성립하지 않습니다.</p>
+<h3>6-4. ⚠️ 그런데 증명되지 않은 것이 있다</h3>
+<p>정직하게 적어야 하는 부분입니다. 위 표의 <strong>ratio 열</strong>을 보면 hot과 control이 <strong>전 구간 같이 움직였습니다</strong>(0.84~1.24).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>증명된 것</th>
+<th>증명되지 않은 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><strong>이 DB에서 split이 형성됐다</strong></td>
+<td><strong>그것이 hot range에 국소적이었다</strong></td>
+</tr>
+</tbody>
+</table>
+<p>control range에도 부하를 걸지 않았는데 같이 느려졌다가 같이 회복했습니다. 즉 관측된 것은 <strong>DB 전체 수준의 현상</strong>이고, <em>"내가 부하를 건 그 키 범위만 쪼개졌다"</em> 는 확인하지 못했습니다.</p>
+<p>🧩 콜드 DB는 애초에 split이 극소수라 hot과 control이 <strong>같은 split 안에 있었을 가능성</strong>이 높습니다. 그렇다면 동조는 당연한 결과입니다. 하지만 이건 추론이고, 실험으로 가르지는 못했습니다.</p>
+<blockquote>
+<p>📌 이 실패에서 얻은 방법론이 하나 있습니다 — <strong>판정 단위는 타깃 하나가 아니라 hot·control 조합이어야 한다.</strong> hot만 보면 "혹 있음"으로 끝나 국소성 미검증을 성공으로 오독하게 됩니다.</p>
+</blockquote>
+<hr>
+<h2>7. 실험 B — 콜드 DB에 단발로 때려 보기</h2>
+<p>실험 A는 "된다"까지만 보여 줬습니다. 다음 질문은 <strong>완전히 다른 조건에서도 재현되는가</strong>, 그리고 <strong>지연 회복 말고 처리량 증가를 직접 측정할 수 있는가</strong>였습니다.</p>
+<h3>7-1. 설계 — 램프 없이 직행</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DB</td>
+<td><strong>신규 빈 DB</strong> (split 1개 상태)</td>
+</tr>
+<tr>
+<td>타깃</td>
+<td><strong>112개</strong> — 전체 키 공간</td>
+</tr>
+<tr>
+<td>워커</td>
+<td>13파드 × 6프로세스 = <strong>78</strong> — 🔴 <strong>미리 스케일해 둠</strong></td>
+</tr>
+<tr>
+<td>투입</td>
+<td><strong>램프 없이 25,000 ops/s 단발</strong></td>
+</tr>
+<tr>
+<td>서버 압력</td>
+<td>3:1 기준 <strong>53,000 read-equiv</strong> = 노드당 공표 읽기치(15,000)의 <strong>3.5배</strong></td>
+</tr>
+<tr>
+<td>프로브</td>
+<td>16 타깃 × 3 req/s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>왜 프리스케일인가</strong> — 오토스케일에 맡기면 부하가 서서히 올라가서 "단발"이 아니게 됩니다. 워커가 먼저 준비돼 있어야 계단 입력이 만들어집니다.</p>
+<p>그리고 이 부하는 <strong>프로덕션이라면 걸면 안 되는 수준</strong>입니다. 실제로 안전 게이트가 전 구간 홀드를 걸었고, 물리 현상을 보려고 의도적으로 무시했습니다.</p>
+<h3>7-2. 프로브 p95 — 100배 튀었다가 돌아왔다</h3>
+<p>📐 단일 타깃, 60초 창입니다.</p>
+<table>
+<thead>
+<tr>
+<th>구간</th>
+<th style="text-align: right;">p50</th>
+<th style="text-align: right;"><strong>p95</strong></th>
+<th style="text-align: right;">p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td style="text-align: right;">15.1</td>
+<td style="text-align: right;"><strong>19.2</strong></td>
+<td style="text-align: right;">24.4</td>
+</tr>
+<tr>
+<td>투입</td>
+<td style="text-align: right;">15.5</td>
+<td style="text-align: right;"><strong>631.5</strong></td>
+<td style="text-align: right;">2,565</td>
+</tr>
+<tr>
+<td><strong>정점</strong></td>
+<td style="text-align: right;">28.7</td>
+<td style="text-align: right;"><strong>2,041.1</strong></td>
+<td style="text-align: right;">3,183</td>
+</tr>
+<tr>
+<td>감쇠</td>
+<td style="text-align: right;">23.4</td>
+<td style="text-align: right;">158.7</td>
+<td style="text-align: right;">290.5</td>
+</tr>
+<tr>
+<td>회복</td>
+<td style="text-align: right;">22.9</td>
+<td style="text-align: right;">82.0</td>
+<td style="text-align: right;">924.7</td>
+</tr>
+<tr>
+<td><strong>정착</strong></td>
+<td style="text-align: right;"><strong>16.6</strong></td>
+<td style="text-align: right;"><strong>27.6</strong></td>
+<td style="text-align: right;">38.1</td>
+</tr>
+</tbody>
+</table>
+<p>정점 <strong>+6,448%</strong>, 회복 <strong>99%</strong>.</p>
+<p>🔵 <strong>눈여겨볼 것은 p50입니다.</strong> p50은 15 → 29ms로 1.9배 오르는 데 그쳤는데 p95만 100배 튀었습니다. <strong>split에 걸린 꼬리만 길어지는 형태</strong>입니다. 신호가 안 잡혔던 시도들에서는 p50이 아예 안 움직였습니다.</p>
+<h3>7-3. 🔴 그리고 이번엔 처리량 증가를 직접 쟀다</h3>
+<p><strong>setpoint는 25,000으로 고정한 채</strong>입니다.</p>
+<table>
+<thead>
+<tr>
+<th>경과</th>
+<th style="text-align: right;">p95</th>
+<th style="text-align: right;">달성</th>
+<th style="text-align: right;">달성률</th>
+<th style="text-align: right;">에러</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0분</td>
+<td style="text-align: right;">828ms</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">0.8%</td>
+<td style="text-align: right;">1,824</td>
+</tr>
+<tr>
+<td>1분</td>
+<td style="text-align: right;"><strong>1,222ms</strong></td>
+<td style="text-align: right;">10,765</td>
+<td style="text-align: right;">43.1%</td>
+<td style="text-align: right;">474</td>
+</tr>
+<tr>
+<td>2분</td>
+<td style="text-align: right;">109ms</td>
+<td style="text-align: right;">8,274</td>
+<td style="text-align: right;">33.1%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>4분</td>
+<td style="text-align: right;">48.3ms</td>
+<td style="text-align: right;">14,509</td>
+<td style="text-align: right;">58.0%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>7분</td>
+<td style="text-align: right;">49.5ms</td>
+<td style="text-align: right;">20,341</td>
+<td style="text-align: right;">81.4%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><strong>9분</strong></td>
+<td style="text-align: right;"><strong>29.0ms</strong></td>
+<td style="text-align: right;"><strong>22,990</strong></td>
+<td style="text-align: right;"><strong>92.0%</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>흡수량    199  →  22,990 ops/s   (115배)
+지연    2,041  →      27.6 ms    (1/74)
+에러    1,824  →       0
+</code></pre></div>
+<p><strong>목표 rate를 한 번도 낮추지 않았습니다.</strong> 9분 동안 시스템이 흡수량을 115배 늘렸습니다. 실험 A가 "지연이 회복했다"까지였다면, 여기서는 <strong>용량이 실제로 늘어난 것을 직접 측정</strong>했습니다.</p>
+<h3>7-4. 서버측 교차검증</h3>
+<p>클라이언트가 보고한 값만 믿을 수는 없어서 Cloud Monitoring과 대조했습니다.</p>
+<table>
+<thead>
+<tr>
+<th>시각</th>
+<th style="text-align: right;">read/s</th>
+<th style="text-align: right;">write/s</th>
+<th style="text-align: right;">read-equiv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>부하 전</td>
+<td style="text-align: right;"><strong>48</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr>
+<td>투입 직후</td>
+<td style="text-align: right;">615</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">1,215</td>
+</tr>
+<tr>
+<td><strong>정점 시각</strong></td>
+<td style="text-align: right;">4,910</td>
+<td style="text-align: right;">1,658</td>
+<td style="text-align: right;"><strong>14,029</strong></td>
+</tr>
+</tbody>
+</table>
+<p>정점 시각의 <strong>14,029 read-equiv</strong>가 노드당 공표 읽기치 <strong>15,000</strong>과 거의 같습니다. §3의 표가 문턱이 아니라 상한이라고 적었지만, 적어도 <strong>그 근처에서 무언가 일어난다</strong>는 것은 관측과 맞물립니다.</p>
+<h3>7-5. 두 실험을 나란히 놓으면</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>실험 A</th>
+<th><strong>실험 B</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>플랫폼</td>
+<td>VM + SSH fan-out</td>
+<td>GKE 기반 워커</td>
+</tr>
+<tr>
+<td>페이로드</td>
+<td>합성 필드</td>
+<td><strong>실제 스키마 (leaf 438개)</strong></td>
+</tr>
+<tr>
+<td>키 공간</td>
+<td>좁은 range 2개</td>
+<td><strong>전체 112 타깃</strong></td>
+</tr>
+<tr>
+<td>자극 강도</td>
+<td>임계 2.1배</td>
+<td><strong>3.5배</strong></td>
+</tr>
+<tr>
+<td>정점</td>
+<td>319.7ms (20배)</td>
+<td><strong>2,041ms (106배)</strong></td>
+</tr>
+<tr>
+<td>회복</td>
+<td>1분 / 93%</td>
+<td>약 3분 / <strong>99%</strong></td>
+</tr>
+<tr>
+<td>처리량 증거</td>
+<td>미측정</td>
+<td><strong>115배 증가 직접 측정</strong></td>
+</tr>
+</tbody>
+</table>
+<p>플랫폼·페이로드·키 공간·자극 강도가 전부 다릅니다. <strong>독립 재현입니다.</strong></p>
+<p>같은 패턴은 이후 프로덕션 워밍업에서도 반복해서 나타났습니다. rate를 한 단계 올릴 때마다 혹이 생겼다 꺼집니다.</p>
+<p><img alt="p95에 혹이 생겼다 꺼지는 모습" src="../images/firestore/hump-recover.png"></p>
+<p><em>타깃별 읽기 p95. 여러 키 범위를 동시에 재고 있어 선이 겹쳐 보입니다. 큰 혹 하나가 아니라 </em><em>rate를 올릴 때마다 작은 혹이 반복</em><em>되는 것이 워밍업이 진행되는 모습입니다. (범례에 컬렉션 이름이 드러나 잘라냈습니다.)</em></p>
+<h3>7-6. 그래서 "도달했다"를 무엇으로 판정하나</h3>
+<p>이 시스템에서 가장 어려운 부분이고, 아직 완전히 풀리지 않았습니다. 🔴 <strong>Firestore는 split 수를 노출하지 않으므로 전부 행동으로 추론해야 합니다.</strong></p>
+<table>
+<thead>
+<tr>
+<th>신호</th>
+<th>뜻</th>
+<th>강도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 고정 setpoint에서 <strong>p95가 올랐다 내려온다</strong></td>
+<td>split 형성 → 완료</td>
+<td>강함</td>
+</tr>
+<tr>
+<td>② 고정 setpoint에서 <strong>흡수량이 는다</strong></td>
+<td>용량이 실제로 늘었다</td>
+<td>강함</td>
+</tr>
+<tr>
+<td>③ 같은 쓰기 rate에서 <strong>429가 사라진다</strong></td>
+<td>허용량이 열렸다</td>
+<td>중간</td>
+</tr>
+<tr>
+<td>④ 목표 rate에서 <strong>p95 예산 안 · 에러 0 유지</strong></td>
+<td>그 부하를 견딘다</td>
+<td><strong>가장 실용적</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>①과 ②는 반드시 같이 봐야 합니다.</strong> ①만 보면 <em>"그냥 느려졌다 나아졌다"</em> 와 구분되지 않습니다. ②가 붙어야 <em>"rate를 줄이지 않았는데 회복했다"</em> 가 됩니다.</p>
+<blockquote>
+<p><strong>정직한 현재 위치</strong>: <em>"목표 rate를 실제로 견뎠다"</em> 는 확인했습니다.
+<em>"런칭 시점까지 그 용량이 남는다"</em> 는 — 후반부에서 보겠지만 — <strong>읽기만 참이었습니다.</strong></p>
+</blockquote>
+<hr>
+<h2>8. 실제 목표</h2>
+<p>전제가 검증됐으니 진짜 목표를 세웠습니다.</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+<th>왜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>목표 처리량</td>
+<td><strong>100,000 ops/s</strong></td>
+<td>런칭 피크 추정치</td>
+</tr>
+<tr>
+<td>읽기 : 쓰기</td>
+<td><strong>3 : 1</strong></td>
+<td>라이브 타이틀 실측 비율(3.3:1)</td>
+</tr>
+<tr>
+<td>컬렉션당 문서</td>
+<td><strong>100만 건</strong></td>
+<td>부하가 읽을 대상을 만드는 최소한</td>
+</tr>
+<tr>
+<td>쓰기 방식</td>
+<td><strong>update only</strong> (1필드 갱신)</td>
+<td>아래 참조</td>
+</tr>
+<tr>
+<td>대상</td>
+<td>프로덕션 프로젝트 <strong>P</strong>의 컬렉션 <strong>A~G</strong> 7개</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>쓰기를 update로 한 것이 중요한 선택이었습니다.</strong> 신규 문서를 생성하면 문서 수가 계속 늘어 키 공간이 변하고, 그러면 "split이 부하 때문에 생겼는지 데이터가 커져서 생겼는지"(1부 §10의 load-based vs size-based)를 구분할 수 없습니다. 미리 100만 건을 깔아 두고 <strong>그 위에서 갱신만</strong> 하면 키 공간이 고정된 채 부하만 변합니다.</p>
+<p>그리고 1부 §5-2에서 본 이유로 <strong>단조증가 값은 절대 쓰지 않았습니다.</strong> 워밍업한다고 타임스탬프를 인덱스에 밀어 넣으면 index lasering을 유발해서, 데우는 게 아니라 핫스팟을 만들게 됩니다.</p>
+<hr>
+<h2>9. 시스템 — 두 개의 평면</h2>
+<p>시스템 자체는 이 글의 주제가 아니라서 뼈대만 적습니다. 핵심은 §5에서 말한 <strong>계측과 부하의 분리</strong>이고, 나머지는 그것을 굴리기 위한 부속입니다.</p>
+<div class="mermaid">graph LR
+    O["오케스트레이터&lt;br/&gt;&lt;i&gt;rate를 언제 올릴지 판정&lt;/i&gt;"] --&gt;|"목표 rate"| W
+    subgraph LP["부하 평면"]
+        W["비동기 워커 × N&lt;br/&gt;&lt;i&gt;파드 하나 = 프로세스 하나 = 이벤트 루프 하나&lt;/i&gt;"]
+    end
+    subgraph MP["계측 평면 — 물리적으로 분리"]
+        P["프로브&lt;br/&gt;&lt;i&gt;상수 rate · 읽기 전용&lt;/i&gt;"]
+    end
+    W --&gt; DB[(Firestore)]
+    P --&gt; DB
+    P -.-&gt;|"p95 (판정 입력)"| O
+    W -.-&gt;|"달성 · 에러"| O</div>
+<p>부하 생성기는 처음에 Locust를 썼다가 <strong>48,275 ops/s에서 막혔습니다.</strong> 원인은 DB가 아니라 중앙 master로 모이는 제어 연결이었습니다. 그래서 명령을 파일로 전달받고 워커가 각자 정해진 rate로 돌게 바꿔서 중앙 연결 구조를 없앴습니다.</p>
+<h3>9-1. 파드 하나의 천장은 GIL이 정한다</h3>
+<p>여기서 실수를 두 번 했습니다. 처음엔 파드당 처리량을 이렇게 계산했습니다.</p>
+<div class="highlight"><pre><span></span><code>   틀림:  파드당 처리량 = in-flight ÷ 지연
+   맞음:  파드당 처리량 = 사용 가능한 CPU-ms ÷ (연산당 CPU-ms)
+</code></pre></div>
+<p>📐 in-flight를 두 배로 올렸더니 늘어난 것은 처리량이 아니라 <strong>지연</strong>이었습니다(123 → 191ms). Python 프로세스 하나는 <strong>GIL 때문에 코어 하나어치 CPU만</strong> 씁니다. 비동기라서 동시에 여러 요청을 띄울 수는 있어도, 직렬화·HTTP 처리에 드는 CPU는 한 코어를 넘지 못합니다.</p>
+<p><strong>즉 파드를 늘리는 것 외에는 방법이 없고, in-flight를 늘리는 건 지연만 늘립니다.</strong> §11에서 이 성질이 아주 반직관적인 형태로 다시 나옵니다.</p>
+<h3>9-2. 🔴 프로덕션에 부하를 거는 일의 안전장치</h3>
+<p>프로덕션 컬렉션에 더미 문서를 넣고 지우는 작업이라 <strong>실제 유저 데이터를 건드릴 위험</strong>이 가장 큰 리스크였습니다.</p>
+<p>핵심 규칙은 하나였습니다.</p>
+<blockquote>
+<p>더미 키는 그 컬렉션에서 <strong>실제 키가 될 수 없는 형태</strong>여야 하고,
+동시에 <strong>실제 키 공간과 같은 정렬 위치</strong>에 놓여야 한다.</p>
+</blockquote>
+<p>뒤쪽 조건이 있어야 워밍업이 의미가 있고(엉뚱한 키 범위를 데우면 소용없습니다), 앞쪽 조건이 있어야 안전합니다.</p>
+<p>컬렉션마다 키 형식이 달라서 따로 설계했는데, 결국 쓴 방법은 <strong>실제 키가 이미 갖고 있는 불변식을 하나 골라서 깨뜨리는 것</strong>이었습니다.</p>
+<table>
+<thead>
+<tr>
+<th>유형</th>
+<th>더미 키를 만드는 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>길이 불변식</strong></td>
+<td>실제 키가 고정 길이라면, 더미는 그보다 길게 만든다</td>
+</tr>
+<tr>
+<td><strong>상한 불변식</strong></td>
+<td>서버가 길이 상한을 강제한다면, 더미는 그 상한을 넘긴다</td>
+</tr>
+<tr>
+<td><strong>문자 집합 불변식</strong></td>
+<td>실제 키에 절대 등장할 수 없는 문자를 더미에 섞는다</td>
+</tr>
+</tbody>
+</table>
+<p>셋 다 <strong>키의 앞부분은 실제 키와 같은 분포를 유지</strong>해서 정렬 위치는 그대로 두고, 뒤쪽만 실제 키가 될 수 없게 만드는 방식입니다. 그래야 데우려는 키 범위를 정확히 겨냥하면서도 충돌이 원천적으로 불가능해집니다.</p>
+<p>그리고 쓰기 직전에 "이 키가 워밍업 키가 맞는가"를 다시 확인하게 했습니다. 📐 실제로 워밍업이 끝난 뒤 <strong>더미 616만 건을 삭제</strong>했고(3시간 32분, 실패 0), 전수 검증 결과 <strong>잔존 0건</strong>이었습니다.</p>
+<hr>
+<h2>10. 결과 — 100K ops/s</h2>
+<p>📐 목표를 통과한 순간의 로그입니다.</p>
+<div class="highlight"><pre><span></span><code>done  rate=100,000  p95=65.1ms  achieved=100,183(100.2%)  err=0
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>달성</td>
+<td><strong>100,183 ops/s</strong> (100.2%)</td>
+</tr>
+<tr>
+<td>프로브 p95</td>
+<td><strong>65.1 ms</strong> (예산 150ms)</td>
+</tr>
+<tr>
+<td>에러</td>
+<td><strong>0</strong> — <code>ABORTED</code> 전 구간 0건</td>
+</tr>
+<tr>
+<td>함대</td>
+<td>파드 334 / 노드 56 (448 vCPU)</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="대시보드 — setpoint와 달성이 100K에서 붙어 있다" src="../images/firestore/dash-rate.png"></p>
+<p><em>계단이 목표 rate(초록), 그것을 따라가는 선이 실제 달성(파랑)입니다. 두 선이 붙어 있으면 정상이고, </em><em>벌어지면 그 자체가 진단</em><em>입니다 — 워커가 못 내고 있거나 DB가 막고 있거나 둘 중 하나입니다.</em></p>
+<h3>10-1. 램프의 두 가지 모습</h3>
+<p>📐 <strong>혹이 없는 경우</strong> — 컬렉션 B는 1,000에서 100,000까지 <strong>62분</strong> 만에, 매 단계 2배씩 올라갔습니다.</p>
+<p><img alt="혹 없이 올라가는 램프" src="../images/firestore/ramp-no-hump.png"></p>
+<p><em>계단이 매끄럽게 올라가고 지연도 흔들리지 않습니다. 이미 흡수할 수 있는 상태였다는 뜻입니다.</em></p>
+<p>📐 <strong>429로 홀드하는 경우</strong> — 목표를 100K로 올린 뒤 달성이 한참 못 따라오다가, Firestore가 허용량을 열어 주자 따라붙습니다.</p>
+<p><img alt="429로 홀드했다가 따라붙는 램프" src="../images/firestore/ramp-hold-429.png"></p>
+<p><em>주황색(dropped)이 올랐다 사라지는 구간이 </em><em>재시도가 in-flight를 점유하던 시간</em><em>입니다. 이 구간에서는 기다리는 것 외에 할 수 있는 게 없습니다.</em></p>
+<h3>10-2. 컬렉션 7개 성적</h3>
+<table>
+<thead>
+<tr>
+<th>컬렉션</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>96,000 도달</td>
+</tr>
+<tr>
+<td>B</td>
+<td>✅ <strong>100,000</strong> (62분)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>✅ <strong>100,000</strong> (72분, 전 구간 에러 0)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>✅ 완료</td>
+</tr>
+<tr>
+<td>E</td>
+<td>✅ <strong>100,000</strong> (100.2%, 에러 0)</td>
+</tr>
+<tr>
+<td>F</td>
+<td>✅ <strong>100,198</strong></td>
+</tr>
+<tr>
+<td>G</td>
+<td>✅ <strong>100,000</strong> (98.4%) — 문서를 6.2KB → 626B로 줄인 뒤</td>
+</tr>
+</tbody>
+</table>
+<p>마지막 줄의 각주가 §12-6에서 다룰 이야기입니다.</p>
+<hr>
+<h2>11. 🔴 가장 반직관적이었던 관측</h2>
+<p>429가 나기 시작했을 때 처음 한 일은 <strong>파드를 늘리는 것</strong>이었습니다. 처리량이 목표에 못 미치니 더 밀면 될 거라고 생각했습니다.</p>
+<p>📐 결과는 반대였습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">파드</th>
+<th style="text-align: right;">명령 총량</th>
+<th style="text-align: right;">달성</th>
+<th style="text-align: right;">쓰기 지연</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">25,200</td>
+<td style="text-align: right;"><strong>6,001</strong></td>
+<td style="text-align: right;">2,314 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;"><strong>11,555</strong></td>
+<td style="text-align: right;">120 ms</td>
+</tr>
+</tbody>
+</table>
+<p><strong>파드를 절반으로 줄였더니 처리량이 두 배가 됐고 지연은 1/19이 됐습니다.</strong></p>
+<p>이유는 §9-1의 GIL 이야기와 이어집니다.</p>
+<div class="highlight"><pre><span></span><code>429를 맞은 쓰기는 클라이언트가 최대 60초 동안 재시도한다
+    → 그동안 in-flight 슬롯을 붙잡고 있는다
+    → 슬롯이 재시도로 가득 차면 정상 연산이 나갈 자리가 없다
+    → 파드를 늘리면 재시도도 같이 늘어난다
+    → 더 밀수록 더 막힌다
+</code></pre></div>
+<blockquote>
+<p><strong>막히면 더 미는 것이 아니라 줄여야 합니다.</strong></p>
+</blockquote>
+<p>이건 429에 국한된 이야기가 아니라, 재시도가 있는 모든 클라이언트에 해당합니다. 백프레셔가 없는 부하 생성기는 <strong>자기 자신을 막는 방향으로</strong> 동작합니다.</p>
+<hr>
+<h2>12. 워밍업의 한계 — 여기가 진짜 발견이다</h2>
+<p>여기까지는 "된다"는 이야기였습니다. 이 절부터가 이 프로젝트에서 가장 값어치 있는 부분입니다.</p>
+<h3>12-1. 데운 컬렉션이 1/4도 못 버텼다</h3>
+<p>컬렉션 A는 오전에 <strong>96,000 ops/s</strong>까지 올라갔습니다. 같은 날 오후, 다른 컬렉션들을 돌고 와서 <strong>25,000을 다시 넣었더니 무너졌습니다.</strong></p>
+<div class="highlight"><pre><span></span><code>hold  rate=25,000  p95=26.5ms  achieved=6,794(27.2%)  err=1628
+</code></pre></div>
+<p>그 사이에 있었던 일은 두 가지입니다.</p>
+<ul>
+<li>컬렉션 A에 <strong>쓰기 부하가 6시간 이상 없었다</strong> (다른 컬렉션들을 도는 동안)</li>
+<li>관측 스택 사고로 <strong>40분간 부하가 완전히 0</strong>이었다</li>
+</ul>
+<p>📘 문서는 split이 <strong>~24시간</strong> 유지된다고 했는데, 6시간 만에 워밍업이 통째로 날아간 것처럼 보였습니다.</p>
+<h3>12-2. 🔴 그런데 split은 살아 있었다</h3>
+<p>쓰기를 완전히 빼고 <strong>읽기만</strong> 같은 컬렉션에 넣어 봤습니다.</p>
+<p>📐</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">읽기 부하</th>
+<th style="text-align: right;">프로브 p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">28,635 ops/s</td>
+<td style="text-align: right;">28.8 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">57,301 ops/s</td>
+<td style="text-align: right;">26.0 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">85,512 ops/s</td>
+<td style="text-align: right;"><strong>23.7 ms</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">91,757 ops/s</td>
+<td style="text-align: right;">26.2 ms</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>부하를 3배로 올리는데 지연이 오히려 내려갔습니다.</strong></p>
+</blockquote>
+<p>콜드 상태였다면 §7-2처럼 치솟았어야 합니다. 키 범위가 이미 충분히 쪼개져 있다는 뜻이고, <strong>오전에 만든 split이 그대로 남아 있다</strong>는 뜻입니다. 에러는 0이었습니다.</p>
+<p>즉 무너진 것은 split이 아니었습니다.</p>
+<h3>12-3. 막고 있던 것은 전적으로 쓰기였다</h3>
+<p>같은 컬렉션, 같은 시각. 부하 구성만 바꿨습니다.</p>
+<p>📐</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">쓰기 25%</th>
+<th style="text-align: right;">읽기 100%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>창당 에러</td>
+<td style="text-align: right;">1,606</td>
+<td style="text-align: right;"><strong>2</strong></td>
+</tr>
+<tr>
+<td>달성률</td>
+<td style="text-align: right;">65.1%</td>
+<td style="text-align: right;"><strong>93.3%</strong></td>
+</tr>
+<tr>
+<td>실 처리량</td>
+<td style="text-align: right;">19,522 ops/s</td>
+<td style="text-align: right;"><strong>27,988 ops/s</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>총 부하를 바꾸지 않고 구성만 바꿨는데 처리량이 43% 늘었습니다.</strong> 에러는 전부 §1-1의 그 429였고, 메시지가 <code>for writes</code>라고 명시하고 있었습니다. 읽기는 단 한 건도 실패하지 않았습니다.</p>
+<p>여기서 <strong>판별식</strong>이 나옵니다.</p>
+<div class="highlight"><pre><span></span><code>처리량이 오를 때 지연도 따라 오른다   →  포화다.   split을 더 만들어야 한다
+처리량만 거부되고 지연은 그대로다     →  정책이다. 시간을 주거나 부하를 낮춰야 한다
+</code></pre></div>
+<p>📐 막힌 상태에서 목표 rate를 25K → 10K → 20K → 30K로 흔들며 쓰기가 열리는 과정을 지켜봤습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">목표 rate</th>
+<th style="text-align: right;">쓰기/s</th>
+<th style="text-align: right;">에러/s</th>
+<th style="text-align: right;"><strong>프로브 p95</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">25,000</td>
+<td style="text-align: right;">1,693</td>
+<td style="text-align: right;">28.4</td>
+<td style="text-align: right;"><strong>22.3 ms</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">3,203</td>
+<td style="text-align: right;">30.6</td>
+<td style="text-align: right;"><strong>31.1 ms</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">4,152</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;"><strong>25.0 ms</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">30,000</td>
+<td style="text-align: right;">4,784</td>
+<td style="text-align: right;">30.6</td>
+<td style="text-align: right;"><strong>26.9 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>쓰기가 2.8배 오르는 동안 p95는 22~31ms 안에서 제자리입니다.</strong> 포화라면 있을 수 없는 일입니다.</p>
+<p><img alt="정책 구간의 프로브 지연" src="../images/firestore/policy-p95-flat.png"></p>
+<p><em>앞쪽은 쓰기가 429로 막혀 있던 구간, 뒤쪽은 읽기만 92K를 흘린 구간입니다. </em><em>처리량이 20배 차이 나는데 지연은 같은 20~30ms대</em><em>입니다. 저장 계층이 포화했다면 이렇게 될 수 없습니다.</em></p>
+<blockquote>
+<p>🔴 <strong>429는 포화의 신호가 아니라 admission control의 신호입니다.</strong>
+용량이 없어서 거절하는 게 아니라, <strong>아직 열어 주지 않아서</strong> 거절하는 것입니다.</p>
+</blockquote>
+<h3>12-4. 허용량은 DB가 아니라 컬렉션 단위였다</h3>
+<p>§1-1에서 예고한 이야기입니다. 429 메시지는 <em>"This </em><em>database</em><em> has exceeded…"</em>라고 말합니다. 그런데 실제 동작은 달랐습니다.</p>
+<p>📐</p>
+<div class="highlight"><pre><span></span><code>13:05  목표 100,000   쓰기 23,011/s   에러 0      ← 직전 컬렉션
+13:20  목표  25,000   쓰기  1,693/s   에러 28.4   ← 다른 컬렉션으로 전환
+</code></pre></div>
+<p><strong>5분 사이에 23,011에서 1,693으로 떨어졌습니다.</strong> DB 전체 한도였다면 불가능한 일입니다.</p>
+<p><img alt="컬렉션을 바꾸자 쓰기가 바닥에 붙는다" src="../images/firestore/policy-write-read.png"></p>
+<p><em>왼쪽 두 선(초록·노랑)이 컬렉션 G의 읽기·쓰기, 오른쪽 두 선(파랑·주황)이 컬렉션 A의 읽기·쓰기입니다. G가 읽기 70K + 쓰기 25K를 문제없이 처리하다가, A로 전환하자 </em><em>쓰기가 바닥에 붙습니다.</em><em> 그리고 쓰기를 빼자 읽기(파랑)가 92K로 튀어 오릅니다.</em></p>
+<p>이 동작은 📘 500/50/5의 문구 <em>"ramping up traffic on </em><em>a collection</em><em>"</em> 과 정확히 일치합니다. 메시지가 database라고 말할 뿐, 실제 단위는 컬렉션입니다.</p>
+<blockquote>
+<p><strong>컬렉션마다 따로 데워야 합니다. 하나를 데운 것이 다음으로 이월되지 않습니다.</strong></p>
+</blockquote>
+<h3>12-5. 그런데 유지하면 열린다</h3>
+<p>되감기기만 하는 건 아닙니다. <strong>부하를 계속 유지하면 허용량이 단조 증가합니다.</strong></p>
+<p>📐 429를 맞아 가며 약 90분에 걸쳐 관측한 기록입니다.</p>
+<table>
+<thead>
+<tr>
+<th>경과</th>
+<th style="text-align: right;">쓰기/s</th>
+<th style="text-align: right;">에러/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0분</td>
+<td style="text-align: right;">1,517</td>
+<td style="text-align: right;">55.7 🔴</td>
+</tr>
+<tr>
+<td>10분</td>
+<td style="text-align: right;">2,892</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>50분</td>
+<td style="text-align: right;">5,011</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>60분</td>
+<td style="text-align: right;">9,481</td>
+<td style="text-align: right;">16.8 🔴</td>
+</tr>
+<tr>
+<td>70분</td>
+<td style="text-align: right;">12,531</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>80분</td>
+<td style="text-align: right;">22,489</td>
+<td style="text-align: right;">120.7 🔴</td>
+</tr>
+<tr>
+<td><strong>85분</strong></td>
+<td style="text-align: right;"><strong>25,042</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>429가 나타났다 사라지기를 반복하면서 허용량이 올라갑니다.</strong></p>
+<blockquote>
+<p>🔴 <strong>429는 정지 신호가 아니라 진행 중이라는 신호입니다.</strong>
+나타났다 사라지는 것이 정상이고, 사라지지 않으면 그때 멈춰야 합니다.</p>
+</blockquote>
+<h3>12-6. 대역폭이 먼저 막히는 경우</h3>
+<p>§10-2 표의 각주입니다. 📐 컬렉션 G만 유독 40,000 ops/s에서 달성률 84%로 무너졌습니다. 다른 여섯 개가 100,000을 통과한 것과 대조적이었습니다.</p>
+<p>원인은 문서 크기였습니다. 컬렉션 G의 문서는 <strong>6.2KB</strong>였습니다(외부 결제 영수증 payload가 5,429자).</p>
+<div class="highlight"><pre><span></span><code>60,000 QPS × 쓰기 25% × 6.2KB = 93 MB/s
+다른 컬렉션은 문서가 ~200B  →  같은 조건에서 5 MB/s   (19배 차이)
+</code></pre></div>
+<p>§1-1의 429 메시지가 지목하는 세 축 <code>request_rate / bandwidth / document_rate</code> 중 <strong><code>bandwidth</code></strong> 에 걸린 것입니다. payload를 잘라 문서를 <strong>626B</strong>로 만들자 <strong>100,000에서 98.4%, 에러 0</strong>이 됐습니다.</p>
+<blockquote>
+<p><strong>문서가 큰 컬렉션은 QPS를 목표로 잡으면 안 됩니다. 대역폭이 먼저 막힙니다.</strong></p>
+</blockquote>
+<p>경계값은 모릅니다. 93 MB/s 실패와 9.4 MB/s 성공 사이 어디라는 것까지만 압니다.</p>
+<h3>12-7. ⚠️ 공식 문서는 틀리지 않았지만 혼란스럽게 합니다</h3>
+<p>📘 다시 그 문장입니다.</p>
+<blockquote>
+<p><em>"Splits created to handle excess traffic are retained for around ~24 hours even if the traffic goes away."</em></p>
+</blockquote>
+<p>📐 <strong>이 문장 자체는 우리 데이터로 확인됩니다.</strong> split은 실제로 남았습니다(§12-2). 틀린 것은 문장이 아니라 <strong>독자가 하게 되는 추론</strong>입니다.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>문서가 말하는 것</td>
+<td>split이 24시간 유지된다</td>
+</tr>
+<tr>
+<td>독자가 읽는 것</td>
+<td><strong>따라서 처리량이 24시간 유지된다</strong></td>
+</tr>
+<tr>
+<td>실제</td>
+<td><strong>읽기만 참.</strong> 쓰기는 되감긴다</td>
+</tr>
+<tr>
+<td>문서가 말하지 않는 것</td>
+<td>🔴 <strong>쓰기 admission control이 별도 상태로 존재한다</strong></td>
+</tr>
+</tbody>
+</table>
+<p>문서는 전 구간 <code>traffic</code>·<code>operations</code>로만 말하고 <strong>읽기와 쓰기를 한 번도 구분하지 않습니다.</strong> 500/50/5도 같은 페이지에 있는데, 그 둘이 <strong>다른 축</strong>이라는 설명이 없습니다. split은 구조를 만들고, 500/50/5는 정책을 엽니다.</p>
+<blockquote>
+<p>"틀렸다"보다 <strong>"쓰기 경로에 대해 잘못된 결론을 유도할 만큼 불완전하다"</strong> 가 정확한 표현이고, 그렇게 읽어야 할 일이 나옵니다 — <strong>두 경로를 따로 재라.</strong></p>
+</blockquote>
+<hr>
+<h2>13. 그래서 워밍업이 막는 것은 무엇인가</h2>
+<p>여기까지 오니 처음 질문이 바뀌었습니다.</p>
+<div class="highlight"><pre><span></span><code>쓰기 워밍업이 막는 것 =  용량 부족                        ❌
+                     =  정책이 따라올 수 없는 속도의 도착   ✅
+</code></pre></div>
+<p>용량은 부족하지 않았습니다. §12-3에서 본 대로 저장 계층은 멀쩡했고, 거절한 것은 정책이었습니다. 그렇다면 런칭 계획의 진짜 변수는 <strong>목표 QPS가 아니라 도착 곡선</strong>입니다.</p>
+<table>
+<thead>
+<tr>
+<th>도착 속도</th>
+<th>워밍업이 필요한가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+50% / 5분 이하 (자연스러운 유저 유입)</td>
+<td>정책이 알아서 따라온다 — <strong>필요 없다</strong></td>
+</tr>
+<tr>
+<td>그보다 빠름 (푸시 알림 · 마케팅 스파이크 · 대기열 일괄 개방)</td>
+<td>🔴 <strong>필요하다</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>13-1. 🧩 그리고 도착 속도를 제어하는 건 워밍업이 아니다</h3>
+<p>여기까지 오면 결론이 조금 김빠집니다.</p>
+<p>도착 곡선이 문제라면, 그걸 제어하는 진짜 수단은 워밍업이 아니라 <strong>로그인 대기열</strong>입니다. 큐가 유입을 고르게 펴 주면 워밍업 없이도 정책이 따라오고, 반대로 큐를 한 번에 열어 버리면 아무리 데워 놔도 그 순간의 스파이크는 막지 못합니다.</p>
+<p>📐 우리 목표였던 25K writes/s도 다시 봐야 합니다. 그건 <strong>피크 값이지 런칭 t=0의 도착률이 아닙니다.</strong> 다음 워밍업 전에 확인해야 할 것은 목표 QPS가 아니라 <strong>예상 도착 곡선</strong>입니다.</p>
+<hr>
+<h2>14. 아직 모르는 것</h2>
+<p>정직하게 남겨 둡니다.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>질문</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>되감김 곡선의 모양</strong></td>
+<td>40분 정지에 약 5배 축소는 봤지만, 몇 분부터 어떤 기울기로 줄어드는지는 모릅니다. 회복은 rate를 낮춰 재램프하면 30분에 두 배 정도였습니다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>대역폭 한계의 절대값</strong></td>
+<td>93 MB/s 실패, 9.4 MB/s 성공. 그 사이 어디가 경계인지 미측정입니다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>허용량의 진짜 단위</strong></td>
+<td>컬렉션 단위인 것까지는 봤습니다(§12-4). 그보다 잘게 키 범위 단위로도 나뉘는지는 모릅니다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>range 국소성</strong></td>
+<td>§6-4 그대로 미해결입니다. "이 DB가 split됐다"까지만 증명됐습니다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>"도달했다"의 확실한 판정</strong></td>
+<td>split 수가 안 보이는 한 §7-6의 간접 신호 조합이 최선입니다</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>15. 정리</h2>
+<ul>
+<li>Firestore는 <strong>용량을 미리 잡아 둘 수 없습니다.</strong> 부하를 보고 따라오고, 그 지연이 런칭 순간에 문제가 됩니다.</li>
+<li><strong>split은 부하를 보고 생기며, 바깥에서 관측할 수 있습니다.</strong> p95에 혹이 생겼다 꺼지고, 그동안 <strong>흡수량이 늘어나면</strong> split이 형성된 것입니다. 둘을 같이 봐야 합니다.</li>
+<li>계측은 <strong>부하 생성기에서 하면 안 됩니다.</strong> 같은 순간 워커는 235ms, 프로브는 44.6ms를 봤습니다.</li>
+<li><strong>429는 포화가 아니라 admission control입니다.</strong> 처리량이 거부되는데 지연이 그대로면 정책입니다. 그리고 <strong>429는 진행 중이라는 신호</strong>라서, 유지하면 열립니다.</li>
+<li>막히면 <strong>줄여야 합니다.</strong> 파드를 절반으로 줄여 처리량이 두 배가 됐습니다.</li>
+<li>🔴 <strong>읽기 확장과 쓰기 허용량은 다른 것이고 수명도 다릅니다.</strong> split은 구조라서 남고, 쓰기 허용량은 정책이라 되감깁니다. 공식 문서의 "~24시간"은 <strong>읽기에 대해서만</strong> 참입니다.</li>
+<li>그리고 워밍업이 실제로 막아 주는 것은 용량 부족이 아니라 <strong>정책이 따라올 수 없는 속도의 도착</strong>입니다.</li>
+</ul>
+<p>마지막 항목이 이 프로젝트에서 제일 오래 걸려 도달한 결론이자, 처음 질문을 바꿔 놓은 답이었습니다. 8일 동안 <em>"split이 생기는가"</em> 를 물었는데, 정작 중요한 질문은 <em>"런칭 때 트래픽이 얼마나 빨리 도착하는가"</em> 였습니다.</p>
+<p>DB를 데우는 것보다 <strong>트래픽을 천천히 들여보내는 것</strong>이 더 확실한 대책입니다. 워밍업은 그게 불가능할 때의 보험입니다.</p>
+<h3>15-1. 그래서 Firestore를 쓸 것인가</h3>
+<p>이 결론을 기술 선택의 언어로 바꾸면 이렇게 됩니다.</p>
+<p><strong>Firestore를 계속 쓴다면</strong>, 급격한 유입은 그 자체로 장애 요인입니다. 용량을 미리 잡아 둘 수 없으니 트래픽이 계단으로 도착하면 확장이 따라오기 전에 429와 지연 폭증을 먼저 만납니다. 그래서 <strong>유입을 천천히 들여보내는 장치가 선택이 아니라 요구사항</strong>이 됩니다 — 로그인 대기열, 지역·플랫폼별 순차 오픈, 푸시 발송 분산 같은 것들입니다. 워밍업은 그 위에 얹는 보험이지 대체재가 아닙니다.</p>
+<p><strong>그런데 서비스가 아래 둘 중 하나에 해당한다면, Firestore는 맞는 선택이 아닙니다.</strong></p>
+<table>
+<thead>
+<tr>
+<th>조건</th>
+<th>왜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>급격한 유입이 불가피하다</strong></td>
+<td>정해진 시각 동시 오픈, 방송·광고 스파이크처럼 <strong>도착 곡선을 우리가 정할 수 없는</strong> 경우입니다. 천천히 들여보낼 수단이 없으면 쓸 수 있는 카드가 남지 않습니다</td>
+</tr>
+<tr>
+<td><strong>용량을 미리 확정해야 한다</strong></td>
+<td>런칭 전에 용량을 잡아 두는 것이 요구사항이라면, Firestore에는 그 손잡이가 <strong>아예 없습니다</strong>(§1)</td>
+</tr>
+</tbody>
+</table>
+<p>이건 Firestore가 쓸수 없는 DB라는 이야기가 아닙니다. <strong>용량 관리를 대신해 주는 대가로 용량 관리 권한을 가져간 DB</strong>이고, 그 거래가 맞지 않는 서비스가 있을 뿐입니다. 평상시 운영에서는 이 거래가 압도적으로 유리합니다 — 노드 수를 고민할 일이 없다는 건 큰 장점입니다.</p>
+<p>다만 그 손잡이가 필요한 순간이 분명히 존재한다면, <strong>손잡이가 있는 쪽을 고르는 게 맞습니다.</strong> 1부 §10-2에서 봤듯 같은 저장 엔진 위의 Spanner에는 런칭을 위한 pre-splitting API가 있습니다. 같은 Spanner 위에 있는데도 한쪽은 "미리 만들어 달라"고 말할 수 있고 한쪽은 말할 수 없다는 것 — 그 차이가 이 시리즈 전체의 이유였습니다.</p>
+<hr>
+<p><em>1부에서 다룬 구조 이야기는 여기 →</em> <strong><a href="https://blog.i544c.com/firestore-deep-dive-part-1.html">Firestore Deep Dive - Part 1: 역사, 구조, 그리고 Spanner</a></strong></p>
+
+		<span class="post-tags">
+			Tags:
+			<ul>
+					<li><a href="https://blog.i544c.com/tag/firestore.html">firestore</a></li>
+					<li><a href="https://blog.i544c.com/tag/spanner.html">spanner</a></li>
+					<li><a href="https://blog.i544c.com/tag/gcp.html">gcp</a></li>
+					<li><a href="https://blog.i544c.com/tag/load-test.html">load-test</a></li>
+					<li><a href="https://blog.i544c.com/tag/performance.html">performance</a></li>
+			</ul>
+		</span>
+
+</div>
+		</div>
+		<script>
+		(function() {
+			function getCookie(name) {
+			const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+			return match ? match[2] : null;
+			}
+
+			function setCookie(name, value, days) {
+			const expires = new Date(Date.now() + days * 864e5).toUTCString();
+			document.cookie = name + '=' + value + '; expires=' + expires + '; path=/; domain=.i544c.com';
+			}
+
+			let visitorId = getCookie('visitor_id');
+			if (!visitorId) {
+			visitorId = crypto.randomUUID();
+			setCookie('visitor_id', visitorId, 365);
+			}
+
+			const payload = {
+			path: window.location.pathname,
+			visitor_id: visitorId,
+			date: new Date().toISOString().slice(0, 10)  // "YYYY-MM-DD"
+			};
+
+			fetch("https://api.i544c.com/count", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload)
+			}).catch(err => console.error("Failed to POST visitor", err));
+		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
+		</script>
+	</body>
+</html>

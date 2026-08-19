@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/markdown.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -87,7 +93,6 @@
 Version ──→ Parent (Service, Workflow, Dashboard, ...)
 Parent  ──→ TargetMeta ──→ ProjectSpace
 </code></pre></div>
-
 <h3><code>change_request_tb</code> 스키마</h3>
 <table>
 <thead>
@@ -178,7 +183,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         <span class="s2">&quot;sql&quot;</span><span class="p">:</span> <span class="n">_inline_params</span><span class="p">(</span><span class="n">statement</span><span class="p">,</span> <span class="n">parameters</span><span class="p">),</span>
     <span class="p">})</span>
 </code></pre></div>
-
 <h3>파라미터 인라인 헬퍼</h3>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">_inline_params</span><span class="p">(</span><span class="n">stmt</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;바인드 파라미터를 SQL에 직접 삽입하여 실행 가능한 쿼리 생성.&quot;&quot;&quot;</span>
@@ -187,7 +191,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;%\((\w+)\)s&quot;</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="n">escaped</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s2">&quot;NULL&quot;</span><span class="p">),</span> <span class="n">stmt</span><span class="p">)</span>
     <span class="c1"># ... tuple/list 처리</span>
 </code></pre></div>
-
 <h3><code>SQL_NO_CACHE</code> 컨텍스트 매니저</h3>
 <p>MySQL 쿼리 캐시 영향을 최대한 줄이고, 순수 실행 시간 경향을 보기 위해 <code>SQL_NO_CACHE</code>를 주입했습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@contextmanager</span>
@@ -204,7 +207,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="k">finally</span><span class="p">:</span>
         <span class="n">event</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">sync_engine</span><span class="p">,</span> <span class="s2">&quot;before_cursor_execute&quot;</span><span class="p">,</span> <span class="n">_inject</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>프로파일 출력 예시</h3>
 <div class="highlight"><pre><span></span><code>======================================================================
   SQL PROFILE REPORT — 144 queries, 5807.37ms total
@@ -218,7 +220,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
   ------------------------------------------------------------------
   SELECT SQL_NO_CACHE anon_1.approval_id FROM (SELECT ... ) AS anon_1 ...
 </code></pre></div>
-
 <hr>
 <h2>3. 프로파일 결과 분석</h2>
 <h3>최적화 전 (Admin, 144 쿼리, 5,807ms)</h3>
@@ -286,7 +287,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="o">.</span><span class="n">outerjoin</span><span class="p">(</span><span class="n">ProjectSpace</span><span class="p">,</span> <span class="n">ProjectSpace</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">TargetMeta</span><span class="o">.</span><span class="n">project_space_id</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-
 <p>문제는 이 join이 COUNT와 PAGE IDs 단계에도 그대로 포함되어 있었다는 점입니다.
 즉 실제로 아직 상세 데이터가 필요하지 않은 단계에서도, 무거운 join 비용을 계속 지불하고 있었습니다.</p>
 <p><strong>병목 2</strong>: Phase 3에서 ORM 객체 전체 SELECT → selectin cascade</p>
@@ -298,7 +298,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="n">Automation</span><span class="p">,</span>              <span class="c1"># ← ORM 객체</span>
 <span class="p">)</span>
 </code></pre></div>
-
 <p>이렇게 ORM 객체 전체를 SELECT에 포함하면, 결과 반환 이후 SQLAlchemy가 <code>lazy='selectin'</code> 관계를 따라 추가 로딩을 수행할 수 있습니다.</p>
 <p>이번 케이스에서는 이 비용이 매우 크게 나타났고, 결과적으로 <strong>132개 추가 쿼리</strong>가 발생했습니다.</p>
 <p><strong>병목 3</strong>: Non-admin N+1 <code>get_user_statements()</code></p>
@@ -311,7 +310,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
             <span class="o">...</span>
         <span class="p">)</span>
 </code></pre></div>
-
 <p>권한 체크 자체는 필요하지만, 동일한 성격의 데이터를 반복 조회하면서 N+1 형태가 발생하고 있었습니다.</p>
 <hr>
 <h2>4. EXPLAIN ANALYZE로 쿼리 분석</h2>
@@ -442,7 +440,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">total_time_ms</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="s1">&#39;time&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">queries</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>성능 회귀 테스트</h3>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_admin_default_query_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">...</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">QueryCounter</span><span class="p">(</span><span class="n">engine</span><span class="p">)</span> <span class="k">as</span> <span class="n">qc</span><span class="p">:</span>
@@ -460,7 +457,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="k">assert</span> <span class="n">qc</span><span class="o">.</span><span class="n">count</span> <span class="o">&lt;=</span> <span class="mi">35</span>
     <span class="k">assert</span> <span class="n">qc</span><span class="o">.</span><span class="n">total_time_ms</span> <span class="o">&lt;</span> <span class="mi">500</span>
 </code></pre></div>
-
 <h3>기능 회귀 테스트</h3>
 <p>성능 개선 과정에서 정렬, 필터 등 기존 기능이 깨지지 않았는지도 함께 검증합니다.
 예를 들어 <code>base_query</code>의 join을 변경하면 ORDER BY 동작이 달라질 수 있으므로, 정렬 테스트를 미리 작성해 두었습니다.</p>
@@ -502,7 +498,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="n">types_desc</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">target_type</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">responses_desc</span><span class="p">]</span>
     <span class="k">assert</span> <span class="n">types_asc</span> <span class="o">==</span> <span class="nb">list</span><span class="p">(</span><span class="nb">reversed</span><span class="p">(</span><span class="n">types_desc</span><span class="p">))</span>
 </code></pre></div>
-
 <p>이런 기능 테스트가 있으면 join을 제거하거나 SELECT 컬럼을 변경해도 <strong>정렬/필터 동작 등 기능이 그대로인지 즉시 확인</strong>할 수 있습니다.</p>
 <h3>테스트 데이터</h3>
 <ul>
@@ -535,7 +530,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-
 <p><strong>After</strong> — <code>target_meta_tb</code> / <code>project_space_tb</code> join 제거, Phase 3에서만 유지</p>
 <div class="highlight"><pre><span></span><code><span class="n">base_query</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">select</span><span class="p">(</span>
@@ -548,7 +542,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
 <span class="p">)</span>
 </code></pre></div>
-
 <p>핵심: <strong>COUNT와 PAGE IDs 단계에서 필요하지 않은 join은 제거한다</strong>는 것입니다.</p>
 <h3>Fix 2: Phase 3 ORM 객체 → 스칼라 컬럼</h3>
 <p><strong>Before</strong></p>
@@ -569,7 +562,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         <span class="k">raise</span> <span class="o">...</span>
     <span class="n">data</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">is_external</span><span class="o">=</span><span class="n">svc_version</span><span class="o">.</span><span class="n">is_external</span><span class="p">)</span>
 </code></pre></div>
-
 <p><strong>After</strong></p>
 <div class="highlight"><pre><span></span><code><span class="n">query</span> <span class="o">=</span> <span class="n">select</span><span class="p">(</span>
     <span class="n">ChangeRequest</span><span class="p">,</span>
@@ -589,7 +581,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         <span class="k">raise</span> <span class="o">...</span>
     <span class="n">data</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">is_external</span><span class="o">=</span><span class="n">is_external</span><span class="p">)</span>
 </code></pre></div>
-
 <p><strong>실제로 사용하는 값이 몇 개 안 된다면 ORM 객체 전체를 읽을 이유가 없습니다.</strong>
 필요한 스칼라 컬럼만 가져오는 편이 훨씬 안전하고 예측 가능합니다.</p>
 <h3>Fix 3: N+1 → 사전 조회 statements 전달</h3>
@@ -602,7 +593,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="n">session</span><span class="o">=</span><span class="n">session</span>     <span class="c1"># ← 내부에서 get_user_statements() DB 호출</span>
 <span class="p">)</span>
 </code></pre></div>
-
 <p><strong>After</strong></p>
 <div class="highlight"><pre><span></span><code><span class="c1"># 함수 시작 시 이미 조회한 user_statements 재사용</span>
 <span class="n">updatable</span> <span class="o">=</span> <span class="n">permission_service</span><span class="o">.</span><span class="n">can_user_create_resource_from_statements</span><span class="p">(</span>
@@ -611,7 +601,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     <span class="n">project_space_name</span><span class="o">=</span><span class="n">project_space_name</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-
 <p><strong>반복 DB 조회를 제거하고 이미 읽은 데이터를 재사용</strong>하도록 개선했습니다.</p>
 <hr>
 <h2>9. 최적화 후 프로파일 비교</h2>
@@ -721,7 +710,6 @@ Phase 1+2  (9%) █████
 Phase 3   (13%) ███████
 User 관계 로딩 (31%) ████████████████
 </code></pre></div>
-
 <p>Fix 2로 리소스 객체의 selectin cascade(132쿼리)는 완전히 제거되었습니다. 남은 31%는 <code>ChangeRequest</code>의 <code>submitter</code>/<code>reviewer</code> → <code>User</code> → <code>Role</code> → <code>Policy</code> 관계의 eager-load로, 이번 최적화 대상과는 별개의 쿼리입니다.</p>
 <hr>
 <h2>10. 결론</h2>
@@ -823,6 +811,22 @@ User 관계 로딩 (31%) ████████████████
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

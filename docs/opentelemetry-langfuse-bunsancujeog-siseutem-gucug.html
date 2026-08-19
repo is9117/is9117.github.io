@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/infra.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -132,7 +138,6 @@
 <span class="w">              </span><span class="na">├── embedding-serving (generation span) [model</span><span class="o">=</span><span class="s">bge-m3, tokens=128]</span>
 <span class="w">              </span><span class="na">└── llm-serving (generation span) [model</span><span class="o">=</span><span class="s">gpt-4o, input=1520, output=380]</span>
 </code></pre></div>
-
 <p>위 그림에서 모든 span은 <strong>같은 <code>trace_id</code></strong> 를 공유하면서 부모-자식 관계로 묶입니다. 이 묶임을 가능하게 하는 게 context propagation입니다.</p>
 <h3>1.3 W3C Trace Context</h3>
 <p>분산 추적 헤더의 사실상 표준은 W3C <strong>Trace Context</strong>입니다. 두 헤더로 구성됩니다.</p>
@@ -140,7 +145,6 @@
 <div class="highlight"><pre><span></span><code><span class="n">traceparent</span><span class="o">:</span><span class="w"> </span><span class="mi">00</span><span class="o">-{</span><span class="n">trace_id</span><span class="w"> </span><span class="mi">32</span><span class="n">hex</span><span class="o">}-{</span><span class="n">span_id</span><span class="w"> </span><span class="mi">16</span><span class="n">hex</span><span class="o">}-{</span><span class="n">flags</span><span class="w"> </span><span class="mi">2</span><span class="n">hex</span><span class="o">}</span>
 <span class="err">예</span><span class="o">)</span><span class="w"> </span><span class="n">traceparent</span><span class="o">:</span><span class="w"> </span><span class="mi">00</span><span class="o">-</span><span class="mi">4</span><span class="n">bf92f3577b34da6a3ce929d0e0e4736</span><span class="o">-</span><span class="mi">00</span><span class="n">f067aa0ba902b7</span><span class="o">-</span><span class="mi">01</span>
 </code></pre></div>
-
 <table>
 <thead>
 <tr>
@@ -176,12 +180,10 @@
 <p>벤더 특화 메타데이터를 키-값으로 운반할 수 있는 헤더입니다. 여러 백엔드(Jaeger, Datadog 등)를 거치는 환경에서 각자의 컨텍스트를 잃지 않게 합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="n">tracestate</span><span class="o">:</span><span class="w"> </span><span class="n">vendor1</span><span class="o">=</span><span class="n">value1</span><span class="o">,</span><span class="n">vendor2</span><span class="o">=</span><span class="n">value2</span>
 </code></pre></div>
-
 <h3>1.4 W3C Baggage</h3>
 <p><code>traceparent</code>는 trace 위상만 전달하지 비즈니스 컨텍스트는 못 담습니다. 그 빈자리를 채우는 게 <strong>Baggage</strong>입니다.</p>
 <div class="highlight"><pre><span></span><code><span class="n">baggage</span><span class="o">:</span><span class="w"> </span><span class="n">userId</span><span class="o">=</span><span class="n">u123</span><span class="o">,</span><span class="n">sessionId</span><span class="o">=</span><span class="n">s456</span><span class="o">,</span><span class="n">tenant</span><span class="o">=</span><span class="n">acme</span>
 </code></pre></div>
-
 <p>baggage에 실린 키들은 OpenTelemetry SDK가 자동으로 모든 span의 속성으로 복사할 수 있어, <code>사용자 X의 모든 trace 보기</code>·<code>세션 Y의 한 대화 묶음 보기</code> 같은 쿼리가 자연스럽게 가능해집니다.</p>
 <h3>1.5 B3와의 비교</h3>
 <p>W3C 전에 사실상 표준 위치를 차지했던 게 Twitter Zipkin이 만든 <strong>B3</strong> 헤더입니다. Istio 서비스 메시도 기본은 B3를 씁니다.</p>
@@ -260,7 +262,6 @@
        ▼
   Jaeger / Tempo / Datadog / Langfuse / ...
 </code></pre></div>
-
 <ul>
 <li><strong>OTel API</strong>: 애플리케이션 코드가 호출하는 인터페이스. 구현체에 의존하지 않습니다.</li>
 <li><strong>OTel SDK</strong>: API의 실제 구현체. span을 만들고 처리해 exporter에 넘깁니다.</li>
@@ -313,7 +314,6 @@
 <span class="w">  </span><span class="c1">// ...</span>
 <span class="p">}</span>
 </code></pre></div>
-
 <h4>trace_id / span_id 포맷</h4>
 <table>
 <thead>
@@ -375,7 +375,6 @@
     <span class="n">W3CBaggagePropagator</span><span class="p">(),</span>
 <span class="p">]))</span>
 </code></pre></div>
-
 <h3>2.5 Instrumentation — Auto vs Manual</h3>
 <h4>Auto-instrumentation</h4>
 <p>각 라이브러리에 monkey-patch를 적용해 자동으로 span을 만들고 헤더를 inject/extract합니다. 대표적으로 다음 4개를 활성화하면 Python 백엔드에서는 사실상 사람이 추가 코드 한 줄 없이 분산 추적이 됩니다.</p>
@@ -389,7 +388,6 @@
 <span class="n">HTTPXClientInstrumentor</span><span class="p">()</span><span class="o">.</span><span class="n">instrument</span><span class="p">()</span>
 <span class="n">RequestsInstrumentor</span><span class="p">()</span><span class="o">.</span><span class="n">instrument</span><span class="p">()</span>
 </code></pre></div>
-
 <h4>Manual instrumentation</h4>
 <p>자동 계측이 닿지 않는 곳(파이썬 step 함수, RabbitMQ consumer 등)은 명시적으로 span을 만듭니다.</p>
 <div class="highlight"><pre><span></span><code><span class="n">tracer</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">get_tracer</span><span class="p">(</span><span class="s2">&quot;my.module&quot;</span><span class="p">)</span>
@@ -400,7 +398,6 @@
     <span class="n">docs</span> <span class="o">=</span> <span class="k">await</span> <span class="n">vdb</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
     <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;vdb.result_count&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">))</span>
 </code></pre></div>
-
 <h3>2.6 커스터마이징</h3>
 <p>실무에서 거의 무조건 한 번은 건드리게 되는 포인트입니다.</p>
 <table>
@@ -445,7 +442,6 @@
     <span class="n">exclude_spans</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;receive&quot;</span><span class="p">,</span> <span class="s2">&quot;send&quot;</span><span class="p">],</span>  <span class="c1"># ASGI internal 0ms span 제거</span>
 <span class="p">)</span>
 </code></pre></div>
-
 <h3>2.7 유사·경쟁 기술</h3>
 <p>OTel가 등장하기 전, 그리고 지금도 병행 사용되는 도구들입니다.</p>
 <table>
@@ -577,7 +573,6 @@
 │<span class="w">            </span>└────────────────┘<span class="w">                       </span>│
 └─────────────────────────────────────────────────────┘
 </code></pre></div>
-
 <table>
 <thead>
 <tr>
@@ -701,7 +696,6 @@
 │<span class="w"> </span><span class="nv">scores</span><span class="w">          </span>│<span class="w">     </span>│<span class="w">                  </span>│
 └─────────────────┘<span class="w">     </span>└──────────────────┘
 </code></pre></div>
-
 <h3>3.7 공통 속성 — 무엇을 박아야 하나</h3>
 <p>모든 span이 가지면 좋은 attribute입니다.</p>
 <table>
@@ -788,17 +782,14 @@
 <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;langfuse.observation.usage_details&quot;</span><span class="p">,</span>
                    <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;input&quot;</span><span class="p">:</span> <span class="n">prompt_tokens</span><span class="p">,</span> <span class="s2">&quot;output&quot;</span><span class="p">:</span> <span class="n">completion_tokens</span><span class="p">}))</span>
 </code></pre></div>
-
 <p><code>gen_ai.*</code> 와 <code>langfuse.*</code> 두 표준 모두 인식하므로, 다른 backend와 호환을 원하면 OTel 표준을 우선 박고 Langfuse-특화 키는 옵션으로 둡니다.</p>
 <h3>3.10 Input / Output 속성</h3>
 <div class="highlight"><pre><span></span><code><span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;langfuse.observation.input&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">request_body</span><span class="p">))</span>
 <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;langfuse.observation.output&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">response_body</span><span class="p">))</span>
 </code></pre></div>
-
 <p>일정 크기(예 256 KB)를 초과면 Media API에 별도 업로드하고 reference token만 남기는 패턴도 있습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="err">@@@</span><span class="nx">langfuseMedia</span><span class="p">:</span><span class="k">type</span><span class="p">=</span><span class="nx">text</span><span class="o">/</span><span class="nx">plain</span><span class="o">|</span><span class="nx">id</span><span class="p">={</span><span class="mi">22</span><span class="o">-</span><span class="nx">char</span><span class="o">-</span><span class="nx">base62</span><span class="p">}</span><span class="o">|</span><span class="nx">source</span><span class="p">=</span><span class="nx">file</span><span class="err">@@@</span>
 </code></pre></div>
-
 <h3>3.11 그 외 자주 쓰는 속성</h3>
 <table>
 <thead>
@@ -967,7 +958,6 @@
                      ↑             ↑             ↑
                      └──── Keeper / ZooKeeper ────┘
 </code></pre></div>
-
 <h4>4.3.5 백업</h4>
 <ul>
 <li><code>BACKUP TABLE/DATABASE TO Disk('backups', ...)</code>/<code>RESTORE</code> 명령 (built-in)</li>
@@ -1051,7 +1041,6 @@
 <span class="k">FROM</span><span class="w"> </span><span class="n">observations</span><span class="w"> </span><span class="k">FINAL</span>
 <span class="k">WHERE</span><span class="w"> </span><span class="n">trace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;abc...&#39;</span>
 </code></pre></div>
-
 <p><code>ReplacingMergeTree</code>에서 머지가 끝나기 전 중복 row를 거르려면 <code>FINAL</code>이 필요합니다. 비용이 있으니 <strong>꼭 필요한 데이터셋</strong>에만 사용. trace 상세처럼 데이터 정확성이 중요한 경로에서는 켜고, 대시보드 집계처럼 약간의 noise를 허용할 수 있으면 끄는 식.</p>
 <h4>4.4.2 <code>FINAL</code> 회피 — CTE + <code>LIMIT 1 BY</code>로 skip index 살리기</h4>
 <p><code>FINAL</code>은 정확하지만 비쌉니다. <code>ReplacingMergeTree</code>의 중복을 쿼리 시점에 강제 머지로 해소하느라 <strong>skip index를 못 쓰고</strong> 대상 파트를 풀스캔하는 경향이 있습니다. hot-path(예: 채팅 로그 상세 조회)에서는 이게 그대로 응답 지연이 됩니다.</p>
@@ -1070,7 +1059,6 @@
 <span class="p">)</span>
 <span class="k">SELECT</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">total_cost</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">selected_observations</span>
 </code></pre></div>
-
 <p>원리:</p>
 <ul>
 <li><code>FINAL</code>은 "머지를 강제"하지만, <code>ORDER BY event_ts DESC</code> + <code>LIMIT 1 BY o.id</code>는 "같은 <code>id</code>의 최신 <code>event_ts</code> 행만 남긴다" — <code>ReplacingMergeTree</code>의 dedup semantics를 <strong>쿼리로 직접 재현</strong>합니다. 결과는 <code>FINAL</code>과 논리적으로 동등.</li>
@@ -1082,7 +1070,6 @@
 <span class="c1">//   - isProjectOtelUser(projectId)                                → skip</span>
 <span class="c1">// 주석: &quot;OTel projects use immutable spans - no need for deduplication&quot;</span>
 </code></pre></div>
-
 <p>OTel span은 emit 후 갱신되지 않는 <strong>immutable</strong> 데이터입니다. 같은 <code>id</code>로 새 버전이 들어올 일이 없으니 중복 자체가 존재하지 않고, <code>FINAL</code>도 <code>LIMIT 1 BY</code>도 불필요 — 평범한 <code>SELECT</code>로 충분합니다. count 쿼리도 같은 논리로 약간의 오차를 허용해 <code>FINAL</code>을 뗍니다(<code>// some inaccuracy in count is acceptable</code>).</p>
 <p>정리하면 비용 순서대로 세 단계:</p>
 <table>
@@ -1123,7 +1110,6 @@
 <span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="k">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;GENERATION&#39;</span><span class="w">        </span><span class="c1">-- 두 번째 ordering key</span>
 <span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">start_time</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">&#39;2026-05-01&#39;</span><span class="w"> </span><span class="c1">-- partition pruning</span>
 </code></pre></div>
-
 <h4>4.4.4 Partition pruning</h4>
 <p><code>toYYYYMM(start_time)</code> 파티션이라면 WHERE에 <code>start_time BETWEEN ... AND ...</code>가 들어가야 partition pruning이 동작합니다. 날짜 범위 없는 쿼리는 풀스캔이 되니 주의.</p>
 <h4>4.4.5 Map 컬럼 + bloom filter</h4>
@@ -1134,7 +1120,6 @@
 <span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">metadata</span><span class="p">[</span><span class="s1">&#39;resource_id&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;484&#39;</span>
 <span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">start_time</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2026-05-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2026-05-15&#39;</span>
 </code></pre></div>
-
 <p><code>metadata['key']</code> equality 비교는 bloom filter로 가속됩니다.</p>
 <h4>4.4.6 JOIN 시 양쪽 다 <code>FINAL</code></h4>
 <div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">trace_id</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">start_time</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">user_id</span>
@@ -1143,7 +1128,6 @@
 <span class="k">WHERE</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">project_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;p123&#39;</span>
 <span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">start_time</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2026-05-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2026-05-15&#39;</span>
 </code></pre></div>
-
 <p>한쪽만 <code>FINAL</code>이면 중복이 JOIN에서 카르테시안으로 폭증할 수 있습니다.</p>
 <hr>
 <h2>5. 서비스 통합 — 실제 적용 사례</h2>
@@ -1172,7 +1156,6 @@
        │ (FastAPI)    │
        └──────────────┘
 </code></pre></div>
-
 <h3>5.2 단일 진실 공급원 — Dual-write 없음</h3>
 <p>레거시 trace 시스템과 비교했을 때 가장 큰 운영 이득은 <strong>사용자 input/output을 별도 테이블에 따로 쓰지 않아도 된다</strong>는 점입니다.</p>
 <p>OTel span의 <code>langfuse.observation.input</code> / <code>.output</code> attribute가 그대로 ClickHouse <code>observations.input</code> / <code>.output</code>에 들어가므로, "trace 메타데이터는 Mongo/RDB에 쓰고 본문은 다른 컬렉션/오브젝트 스토리지에 쓰는" 식의 dual-write·dual-read를 만들지 않아도 됩니다. CSV 다운로드·채팅 로그 복원도 한 SQL.</p>
@@ -1194,7 +1177,6 @@
 <span class="w">       </span>▼
 <span class="w"> </span><span class="nv">ClickHouse</span><span class="w"> </span><span class="ss">(</span>암호문<span class="w"> </span>저장<span class="ss">)</span>
 </code></pre></div>
-
 <ul>
 <li>애플리케이션이 OTel emit 직전 PII 필드를 암호화 (AES-256-GCM 등)</li>
 <li>ClickHouse에는 암호문이 저장됨</li>
@@ -1216,7 +1198,6 @@
         <span class="k">return</span> <span class="p">[</span><span class="n">encrypt_payload</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">keys</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">data</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">data</span>
 </code></pre></div>
-
 <ul>
 <li>JSON 구조는 보존, 값만 암호화 → metadata는 검색 가능, 본문만 불투명</li>
 <li>LLM 추론 호출처럼 payload 전체가 민감하면 통째로 <code>crypter.encrypt(json.dumps(...))</code> 후 단일 base64 blob으로 저장</li>
@@ -1282,7 +1263,6 @@
     <span class="n">AioHttpClientInstrumentor</span><span class="p">()</span><span class="o">.</span><span class="n">instrument</span><span class="p">()</span>
     <span class="n">HTTPXClientInstrumentor</span><span class="p">()</span><span class="o">.</span><span class="n">instrument</span><span class="p">()</span>
 </code></pre></div>
-
 <p>미들웨어로 Langfuse 1급 메타데이터를 박는 부분입니다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># otel_middleware.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -1333,7 +1313,6 @@
 
         <span class="k">return</span> <span class="n">response</span>
 </code></pre></div>
-
 <p>서빙 호출에 LLM 특화 속성을 enrich하는 wrapper입니다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># llm_serving_wrapper.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -1367,7 +1346,6 @@
         <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">&quot;langfuse.observation.output&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">body</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">body</span>
 </code></pre></div>
-
 <h3>5.5 코드 예제 — ClickHouse 직접 쿼리</h3>
 <p>서비스 로직에서 토큰 합산을 Langfuse REST API 대신 ClickHouse SQL로 처리하는 예시입니다. clickhouse-connect 패키지를 씁니다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># token_aggregator.py</span>
@@ -1421,7 +1399,6 @@
         <span class="s2">&quot;total_tokens&quot;</span><span class="p">:</span>  <span class="n">row</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>
     <span class="p">}</span>
 </code></pre></div>
-
 <p>세션의 모든 trace를 한 번에 가져와 채팅 로그를 복원하는 예시입니다.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_session_chat_log</span><span class="p">(</span><span class="n">project_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;한 채팅 세션의 모든 trace를 시간순으로 — root observation의 input/output만 사용.&quot;&quot;&quot;</span>
@@ -1454,7 +1431,6 @@
         <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span>
     <span class="p">]</span>
 </code></pre></div>
-
 <p>이 패턴의 핵심은 <strong>서비스 코드가 Langfuse SDK·REST에 의존하지 않는다</strong>는 점입니다. 만약 Langfuse를 Tempo로 바꾸기로 결정한다면, OTel SDK 통합 코드는 한 줄도 안 바뀌고, ClickHouse 쿼리 코드만 Tempo의 trace store(예: 자체 ClickHouse 또는 Loki)에 맞춰 SQL을 다시 짜면 됩니다. 표준 + 직접 쿼리 조합이 갖는 vendor-independence의 실질입니다.</p>
 <hr>
 <h2>마무리</h2>
@@ -1510,6 +1486,22 @@
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

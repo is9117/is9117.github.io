@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/api.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -170,7 +176,6 @@ postman 발생되는 비용을 절약할 수 있습니다.</li>
 <span class="kd">class</span><span class="w"> </span><span class="nx">StaffListCreateView</span><span class="p">(</span><span class="nx">generics</span><span class="p">.</span><span class="nx">ListCreateAPIView</span><span class="p">)</span><span class="o">:</span>
 <span class="w">        </span><span class="p">...</span>
 </code></pre></div>
-
 <p>serializer method field 같은 type 없는 필드는 decorator로 명시가 가능합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="err">@</span><span class="nx">extend_schema_field</span><span class="p">(</span><span class="nx">field</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;type&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;boolean&#39;</span><span class="p">})</span>
 <span class="nx">def</span><span class="w"> </span><span class="nx">get_kakao_linked</span><span class="p">(</span><span class="nx">self</span><span class="p">,</span><span class="w"> </span><span class="nx">obj</span><span class="p">)</span><span class="o">:</span>
@@ -178,7 +183,6 @@ postman 발생되는 비용을 절약할 수 있습니다.</li>
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">False</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">bool</span><span class="p">(</span><span class="nx">obj</span><span class="p">.</span><span class="nx">client_profile</span><span class="p">.</span><span class="nx">kakao_id</span><span class="p">)</span>
 </code></pre></div>
-
 <p>좀 더 복잡한 케이스:</p>
 <p>아래는 serializer <code>to_representation</code> 메소드서 생성되어 스키마에 빠진 필드를 추가하는 예제입니다.</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">Fix13</span><span class="p">(</span><span class="nx">OpenApiSerializerExtension</span><span class="p">)</span><span class="o">:</span>
@@ -189,7 +193,6 @@ postman 발생되는 비용을 절약할 수 있습니다.</li>
 <span class="w">            </span><span class="nx">via_direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">serializers</span><span class="p">.</span><span class="nx">ChoiceField</span><span class="p">(</span><span class="nx">choices</span><span class="o">=</span><span class="nx">globals</span><span class="p">.</span><span class="nx">AIRLINE_CARD_VIA_DIRECTION_CHOICES</span><span class="p">,</span><span class="w"> </span><span class="nx">required</span><span class="o">=</span><span class="nx">False</span><span class="p">)</span>
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">auto_schema</span><span class="p">.</span><span class="nx">_map_serializer</span><span class="p">(</span><span class="nx">Fixed</span><span class="p">,</span><span class="w"> </span><span class="nx">direction</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>API Client</h3>
 <p>postman처럼 API 호출 client를 지원합니다.</p>
 <p><img alt="Untitled" src="../images/openapi/Untitled%204.png"></p>
@@ -254,6 +257,22 @@ postman 발생되는 비용을 절약할 수 있습니다.</li>
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

@@ -87,7 +87,6 @@
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;curl&lt;span class="w"&gt; &lt;/span&gt;-fsSL&lt;span class="w"&gt; &lt;/span&gt;https://raw.githubusercontent.com/metalbear-co/mirrord/main/scripts/install.sh&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;bash
 mirrord&lt;span class="w"&gt; &lt;/span&gt;--version
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;mirrord 소개 문서(공식)도 “로컬 프로세스를 클라우드/스테이징 환경 컨텍스트에서 테스트한다”는 방향으로 정리합니다. (&lt;a href="https://metalbear.com/mirrord/docs/overview/introduction?utm_source=chatgpt.com"&gt;MetalBear&lt;/a&gt;)&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;5. 내 설정 파일 + Makefile로 실행하기&lt;/h2&gt;
@@ -114,7 +113,6 @@ mirrord&lt;span class="w"&gt; &lt;/span&gt;--version
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="p"&gt;}&lt;/span&gt;
 &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;핵심 포인트:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;target.path&lt;/code&gt;: 특정 deployment/container를 명시해 “어떤 워크로드 컨텍스트를 impersonate할지”를 고정&lt;/li&gt;
@@ -129,11 +127,9 @@ mirrord&lt;span class="w"&gt; &lt;/span&gt;--version
 &lt;span class="nf"&gt;mirrord&lt;/span&gt;&lt;span class="o"&gt;:&lt;/span&gt;
 &lt;span class="w"&gt;    &lt;/span&gt;mirrord&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;exec&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;-f&lt;span class="w"&gt; &lt;/span&gt;mirrord-config.json&lt;span class="w"&gt; &lt;/span&gt;--&lt;span class="w"&gt; &lt;/span&gt;env&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;PROFILE&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;prod&lt;span class="w"&gt; &lt;/span&gt;uv&lt;span class="w"&gt; &lt;/span&gt;run&lt;span class="w"&gt; &lt;/span&gt;src/main.py
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;실행:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;make&lt;span class="w"&gt; &lt;/span&gt;mirrord
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;hr&gt;
 &lt;h2&gt;6. 동작 검증 체크리스트(권장)&lt;/h2&gt;
 &lt;ol&gt;

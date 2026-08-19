@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/agent.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -95,7 +101,6 @@
 <p><code>caffeinate</code>는 macOS에 기본 내장된 커맨드라인 도구입니다. 이름 그대로 "카페인을 주입해 잠들지 못하게 한다"는 의미입니다.</p>
 <div class="highlight"><pre><span></span><code>man<span class="w"> </span>caffeinate
 </code></pre></div>
-
 <p><img alt="image_01.png" src="../images/claude_code_rc/image_01.png"></p>
 <p>주요 플래그는 아래와 같습니다.</p>
 <ul>
@@ -115,7 +120,6 @@ caffeinate<span class="w"> </span>-i<span class="w"> </span><span class="p">&amp
 <span class="c1"># PID 확인</span>
 <span class="nb">echo</span><span class="w"> </span><span class="nv">$!</span>
 </code></pre></div>
-
 <p>문제는 Claude Code를 시작하고 종료할 때마다 수동으로 caffeinate를 관리해야 한다는 점입니다. 자동화가 필요합니다.</p>
 <hr>
 <h2>2. 자동화: 래퍼 스크립트와 SessionStart 훅</h2>
@@ -143,11 +147,9 @@ nohup<span class="w"> </span>caffeinate<span class="w"> </span>-i<span class="w"
 <span class="nb">echo</span><span class="w"> </span><span class="nv">$!</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/claude_caffeinate.pid
 <span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;☕ caffeinate started (PID </span><span class="nv">$!</span><span class="s2">)&quot;</span>
 </code></pre></div>
-
 <p>실행 권한을 부여합니다.</p>
 <div class="highlight"><pre><span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>~/.claude/hooks/caffeinate-start.sh
 </code></pre></div>
-
 <h3>2.2 훅 등록</h3>
 <p><code>~/.claude/settings.json</code>에 훅을 등록합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
@@ -165,7 +167,6 @@ nohup<span class="w"> </span>caffeinate<span class="w"> </span>-i<span class="w"
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-
 <p><code>SessionStart</code>는 <code>startup</code>, <code>resume</code>, <code>/clear</code>, <code>compact</code> 이후 모두 발생합니다. 따라서 어떤 상황에서든 caffeinate가 살아있지 않으면 새로 시작합니다.</p>
 <h3>2.3 래퍼 스크립트</h3>
 <p><code>~/claude-launch.sh</code>를 생성합니다.</p>
@@ -220,23 +221,19 @@ claude<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$@<
 <span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;✅ caffeinate stopped (PID </span><span class="nv">$saved_pid</span><span class="s2">)&quot;</span>
 <span class="k">fi</span>
 </code></pre></div>
-
 <p>실행 권한을 부여하고 alias를 설정합니다.</p>
 <div class="highlight"><pre><span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>~/claude-launch.sh
 
 <span class="c1"># ~/.zshrc에 추가</span>
 <span class="nb">alias</span><span class="w"> </span><span class="nv">claude</span><span class="o">=</span><span class="s1">&#39;~/claude-launch.sh&#39;</span>
 </code></pre></div>
-
 <p>이후 <code>source ~/.zshrc</code>를 실행하면 <code>claude</code> 명령어가 래퍼 스크립트를 통해 실행됩니다.</p>
 <h3>2.4 동작 확인</h3>
 <p>두 세션을 동시에 실행했을 때 caffeinate가 하나만 뜨는지 확인합니다.</p>
 <div class="highlight"><pre><span></span><code>ps<span class="w"> </span>-ef<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>caffe
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="mf">501</span><span class="w"> </span><span class="mf">41296</span><span class="w"> </span><span class="mf">41291</span><span class="w">   </span><span class="mf">0</span><span class="w">  </span><span class="mf">4</span><span class="p">:</span><span class="mf">30</span><span class="n">PM</span><span class="w"> </span><span class="n">ttys003</span><span class="w">    </span><span class="mf">0</span><span class="p">:</span><span class="mf">00.00</span><span class="w"> </span><span class="n">caffeinate</span><span class="w"> </span><span class="o">-</span><span class="n">i</span>
 </code></pre></div>
-
 <p><code>caffeinate -i</code> 프로세스가 하나만 있다면 정상입니다.</p>
 <hr>
 <h2>3. 원격 제어: Claude Code Remote Control</h2>
@@ -251,7 +248,6 @@ claude<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$@<
 <p>세션을 시작할 때부터 Remote Control을 활성화하려면 아래와 같이 실행합니다.</p>
 <div class="highlight"><pre><span></span><code>claude<span class="w"> </span>remote-control
 </code></pre></div>
-
 <p>터미널에 세션 URL과 QR 코드가 표시됩니다.</p>
 <div class="highlight"><pre><span></span><code><span class="err">╔══════════════════════════════════════════╗</span>
 <span class="err">║</span><span class="w">   </span><span class="n">Remote</span><span class="w"> </span><span class="n">Control</span><span class="w"> </span><span class="n">Session</span><span class="w"> </span><span class="n">Active</span><span class="w">          </span><span class="err">║</span>
@@ -262,7 +258,6 @@ claude<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$@<
 <span class="err">║</span><span class="w">   </span><span class="n">Press</span><span class="w"> </span><span class="n">SPACE</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">show</span><span class="o">/</span><span class="n">hide</span><span class="w"> </span><span class="n">QR</span><span class="w"> </span><span class="n">code</span><span class="w">       </span><span class="err">║</span>
 <span class="err">╚══════════════════════════════════════════╝</span>
 </code></pre></div>
-
 <p>스마트폰으로 QR 코드를 스캔하면 Claude.ai 앱이나 브라우저에서 세션에 접속할 수 있습니다.</p>
 <blockquote>
 <p><strong>주의:</strong> 세션 URL이 노출되면 누구든 접속할 수 있습니다. QR 코드나 URL을 공개 장소에서 노출하지 않도록 주의하세요.</p>
@@ -271,16 +266,13 @@ claude<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$@<
 <p>이미 실행 중인 세션에 나중에 Remote Control을 붙이는 것도 가능합니다. 세션 내에서 아래 슬래시 커맨드를 입력합니다.</p>
 <div class="highlight"><pre><span></span><code>/remote-control
 </code></pre></div>
-
 <p>또는 단축 버전:</p>
 <div class="highlight"><pre><span></span><code>/rc
 </code></pre></div>
-
 <p>기존 대화 히스토리를 그대로 유지하면서 Remote Control이 활성화됩니다. 래퍼 스크립트로 Claude를 시작하고, 자리를 비우기 전에 <code>/rc</code>를 입력하고 QR을 스캔하는 것이 일반적인 워크플로입니다.</p>
 <p>모든 세션에 자동으로 Remote Control을 활성화하고 싶다면 세션 내에서 아래를 실행합니다.</p>
 <div class="highlight"><pre><span></span><code>/config
 </code></pre></div>
-
 <p>설정에서 <strong>Enable Remote Control for all sessions</strong>를 <code>true</code>로 변경하면 매번 <code>/rc</code>를 입력하지 않아도 됩니다.</p>
 <p><img alt="image_04.png" src="../images/claude_code_rc/image_04.png"></p>
 <h3>3.4 앱에서 세션 연결</h3>
@@ -322,7 +314,6 @@ claude<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$@<
 <span class="w">          </span>├─<span class="w"> </span>다른<span class="w"> </span><span class="nv">claude</span><span class="w"> </span>세션<span class="w"> </span>실행<span class="w"> </span>중?<span class="w"> </span>→<span class="w"> </span><span class="nv">caffeinate</span><span class="w"> </span>유지
 <span class="w">          </span>└─<span class="w"> </span>마지막<span class="w"> </span>세션?<span class="w"> </span>→<span class="w"> </span><span class="nv">PID</span><span class="w"> </span>파일<span class="w"> </span>읽어서<span class="w"> </span><span class="nv">caffeinate</span><span class="w"> </span>종료
 </code></pre></div>
-
 <hr>
 <h2>5. 알려진 제한 사항</h2>
 <ul>
@@ -378,6 +369,22 @@ claude<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$@<
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/performance.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -312,7 +318,6 @@
 
 <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
 </code></pre></div>
-
 <h3>2. 멀티스레딩 대신 멀티프로세싱 사용</h3>
 <ul>
 <li><strong>멀티프로세싱 모듈</strong>: <code>multiprocessing</code> 모듈을 사용하여 프로세스를 생성하면 GIL의 제한을 우회할 수 있습니다.</li>
@@ -330,7 +335,6 @@
     <span class="k">with</span> <span class="n">Pool</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
         <span class="n">p</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">compute</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
 </code></pre></div>
-
 <h3>3. 스레드 수 최소화 및 재사용</h3>
 <ul>
 <li><strong>스레드 풀 사용</strong>: <code>concurrent.futures.ThreadPoolExecutor</code>를 사용하여 스레드를 관리하고 재사용하여 스레드 생성 오버헤드를 줄입니다.</li>
@@ -347,7 +351,6 @@
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
         <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>4. 작업 병합 및 일괄 처리</h3>
 <ul>
 <li><strong>작업 병합</strong>: 여러 작은 작업을 하나로 합쳐 컨텍스트 스위칭 횟수를 줄입니다.</li>
@@ -369,7 +372,6 @@
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000000</span><span class="p">):</span>
         <span class="k">pass</span>
 </code></pre></div>
-
 <h3>7. CPU 어피니티(CPU Affinity)를 활용한 컨텍스트 스위칭 최소화</h3>
 <p><img alt="image.png" src="../images/context_switch/image%2010.png"></p>
 <ul>
@@ -397,7 +399,6 @@
     <span class="n">os</span><span class="o">.</span><span class="n">sched_setaffinity</span><span class="p">(</span><span class="n">pid</span><span class="p">,</span> <span class="p">{</span><span class="n">cpu_id</span><span class="p">})</span>
     <span class="n">compute</span><span class="p">()</span>
 </code></pre></div>
-
 <ul>
 <li><strong>주의 사항</strong>:<ul>
 <li><strong>멀티프로세싱과 함께 사용</strong>: 여러 프로세스를 생성할 때 각 프로세스에 다른 코어를 할당하여 병렬 처리를 최적화합니다.</li>
@@ -459,6 +460,22 @@
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/devops.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -108,12 +114,10 @@ brew<span class="w"> </span>install<span class="w"> </span>telepresenceio/telepr
 
 telepresence<span class="w"> </span>version
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="c1"># cluster-side install (Traffic Manager)</span>
 <span class="c1"># (kubeconfig context가 이미 설정되어 있다고 가정)</span>
 telepresence<span class="w"> </span>helm<span class="w"> </span>install
 </code></pre></div>
-
 <p>예상 결과(예시): <code>ambassador</code> namespace(기본값 구성에 따라 다를 수 있음)에 traffic-manager가 배포되고, 이후 client가 connect 시 해당 manager로 연결합니다.</p>
 <hr>
 <h3>4.2 Connect (기본 연결 + 검증)</h3>
@@ -124,16 +128,13 @@ telepresence<span class="w"> </span>connect
 <span class="c1"># ~/.kube/config 기본 context와 namespace 지정</span>
 telepresence<span class="w"> </span>connect<span class="w"> </span>--namespace<span class="w"> </span>default
 </code></pre></div>
-
 <p>예시 출력(문서 예제):</p>
 <div class="highlight"><pre><span></span><code>Connecting to traffic manager...
 Connected to context default, namespace default (https://&lt;cluster-public-IP&gt;)
 </code></pre></div>
-
 <p>연결 후에는 <code>curl web-app:80</code> 같은 “cluster workflow-name 기반 접근”이 로컬에서 가능해집니다. workflow는 deploy, replicaset, deamonset같은 pod그룹을 말합니다. (<a href="https://telepresence.io/docs/reference/dns">telepresence.io</a>)</p>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>web-app:80
 </code></pre></div>
-
 <p><strong>Note: Connect 동시접속 가능</strong></p>
 <p>Connect는 기본적으로 <strong>kube-apiserver의 port-forward 채널 위에서 gRPC 터널</strong>을 열어 traffic-manager에 붙는 형태입니다. kube-apiserver는 본질적으로 다수의 클라이언트 연결(여러 개발자/CI 등)을 동시에 처리하는 컴포넌트이기 때문에, 여러 명이 동시에 <code>telepresence connect</code>를 수행해도 ‘접속 자체’는 구조적으로 가능합니다. 즉 traffic-manager가 여러 클라이언트 세션/터널을 동시에 유지하는 것 자체는 문제가 되는 방향이 아닙니다.</p>
 <hr>
@@ -142,11 +143,9 @@ Connected to context default, namespace default (https://&lt;cluster-public-IP&g
 <div class="highlight"><pre><span></span><code><span class="c1"># 1) 로컬에서 서비스 실행 (예: 8080 listen)</span>
 python<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8080</span>
 </code></pre></div>
-
 <div class="highlight"><pre><span></span><code><span class="c1"># 2) intercept (예: &quot;web-app&quot; workload를 대상으로)</span>
 telepresence<span class="w"> </span>intercept<span class="w"> </span>web-app<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span>:80
 </code></pre></div>
-
 <p>주의: Intercept는 “해당 서비스로 바인딩되는 트래픽 전체”가 대상이므로, Ingress를 통해 들어오는 트래픽도 포함될 수 있습니다. production에서는 금지 또는 강한 격리가 권장됩니다. (<a href="https://telepresence.io/docs/2.19/reference/intercepts/cli?utm_source=chatgpt.com">telepresence.io</a>)</p>
 <p><strong>Note: Intercept는 ‘동시에 여러 명이 하나의 대상’을 공유하기 어렵다</strong></p>
 <p>Intercept는 단순히 터널을 하나 더 여는 게 아니라, <strong>특정 workload의 트래픽 경로(데이터 플레인)를 로컬로 ‘전환’</strong>시키는 동작입니다. 이 전환된 트래픽을 traffic-agent가 ‘동시에 여러 개발자에게’ 복제해서 보내야 한다는 의미가 되는데, 이는 일반적인 프록시/디버깅 도구 관점에서도 자연스러운 동작이 아니고(요청/응답의 소유권이 모호해짐), Telepresence OSS 기준으로는 <strong>한 번에 하나의 연결(한 명의 개발자 세션)만 활성화되는 형태로 동작하는 것으로 확인</strong>됩니다. 따라서 팀 단위로는 보통 <strong>Connect는 공유 가능 / Intercept는 충돌 가능</strong>(선점/경합)으로 운영 정책을 잡는 편이 안전합니다.</p>
@@ -216,6 +215,22 @@ telepresence<span class="w"> </span>intercept<span class="w"> </span>web-app<spa
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

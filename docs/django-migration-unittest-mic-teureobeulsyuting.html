@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/backend.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -106,7 +112,6 @@
         <span class="p">),</span>
     <span class="p">]</span>
 </code></pre></div>
-
 <h3>새 모델 생성  (<code>0002_add_profile_model.py</code>)</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">migrations</span><span class="p">,</span> <span class="n">models</span>
 
@@ -127,7 +132,6 @@
         <span class="p">)</span>
     <span class="p">]</span>
 </code></pre></div>
-
 <h3>데이터 마이그레이션 (<code>0003_data_migration</code>.py)</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">migrations</span><span class="p">,</span> <span class="n">models</span>
 
@@ -157,7 +161,6 @@
         <span class="n">migrations</span><span class="o">.</span><span class="n">RunPython</span><span class="p">(</span><span class="n">forward_migrate_email</span><span class="p">,</span> <span class="n">backward_migrate_email</span><span class="p">),</span>
     <span class="p">]</span>
 </code></pre></div>
-
 <h3>마이그레이션 테스트 코드 (Pytest 사용)</h3>
 <p>마이그레이션 테스트는 필수적이며, 데이터 손실 없이 안전하게 이전되었는지 확인할 수 있습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
@@ -208,7 +211,6 @@
     <span class="n">person</span> <span class="o">=</span> <span class="n">PersonOld</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;Alice&#39;</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">person</span><span class="o">.</span><span class="n">email</span> <span class="o">==</span> <span class="s1">&#39;alice@example.com&#39;</span>
 </code></pre></div>
-
 <p>person/utils.py</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.db.migrations.executor</span><span class="w"> </span><span class="kn">import</span> <span class="n">MigrationExecutor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.db.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
@@ -243,7 +245,6 @@
 
     <span class="n">executor</span><span class="o">.</span><span class="n">migrate</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>pytest 설정 (pytest.ini)</h3>
 <div class="highlight"><pre><span></span><code><span class="k">[pytest]</span>
 <span class="na">DJANGO_SETTINGS_MODULE</span><span class="o">=</span><span class="s">test_project.settings</span>
@@ -251,7 +252,6 @@
 <span class="na">python_files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">test*.py</span>
 <span class="na">python_functions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">test*</span>
 </code></pre></div>
-
 <p>Django 마이그레이션을 이용하면 모델의 구조가 변경될 때 데이터의 안전한 이전 및 복구가 가능합니다. Pytest를 활용한 마이그레이션 테스트는 이 과정에서 필수적으로 데이터 무결성을 보장합니다.</p>
 <h2>Troubleshooting</h2>
 <p>위 테스트 코드는 잘 동작할 것 같지만, 아래와 같은 에러를 발생한다.</p>
@@ -305,7 +305,6 @@
     <span class="n">person</span> <span class="o">=</span> <span class="n">PersonOld</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;Alice&#39;</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">person</span><span class="o">.</span><span class="n">email</span> <span class="o">==</span> <span class="s1">&#39;alice@example.com&#39;</span>
 </code></pre></div>
-
 <p><code>pytest_django</code>가 <code>settings.MIGRATION_MODULES</code>를 mocking하는 부분을 활용한 방법이다.</p>
 <p>mocking을 기본값으로 돌릴 시 기존 방법으로 동작한다.</p>
 <h2>Troubleshooting 2</h2>
@@ -350,7 +349,6 @@
         <span class="n">migrations</span><span class="o">.</span><span class="n">RunPython</span><span class="p">(</span><span class="n">forward_migrate_email</span><span class="p">,</span> <span class="n">backward_migrate_email</span><span class="p">)</span>
     <span class="p">]</span>
 </code></pre></div>
-
 <p>아래와 같은 경우 혹은 RunPython migration파일 내 schema migration이 있는 경우 pytest_django는 DDL을 rollback하려고 한다.</p>
 <p>그로 인해 아래와 같은 에러가 발생 한다.</p>
 <p><img alt="image.png" src="../images/pytest_django_migration/image%207.png"></p>
@@ -426,7 +424,6 @@
     <span class="n">migrate</span><span class="p">(</span><span class="n">connection</span><span class="p">)</span>
     <span class="n">PersonNew</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;Alice&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">delete</span><span class="p">()</span>
 </code></pre></div>
-
 <p><a href="https://pytest-django.readthedocs.io/en/latest/database.html#testing-transactions">Testing transactions with pytest-django</a></p>
 <p><a href="https://pytest-django.readthedocs.io/en/latest/helpers.html#pytest.mark.django_db">pytest-django helper markers</a></p>
 <h3>해결방안 2</h3>
@@ -530,6 +527,22 @@
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

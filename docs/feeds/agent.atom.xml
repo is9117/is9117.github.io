@@ -24,7 +24,6 @@
 &lt;p&gt;&lt;code&gt;caffeinate&lt;/code&gt;는 macOS에 기본 내장된 커맨드라인 도구입니다. 이름 그대로 "카페인을 주입해 잠들지 못하게 한다"는 의미입니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;man&lt;span class="w"&gt; &lt;/span&gt;caffeinate
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;img alt="image_01.png" src="../images/claude_code_rc/image_01.png"&gt;&lt;/p&gt;
 &lt;p&gt;주요 플래그는 아래와 같습니다.&lt;/p&gt;
 &lt;ul&gt;
@@ -44,7 +43,6 @@ caffeinate&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span
 &lt;span class="c1"&gt;# PID 확인&lt;/span&gt;
 &lt;span class="nb"&gt;echo&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;$!&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;문제는 Claude Code를 시작하고 종료할 때마다 수동으로 caffeinate를 관리해야 한다는 점입니다. 자동화가 필요합니다.&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;2. 자동화: 래퍼 스크립트와 SessionStart 훅&lt;/h2&gt;
@@ -72,11 +70,9 @@ nohup&lt;span class="w"&gt; &lt;/span&gt;caffeinate&lt;span class="w"&gt; &lt;/s
 &lt;span class="nb"&gt;echo&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;$!&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&amp;gt;&lt;span class="w"&gt; &lt;/span&gt;/tmp/claude_caffeinate.pid
 &lt;span class="nb"&gt;echo&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;☕ caffeinate started (PID &lt;/span&gt;&lt;span class="nv"&gt;$!&lt;/span&gt;&lt;span class="s2"&gt;)&amp;quot;&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;실행 권한을 부여합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;chmod&lt;span class="w"&gt; &lt;/span&gt;+x&lt;span class="w"&gt; &lt;/span&gt;~/.claude/hooks/caffeinate-start.sh
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;2.2 훅 등록&lt;/h3&gt;
 &lt;p&gt;&lt;code&gt;~/.claude/settings.json&lt;/code&gt;에 훅을 등록합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="p"&gt;{&lt;/span&gt;
@@ -94,7 +90,6 @@ nohup&lt;span class="w"&gt; &lt;/span&gt;caffeinate&lt;span class="w"&gt; &lt;/s
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="p"&gt;}&lt;/span&gt;
 &lt;span class="p"&gt;}&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;code&gt;SessionStart&lt;/code&gt;는 &lt;code&gt;startup&lt;/code&gt;, &lt;code&gt;resume&lt;/code&gt;, &lt;code&gt;/clear&lt;/code&gt;, &lt;code&gt;compact&lt;/code&gt; 이후 모두 발생합니다. 따라서 어떤 상황에서든 caffeinate가 살아있지 않으면 새로 시작합니다.&lt;/p&gt;
 &lt;h3&gt;2.3 래퍼 스크립트&lt;/h3&gt;
 &lt;p&gt;&lt;code&gt;~/claude-launch.sh&lt;/code&gt;를 생성합니다.&lt;/p&gt;
@@ -149,23 +144,19 @@ claude&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&lt;/
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nb"&gt;echo&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;✅ caffeinate stopped (PID &lt;/span&gt;&lt;span class="nv"&gt;$saved_pid&lt;/span&gt;&lt;span class="s2"&gt;)&amp;quot;&lt;/span&gt;
 &lt;span class="k"&gt;fi&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;실행 권한을 부여하고 alias를 설정합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;chmod&lt;span class="w"&gt; &lt;/span&gt;+x&lt;span class="w"&gt; &lt;/span&gt;~/claude-launch.sh
 
 &lt;span class="c1"&gt;# ~/.zshrc에 추가&lt;/span&gt;
 &lt;span class="nb"&gt;alias&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;claude&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;~/claude-launch.sh&amp;#39;&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이후 &lt;code&gt;source ~/.zshrc&lt;/code&gt;를 실행하면 &lt;code&gt;claude&lt;/code&gt; 명령어가 래퍼 스크립트를 통해 실행됩니다.&lt;/p&gt;
 &lt;h3&gt;2.4 동작 확인&lt;/h3&gt;
 &lt;p&gt;두 세션을 동시에 실행했을 때 caffeinate가 하나만 뜨는지 확인합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;ps&lt;span class="w"&gt; &lt;/span&gt;-ef&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;caffe
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="mf"&gt;501&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mf"&gt;41296&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mf"&gt;41291&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="mf"&gt;0&lt;/span&gt;&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="mf"&gt;4&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="mf"&gt;30&lt;/span&gt;&lt;span class="n"&gt;PM&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;ttys003&lt;/span&gt;&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="mf"&gt;0&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="mf"&gt;00.00&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;caffeinate&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;i&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;code&gt;caffeinate -i&lt;/code&gt; 프로세스가 하나만 있다면 정상입니다.&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;3. 원격 제어: Claude Code Remote Control&lt;/h2&gt;
@@ -180,7 +171,6 @@ claude&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&lt;/
 &lt;p&gt;세션을 시작할 때부터 Remote Control을 활성화하려면 아래와 같이 실행합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;claude&lt;span class="w"&gt; &lt;/span&gt;remote-control
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;터미널에 세션 URL과 QR 코드가 표시됩니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="err"&gt;╔══════════════════════════════════════════╗&lt;/span&gt;
 &lt;span class="err"&gt;║&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="n"&gt;Remote&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;Control&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;Session&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;Active&lt;/span&gt;&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="err"&gt;║&lt;/span&gt;
@@ -191,7 +181,6 @@ claude&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&lt;/
 &lt;span class="err"&gt;║&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="n"&gt;Press&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;SPACE&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;to&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;show&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;hide&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;QR&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;code&lt;/span&gt;&lt;span class="w"&gt;       &lt;/span&gt;&lt;span class="err"&gt;║&lt;/span&gt;
 &lt;span class="err"&gt;╚══════════════════════════════════════════╝&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;스마트폰으로 QR 코드를 스캔하면 Claude.ai 앱이나 브라우저에서 세션에 접속할 수 있습니다.&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;주의:&lt;/strong&gt; 세션 URL이 노출되면 누구든 접속할 수 있습니다. QR 코드나 URL을 공개 장소에서 노출하지 않도록 주의하세요.&lt;/p&gt;
@@ -200,16 +189,13 @@ claude&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&lt;/
 &lt;p&gt;이미 실행 중인 세션에 나중에 Remote Control을 붙이는 것도 가능합니다. 세션 내에서 아래 슬래시 커맨드를 입력합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;/remote-control
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;또는 단축 버전:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;/rc
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;기존 대화 히스토리를 그대로 유지하면서 Remote Control이 활성화됩니다. 래퍼 스크립트로 Claude를 시작하고, 자리를 비우기 전에 &lt;code&gt;/rc&lt;/code&gt;를 입력하고 QR을 스캔하는 것이 일반적인 워크플로입니다.&lt;/p&gt;
 &lt;p&gt;모든 세션에 자동으로 Remote Control을 활성화하고 싶다면 세션 내에서 아래를 실행합니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;/config
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;설정에서 &lt;strong&gt;Enable Remote Control for all sessions&lt;/strong&gt;를 &lt;code&gt;true&lt;/code&gt;로 변경하면 매번 &lt;code&gt;/rc&lt;/code&gt;를 입력하지 않아도 됩니다.&lt;/p&gt;
 &lt;p&gt;&lt;img alt="image_04.png" src="../images/claude_code_rc/image_04.png"&gt;&lt;/p&gt;
 &lt;h3&gt;3.4 앱에서 세션 연결&lt;/h3&gt;
@@ -251,7 +237,6 @@ claude&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&lt;/
 &lt;span class="w"&gt;          &lt;/span&gt;├─&lt;span class="w"&gt; &lt;/span&gt;다른&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;claude&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;세션&lt;span class="w"&gt; &lt;/span&gt;실행&lt;span class="w"&gt; &lt;/span&gt;중?&lt;span class="w"&gt; &lt;/span&gt;→&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;caffeinate&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;유지
 &lt;span class="w"&gt;          &lt;/span&gt;└─&lt;span class="w"&gt; &lt;/span&gt;마지막&lt;span class="w"&gt; &lt;/span&gt;세션?&lt;span class="w"&gt; &lt;/span&gt;→&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;PID&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;파일&lt;span class="w"&gt; &lt;/span&gt;읽어서&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;caffeinate&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;종료
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;hr&gt;
 &lt;h2&gt;5. 알려진 제한 사항&lt;/h2&gt;
 &lt;ul&gt;

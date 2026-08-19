@@ -31,6 +31,12 @@
 <link href="https://blog.i544c.com/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Full Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -67,6 +73,26 @@
 	</div>
 </div>		<div class="content container">
 	<div class="posts">
+			<div class="post">
+				<h1 class="post-title" href="https://blog.i544c.com/firestore-deep-dive-part-2.html">
+					<a href="https://blog.i544c.com/firestore-deep-dive-part-2.html">Firestore Deep Dive - Part 2: 확장 한계와 워밍업</a>
+				</h1>
+				<span class="post-date">Wed 19 August 2026</span>
+					<span class="post-tags">
+						Tags:
+						<ul>
+								<li><a href="https://blog.i544c.com/tag/firestore.html">firestore</a></li>
+								<li><a href="https://blog.i544c.com/tag/spanner.html">spanner</a></li>
+								<li><a href="https://blog.i544c.com/tag/gcp.html">gcp</a></li>
+								<li><a href="https://blog.i544c.com/tag/load-test.html">load-test</a></li>
+								<li><a href="https://blog.i544c.com/tag/performance.html">performance</a></li>
+						</ul>
+					</span>
+				<p>
+					<p>Firestore는 용량을 미리 잡아둘 수 없어서 런칭 순간의 급증에 429로 응답합니다. split이 부하를 보고 생긴다는 가설을 외부 프로브의 p95로 검증하고, 100K ops/s까지 데운 실측과 그 과정에서 드러난 워밍업의 한계를 정리합니다.</p>
+				</p>
+				<a class="read-more" href="firestore-deep-dive-part-2.html">Continue reading »</a>
+			</div>
 			<div class="post">
 				<h1 class="post-title" href="https://blog.i544c.com/os-apiwa-overheadyi-ihae.html">
 					<a href="https://blog.i544c.com/os-apiwa-overheadyi-ihae.html">OS API와 Overhead의 이해</a>
@@ -159,6 +185,22 @@
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

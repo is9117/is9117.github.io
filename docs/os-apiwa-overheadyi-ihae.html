@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/performance.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -289,7 +295,6 @@
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div>
-
 <ul>
 <li>shared_mem_server.c</li>
 </ul>
@@ -393,7 +398,6 @@
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div>
-
 <ul>
 <li>ipc_client.c</li>
 </ul>
@@ -447,7 +451,6 @@
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div>
-
 <ul>
 <li>ipc_server.c</li>
 </ul>
@@ -526,7 +529,6 @@
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div>
-
 <ul>
 <li>Makefile</li>
 </ul>
@@ -550,7 +552,6 @@
 <span class="nf">clean</span><span class="o">:</span>
 <span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>shared_mem_server<span class="w"> </span>shared_mem_client<span class="w"> </span>ipc_server<span class="w"> </span>ipc_client
 </code></pre></div>
-
 <h3>테스트 실행:</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 빌드</span>
 make
@@ -567,7 +568,6 @@ make
 <span class="c1"># shared memory client</span>
 ./shared_mem_client<span class="w"> </span><span class="m">10000</span>
 </code></pre></div>
-
 <h3>결과:</h3>
 <p><img alt="image.png" src="../images/os_api/image%209.png"></p>
 <p>단적인 케이스이지만 shared memory사용 시 System V Message queue보다 약 85배 속도 개선이 있었습니다.</p>
@@ -614,6 +614,22 @@ make
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

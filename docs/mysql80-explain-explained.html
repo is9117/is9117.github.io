@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/backend.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -87,7 +93,6 @@
 <div class="highlight"><pre><span></span><code><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;example@example.com&#39;</span><span class="p">;</span>
 <span class="k">EXPLAIN</span><span class="w"> </span><span class="k">ANALYZE</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;example@example.com&#39;</span><span class="p">;</span>
 </code></pre></div>
-
 <hr>
 <h2><code>EXPLAIN</code> 주요 컬럼과 의미</h2>
 <h3>전체 목록과 간단한 설명</h3>
@@ -253,11 +258,9 @@
 <span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="n">DATETIME</span>
 <span class="p">);</span>
 </code></pre></div>
-
 <details>
 <summary>Test Data</summary>
 <div markdown="1">
-
 <div class="highlight"><pre><span></span><code><span class="c1">-- Generate sample data</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;User0&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;user0@example.com&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2025-06-01 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;User1&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;user1@example.com&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2023-03-26 00:44:12&#39;</span><span class="p">);</span>
@@ -1260,8 +1263,6 @@
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;User998&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;user998@example.com&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-05-15 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;User999&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;user999@example.com&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-06-19 00:44:12&#39;</span><span class="p">);</span>
 </code></pre></div>
-
-
 </div>
 </details>
 
@@ -1272,7 +1273,6 @@
 <span class="c1">-- -&gt; Filter: (users.email = &#39;user@example.com&#39;)  (cost=102 rows=100) (actual time=1.39..1.39 rows=0 loops=1)</span>
 <span class="c1">--   -&gt; Table scan on users  (cost=102 rows=1000) (actual time=0.37..1.16 rows=1000 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image.png"></p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- 해결책: email 컬럼에 인덱스 추가</span>
 <span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_users_email</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">users</span><span class="p">(</span><span class="n">email</span><span class="p">);</span>
@@ -1283,7 +1283,6 @@
 <span class="c1">-- EXPLAIN ANALYZE 결과:</span>
 <span class="c1">-- -&gt; Index lookup on users using idx_users_email (email=&#39;user@example.com&#39;)  (cost=0.35 rows=1) (actual time=0.0416..0.0416 rows=0 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%201.png"></p>
 <hr>
 <h3>✅ Case 2: ORDER BY 정렬 시 filesort 발생</h3>
@@ -1296,11 +1295,9 @@
 <span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="n">DATETIME</span>
 <span class="p">);</span>
 </code></pre></div>
-
 <details>
 <summary>Test Data</summary>
 <div markdown="1">
-
 <div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">posts</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">92</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Post content 0&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-03-24 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">posts</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Post content 1&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-09-13 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">posts</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">45</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Post content 2&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2023-04-28 00:44:12&#39;</span><span class="p">);</span>
@@ -3302,8 +3299,6 @@
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">posts</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">54</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Post content 1998&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2025-01-18 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">posts</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">26</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Post content 1999&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2023-11-26 00:44:12&#39;</span><span class="p">);</span>
 </code></pre></div>
-
-
 </div>
 </details>
 
@@ -3315,7 +3310,6 @@
 <span class="c1">--    -&gt; Filter: (posts.user_id = 123)  (cost=202 rows=2000) (actual time=2.61..2.61 rows=0 loops=1)</span>
 <span class="c1">--        -&gt; Table scan on posts  (cost=202 rows=2000) (actual time=0.204..2.41 rows=2000 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%202.png"></p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- 해결책: 복합 인덱스 추가</span>
 <span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_user_created</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">posts</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="p">);</span>
@@ -3326,7 +3320,6 @@
 <span class="c1">-- EXPLAIN ANALYZE 결과: Extra = Using filesort</span>
 <span class="c1">-- -&gt; Index lookup on posts using idx_user_created (user_id=123)  (cost=0.35 rows=1) (actual time=0.0671..0.0671 rows=0 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%203.png"></p>
 <hr>
 <h3>✅ Case 3: 함수 사용으로 인덱스 사용 불가</h3>
@@ -3338,11 +3331,9 @@
 <span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="n">DATETIME</span>
 <span class="p">);</span>
 </code></pre></div>
-
 <details>
 <summary>Test Data</summary>
 <div markdown="1">
-
 <div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;pending&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2023-04-12 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;shipped&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2022-10-28 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;shipped&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2023-11-03 00:44:12&#39;</span><span class="p">);</span>
@@ -4344,8 +4335,6 @@
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;shipped&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-06-11 00:44:12&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;shipped&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2025-03-14 00:44:12&#39;</span><span class="p">);</span>
 </code></pre></div>
-
-
 </div>
 </details>
 
@@ -4357,7 +4346,6 @@
 <span class="c1">--    -&gt; Table scan on orders  (cost=101 rows=1000) (actual time=0.199..0.81 rows=1000 loops=1)</span>
 <span class="c1">-- 이슈: No index used due to YEAR() function</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%204.png"></p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- 해결책: generated column 사용 및 index추가</span>
 <span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">created_year</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="k">GENERATED</span><span class="w"> </span><span class="n">ALWAYS</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span><span class="k">YEAR</span><span class="p">(</span><span class="n">created_at</span><span class="p">))</span><span class="w"> </span><span class="n">STORED</span><span class="p">;</span>
@@ -4369,7 +4357,6 @@
 <span class="c1">-- EXPLAIN ANALYZE 결과: </span>
 <span class="c1">-- -&gt; Index lookup on orders using idx_orders_status_year (status=&#39;pending&#39;, created_year=2024)  (cost=15.2 rows=114) (actual time=0.429..0.795 rows=114 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%205.png"></p>
 <hr>
 <h3>✅ Case 4: WHERE, ORDER BY에서 where, filesort 사용</h3>
@@ -4383,11 +4370,9 @@
 <span class="w">  </span><span class="n">created_datetime</span><span class="w"> </span><span class="n">DATETIME</span>
 <span class="p">);</span>
 </code></pre></div>
-
 <details>
 <summary>Test Data</summary>
 <div markdown="1">
-
 <div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">client_type</span><span class="p">,</span><span class="w"> </span><span class="n">staff_type</span><span class="p">,</span><span class="w"> </span><span class="n">activated_datetime</span><span class="p">,</span><span class="w"> </span><span class="n">created_datetime</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
 <span class="p">(</span><span class="s1">&#39;guest&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-06-01 10:00:00&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-05-01 09:00:00&#39;</span><span class="p">),</span>
 <span class="p">(</span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;admin&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-05-02 12:00:00&#39;</span><span class="p">),</span>
@@ -4395,8 +4380,6 @@
 <span class="p">(</span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;staff&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-06-05 18:00:00&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-05-03 11:00:00&#39;</span><span class="p">),</span>
 <span class="p">(</span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-06-01 14:00:00&#39;</span><span class="p">);</span>
 </code></pre></div>
-
-
 </div>
 </details>
 
@@ -4425,7 +4408,6 @@
 <span class="c1">--    -&gt; Filter: ((case when (users.staff_type is null) then users.client_type else users.staff_type end) = &#39;guest&#39;)  (cost=0.75 rows=5) (actual time=0.215..0.226 rows=1 loops=1)</span>
 <span class="w">        </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">Table</span><span class="w"> </span><span class="n">scan</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">users</span><span class="w">  </span><span class="p">(</span><span class="n">cost</span><span class="o">=</span><span class="mi">0</span><span class="p">.</span><span class="mi">75</span><span class="w"> </span><span class="k">rows</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">actual</span><span class="w"> </span><span class="k">time</span><span class="o">=</span><span class="mi">0</span><span class="p">.</span><span class="mi">196</span><span class="p">..</span><span class="mi">0</span><span class="p">.</span><span class="mi">205</span><span class="w"> </span><span class="k">rows</span><span class="o">=</span><span class="mi">5</span><span class="w"> </span><span class="n">loops</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%206.png"></p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- 해결책: generated column 추가, composite index추가</span>
 <span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span>
@@ -4454,7 +4436,6 @@
 <span class="c1">-- EXPLAIN ANALYZE 결과:</span>
 <span class="c1">-- -&gt; Covering index lookup on users using idx_user_type_effdt_id (user_type=&#39;guest&#39;)  (cost=0.35 rows=1) (actual time=0.0791..0.0846 rows=1 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%207.png"></p>
 <hr>
 <h3>✅ Case 5: 여러 Column 조건부</h3>
@@ -4467,11 +4448,9 @@
 <span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
 <span class="p">);</span>
 </code></pre></div>
-
 <details>
 <summary>Test Data</summary>
 <div markdown="1">
-
 <div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span><span class="n">category_id</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">19</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;archived&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Product 0&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span><span class="n">category_id</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">27</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;active&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Product 1&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span><span class="n">category_id</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">48</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;archived&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Product 2&#39;</span><span class="p">);</span>
@@ -6473,15 +6452,12 @@
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span><span class="n">category_id</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">38</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;inactive&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Product 1998&#39;</span><span class="p">);</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span><span class="n">category_id</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;active&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Product 1999&#39;</span><span class="p">);</span>
 </code></pre></div>
-
-
 </div>
 </details>
 
 <div class="highlight"><pre><span></span><code><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">category_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;active&#39;</span><span class="p">;</span>
 <span class="c1">-- EXPLAIN 결과: type=ALL, filtered=19.0, Extra=Using where</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%208.png"></p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- 해결책1: Composite index</span>
 <span class="c1">-- 생략</span>
@@ -6494,7 +6470,6 @@
 <span class="k">EXPLAIN</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">category_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;active&#39;</span><span class="p">;</span>
 <span class="c1">-- EXPLAIN 결과: type=index_merge, filtered=100.0, Extra=Using union; Using where</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%209.png"></p>
 <hr>
 <h3>✅ Case 6:  GROUP BY, Using temporary</h3>
@@ -6512,11 +6487,9 @@
 <span class="w">  </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_user_created</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span>
 <span class="p">);</span>
 </code></pre></div>
-
 <details>
 <summary>Test Data</summary>
 <div markdown="1">
-
 <div class="highlight"><pre><span></span><code><span class="c1">-- Each block inserts 10 rows</span>
 <span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">product_id</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
 <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">.</span><span class="mi">00</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;completed&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-06-01 12:34:00&#39;</span><span class="p">),</span>
@@ -6544,8 +6517,6 @@
 <span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">.</span><span class="mi">00</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;completed&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-06-20 16:35:00&#39;</span><span class="p">);</span>
 <span class="c1">-- Add more blocks like above to reach 200 rows total</span>
 </code></pre></div>
-
-
 </div>
 </details>
 
@@ -6570,7 +6541,6 @@
 <span class="c1">--            -&gt; Filter: (orders.`status` = &#39;completed&#39;)  (cost=2.25 rows=6.67) (actual time=0.138..0.148 rows=10 loops=1)</span>
 <span class="c1">--                -&gt; Index scan on orders using idx_user_created  (cost=2.25 rows=20) (actual time=0.129..0.135 rows=20 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%2010.png"></p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- 해결책: materialized view + index</span>
 <span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">user_last_orders</span><span class="w"> </span><span class="p">(</span>
@@ -6596,7 +6566,6 @@
 <span class="c1">-- EXPLAIN ANALYZE 결과:</span>
 <span class="c1">-- -&gt; Covering index scan on user_last_orders using index_last_order (reverse)  (cost=1.25 rows=10) (actual time=0.333..0.343 rows=10 loops=1)</span>
 </code></pre></div>
-
 <p><img alt="image.png" src="../images/MySQL_EXPLAIN/image%2011.png"></p>
 <hr>
 <h2>마무리</h2>
@@ -6645,6 +6614,22 @@
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

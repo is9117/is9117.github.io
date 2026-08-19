@@ -16,7 +16,6 @@
 Version ──→ Parent (Service, Workflow, Dashboard, ...)
 Parent  ──→ TargetMeta ──→ ProjectSpace
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;&lt;code&gt;change_request_tb&lt;/code&gt; 스키마&lt;/h3&gt;
 &lt;table&gt;
 &lt;thead&gt;
@@ -107,7 +106,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         &lt;span class="s2"&gt;&amp;quot;sql&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="n"&gt;_inline_params&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;statement&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;parameters&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt;
     &lt;span class="p"&gt;})&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;파라미터 인라인 헬퍼&lt;/h3&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;def&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;_inline_params&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;stmt&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="nb"&gt;str&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;params&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="o"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="nb"&gt;str&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="sd"&gt;&amp;quot;&amp;quot;&amp;quot;바인드 파라미터를 SQL에 직접 삽입하여 실행 가능한 쿼리 생성.&amp;quot;&amp;quot;&amp;quot;&lt;/span&gt;
@@ -116,7 +114,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="n"&gt;re&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;sub&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="sa"&gt;r&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;%\((\w+)\)s&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="k"&gt;lambda&lt;/span&gt; &lt;span class="n"&gt;m&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="n"&gt;escaped&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;get&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;m&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;group&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;1&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;NULL&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt; &lt;span class="n"&gt;stmt&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
     &lt;span class="c1"&gt;# ... tuple/list 처리&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;&lt;code&gt;SQL_NO_CACHE&lt;/code&gt; 컨텍스트 매니저&lt;/h3&gt;
 &lt;p&gt;MySQL 쿼리 캐시 영향을 최대한 줄이고, 순수 실행 시간 경향을 보기 위해 &lt;code&gt;SQL_NO_CACHE&lt;/code&gt;를 주입했습니다.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="nd"&gt;@contextmanager&lt;/span&gt;
@@ -133,7 +130,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="k"&gt;finally&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
         &lt;span class="n"&gt;event&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;remove&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;sync_engine&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;before_cursor_execute&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;_inject&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;프로파일 출력 예시&lt;/h3&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;======================================================================
   SQL PROFILE REPORT — 144 queries, 5807.37ms total
@@ -147,7 +143,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
   ------------------------------------------------------------------
   SELECT SQL_NO_CACHE anon_1.approval_id FROM (SELECT ... ) AS anon_1 ...
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;hr&gt;
 &lt;h2&gt;3. 프로파일 결과 분석&lt;/h2&gt;
 &lt;h3&gt;최적화 전 (Admin, 144 쿼리, 5,807ms)&lt;/h3&gt;
@@ -215,7 +210,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;outerjoin&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;ProjectSpace&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;ProjectSpace&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;id&lt;/span&gt; &lt;span class="o"&gt;==&lt;/span&gt; &lt;span class="n"&gt;TargetMeta&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;project_space_id&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;문제는 이 join이 COUNT와 PAGE IDs 단계에도 그대로 포함되어 있었다는 점입니다.
 즉 실제로 아직 상세 데이터가 필요하지 않은 단계에서도, 무거운 join 비용을 계속 지불하고 있었습니다.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;병목 2&lt;/strong&gt;: Phase 3에서 ORM 객체 전체 SELECT → selectin cascade&lt;/p&gt;
@@ -227,7 +221,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="n"&gt;Automation&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;              &lt;span class="c1"&gt;# ← ORM 객체&lt;/span&gt;
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이렇게 ORM 객체 전체를 SELECT에 포함하면, 결과 반환 이후 SQLAlchemy가 &lt;code&gt;lazy='selectin'&lt;/code&gt; 관계를 따라 추가 로딩을 수행할 수 있습니다.&lt;/p&gt;
 &lt;p&gt;이번 케이스에서는 이 비용이 매우 크게 나타났고, 결과적으로 &lt;strong&gt;132개 추가 쿼리&lt;/strong&gt;가 발생했습니다.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;병목 3&lt;/strong&gt;: Non-admin N+1 &lt;code&gt;get_user_statements()&lt;/code&gt;&lt;/p&gt;
@@ -240,7 +233,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
             &lt;span class="o"&gt;...&lt;/span&gt;
         &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;권한 체크 자체는 필요하지만, 동일한 성격의 데이터를 반복 조회하면서 N+1 형태가 발생하고 있었습니다.&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;4. EXPLAIN ANALYZE로 쿼리 분석&lt;/h2&gt;
@@ -371,7 +363,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="nd"&gt;@property&lt;/span&gt;
     &lt;span class="k"&gt;def&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;total_time_ms&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="bp"&gt;self&lt;/span&gt;&lt;span class="p"&gt;):&lt;/span&gt; &lt;span class="k"&gt;return&lt;/span&gt; &lt;span class="nb"&gt;sum&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;q&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s1"&gt;&amp;#39;time&amp;#39;&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt; &lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="n"&gt;q&lt;/span&gt; &lt;span class="ow"&gt;in&lt;/span&gt; &lt;span class="bp"&gt;self&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;queries&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;성능 회귀 테스트&lt;/h3&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;async&lt;/span&gt; &lt;span class="k"&gt;def&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;test_admin_default_query_count&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="bp"&gt;self&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="o"&gt;...&lt;/span&gt;&lt;span class="p"&gt;):&lt;/span&gt;
     &lt;span class="k"&gt;with&lt;/span&gt; &lt;span class="n"&gt;QueryCounter&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;engine&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt; &lt;span class="k"&gt;as&lt;/span&gt; &lt;span class="n"&gt;qc&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
@@ -389,7 +380,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="k"&gt;assert&lt;/span&gt; &lt;span class="n"&gt;qc&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;count&lt;/span&gt; &lt;span class="o"&gt;&amp;lt;=&lt;/span&gt; &lt;span class="mi"&gt;35&lt;/span&gt;
     &lt;span class="k"&gt;assert&lt;/span&gt; &lt;span class="n"&gt;qc&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;total_time_ms&lt;/span&gt; &lt;span class="o"&gt;&amp;lt;&lt;/span&gt; &lt;span class="mi"&gt;500&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;h3&gt;기능 회귀 테스트&lt;/h3&gt;
 &lt;p&gt;성능 개선 과정에서 정렬, 필터 등 기존 기능이 깨지지 않았는지도 함께 검증합니다.
 예를 들어 &lt;code&gt;base_query&lt;/code&gt;의 join을 변경하면 ORDER BY 동작이 달라질 수 있으므로, 정렬 테스트를 미리 작성해 두었습니다.&lt;/p&gt;
@@ -431,7 +421,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="n"&gt;types_desc&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="n"&gt;r&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;target_type&lt;/span&gt; &lt;span class="k"&gt;for&lt;/span&gt; &lt;span class="n"&gt;r&lt;/span&gt; &lt;span class="ow"&gt;in&lt;/span&gt; &lt;span class="n"&gt;responses_desc&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;
     &lt;span class="k"&gt;assert&lt;/span&gt; &lt;span class="n"&gt;types_asc&lt;/span&gt; &lt;span class="o"&gt;==&lt;/span&gt; &lt;span class="nb"&gt;list&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nb"&gt;reversed&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;types_desc&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;이런 기능 테스트가 있으면 join을 제거하거나 SELECT 컬럼을 변경해도 &lt;strong&gt;정렬/필터 동작 등 기능이 그대로인지 즉시 확인&lt;/strong&gt;할 수 있습니다.&lt;/p&gt;
 &lt;h3&gt;테스트 데이터&lt;/h3&gt;
 &lt;ul&gt;
@@ -464,7 +453,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;where&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;...&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;strong&gt;After&lt;/strong&gt; — &lt;code&gt;target_meta_tb&lt;/code&gt; / &lt;code&gt;project_space_tb&lt;/code&gt; join 제거, Phase 3에서만 유지&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;base_query&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;(&lt;/span&gt;
     &lt;span class="n"&gt;select&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;
@@ -477,7 +465,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;where&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;...&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;핵심: &lt;strong&gt;COUNT와 PAGE IDs 단계에서 필요하지 않은 join은 제거한다&lt;/strong&gt;는 것입니다.&lt;/p&gt;
 &lt;h3&gt;Fix 2: Phase 3 ORM 객체 → 스칼라 컬럼&lt;/h3&gt;
 &lt;p&gt;&lt;strong&gt;Before&lt;/strong&gt;&lt;/p&gt;
@@ -498,7 +485,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         &lt;span class="k"&gt;raise&lt;/span&gt; &lt;span class="o"&gt;...&lt;/span&gt;
     &lt;span class="n"&gt;data&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;update&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;is_external&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;svc_version&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;is_external&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;strong&gt;After&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;query&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;select&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;
     &lt;span class="n"&gt;ChangeRequest&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
@@ -518,7 +504,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
         &lt;span class="k"&gt;raise&lt;/span&gt; &lt;span class="o"&gt;...&lt;/span&gt;
     &lt;span class="n"&gt;data&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;update&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;is_external&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;is_external&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;strong&gt;실제로 사용하는 값이 몇 개 안 된다면 ORM 객체 전체를 읽을 이유가 없습니다.&lt;/strong&gt;
 필요한 스칼라 컬럼만 가져오는 편이 훨씬 안전하고 예측 가능합니다.&lt;/p&gt;
 &lt;h3&gt;Fix 3: N+1 → 사전 조회 statements 전달&lt;/h3&gt;
@@ -531,7 +516,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="n"&gt;session&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;session&lt;/span&gt;     &lt;span class="c1"&gt;# ← 내부에서 get_user_statements() DB 호출&lt;/span&gt;
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;strong&gt;After&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;# 함수 시작 시 이미 조회한 user_statements 재사용&lt;/span&gt;
 &lt;span class="n"&gt;updatable&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;permission_service&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;can_user_create_resource_from_statements&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;
@@ -540,7 +524,6 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
     &lt;span class="n"&gt;project_space_name&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="n"&gt;project_space_name&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
 &lt;span class="p"&gt;)&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;&lt;strong&gt;반복 DB 조회를 제거하고 이미 읽은 데이터를 재사용&lt;/strong&gt;하도록 개선했습니다.&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;9. 최적화 후 프로파일 비교&lt;/h2&gt;
@@ -650,7 +633,6 @@ Phase 1+2  (9%) █████
 Phase 3   (13%) ███████
 User 관계 로딩 (31%) ████████████████
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
 &lt;p&gt;Fix 2로 리소스 객체의 selectin cascade(132쿼리)는 완전히 제거되었습니다. 남은 31%는 &lt;code&gt;ChangeRequest&lt;/code&gt;의 &lt;code&gt;submitter&lt;/code&gt;/&lt;code&gt;reviewer&lt;/code&gt; → &lt;code&gt;User&lt;/code&gt; → &lt;code&gt;Role&lt;/code&gt; → &lt;code&gt;Policy&lt;/code&gt; 관계의 eager-load로, 이번 최적화 대상과는 별개의 쿼리입니다.&lt;/p&gt;
 &lt;hr&gt;
 &lt;h2&gt;10. 결론&lt;/h2&gt;

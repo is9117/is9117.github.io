@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/infra.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -125,7 +131,6 @@ LogQL은 두 가지 주요 구성 요소로 구성됩니다: <strong>로그 쿼�
 <p>LogQL 쿼리는 기본적으로 다음과 같은 구조로 이루어져 있습니다:</p>
 <div class="highlight"><pre><span></span><code>{selector} | filter | parser | ... | metric_function
 </code></pre></div>
-
 <ul>
 <li><strong>{selector}</strong>: 로그 스트림을 선택하는 라벨 셀렉터입니다.</li>
 <li><strong>filter</strong>: 로그 라인에서 특정 텍스트 패턴을 찾기 위한 필터입니다.</li>
@@ -138,19 +143,16 @@ LogQL은 두 가지 주요 구성 요소로 구성됩니다: <strong>로그 쿼�
 <p>라벨 셀렉터는 로그 스트림을 선택하는 데 사용됩니다. 라벨 셀렉터는 중괄호 <code>{}</code> 안에 key-value 쌍으로 표현됩니다. 예를 들어:</p>
 <div class="highlight"><pre><span></span><code>{container_name=&quot;gunicorn&quot;}
 </code></pre></div>
-
 <p>위의 쿼리는 <code>container_name</code> 라벨이 <code>gunicorn</code>인 로그 스트림을 선택합니다.</p>
 <p><strong>필터링</strong></p>
 <p>파이프 <code>|</code> 기호를 사용하여 필터를 추가할 수 있습니다. 필터는 로그 라인에서 특정 문자열을 찾는 데 사용됩니다. 예를 들어:</p>
 <div class="highlight"><pre><span></span><code>{container_name=&quot;gunicorn&quot;} |= &quot;error&quot;
 </code></pre></div>
-
 <p>이 쿼리는 <code>container_name</code> 라벨이 <code>gunicorn</code>인 로그 스트림에서 <code>"error"</code> 문자열이 포함된 로그 라인을 필터링합니다.</p>
 <p><strong>네거티브 필터</strong></p>
 <p>특정 문자열이 포함되지 않은 로그 라인을 찾을 때는 <code>!=</code> 연산자를 사용합니다.</p>
 <div class="highlight"><pre><span></span><code>{container_name=&quot;gunicorn&quot;} != &quot;info&quot;
 </code></pre></div>
-
 <p>이 쿼리는 <code>container_name</code> 라벨이 <code>gunicorn</code>인 로그 스트림에서 <code>"info"</code> 문자열이 포함되지 않은 로그 라인을 필터링합니다.</p>
 <h3>3. 메트릭 쿼리</h3>
 <p>메트릭 쿼리는 로그 라인에서 메트릭을 계산하는 데 사용됩니다. 메트릭을 계산하려면 <code>rate</code> 함수와 같은 함수와 함께 사용합니다.</p>
@@ -158,25 +160,21 @@ LogQL은 두 가지 주요 구성 요소로 구성됩니다: <strong>로그 쿼�
 <p>로그 라인을 카운트하여 메트릭을 생성할 수 있습니다.</p>
 <div class="highlight"><pre><span></span><code>count_over_time({container_name=&quot;gunicorn&quot;}[5m])
 </code></pre></div>
-
 <p>이 쿼리는 <code>container_name</code> 라벨이 <code>gunicorn</code>인 로그 스트림에서 최근 5분 동안의 로그 라인 수를 카운트합니다.</p>
 <p><strong>속도 계산</strong></p>
 <p>로그 라인의 속도를 계산하려면 <code>rate</code> 함수를 사용할 수 있습니다.</p>
 <div class="highlight"><pre><span></span><code>rate({container_name=&quot;gunicorn&quot;}[1m])
 </code></pre></div>
-
 <p>이 쿼리는 <code>container_name</code> 라벨이 <code>gunicorn</code>인 로그 스트림에서 매 분당 로그 라인의 생성 속도를 계산합니다.</p>
 <h3>4. 파싱 로그 라인</h3>
 <p>LogQL은 로그 라인을 파싱하여 구조화된 데이터를 추출할 수 있습니다. <code>| json</code> 또는 <code>| logfmt</code>와 같은 파서(parser)를 사용하여 로그 데이터를 구조화할 수 있습니다.</p>
 <p><strong>JSON 파서</strong></p>
 <div class="highlight"><pre><span></span><code>{container_name=&quot;gunicorn&quot;} | json
 </code></pre></div>
-
 <p>이 쿼리는 <code>container_name</code> 라벨이 <code>gunicorn</code>인 로그 스트림을 선택하고, 로그 라인을 JSON 형식으로 파싱하여 키-값 쌍으로 변환합니다.</p>
 <p><strong>Logfmt 파서</strong></p>
 <div class="highlight"><pre><span></span><code>{container_name=&quot;nginx&quot;} | logfmt
 </code></pre></div>
-
 <p>이 쿼리는 <code>container_name</code> 라벨이 <code>nginx</code>인 로그 스트림을 선택하고, 로그 라인을 logfmt 형식으로 파싱하여 키-값 쌍으로 변환합니다.</p>
 <h3>5. 정리</h3>
 <p>LogQL은 강력한 로그 분석 도구로서, 라벨 셀렉터를 사용하여 로그 스트림을 선택하고, 다양한 필터와 파서를 사용하여 로그 데이터를 분석할 수 있습니다. 
@@ -207,7 +205,6 @@ False Positive의 확률은 0보다 크고 1보다 작습니다. 이 확률은 �
 <p>문자열 필터링을 쿼리 가장 앞에서 사용 시 bloom filters가 활용됩니다. 예시:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="n">cluster</span><span class="o">=</span><span class="s2">&quot;prod&quot;</span><span class="p">}</span> <span class="o">|</span> <span class="n">traceID</span><span class="o">=</span><span class="s2">&quot;3c0e3dcd33e7&quot;</span>
 </code></pre></div>
-
 <p><strong>Reference:</strong></p>
 <ul>
 <li>https://grafana.com/blog/2024/04/09/grafana-loki-3.0-release-all-the-new-features/</li>
@@ -254,6 +251,22 @@ False Positive의 확률은 0보다 크고 1보다 작습니다. 이 확률은 �
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

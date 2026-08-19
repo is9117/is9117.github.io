@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/backend.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -131,7 +137,6 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
 <span class="n">WAFFLE_CREATE_MISSING_SWITCHES</span> <span class="o">=</span> <span class="kc">True</span> <span class="c1"># automatically create switch if does not exist</span>
 <span class="n">WAFFLE_CREATE_MISSING_FLAGS</span> <span class="o">=</span> <span class="kc">True</span> <span class="c1"># automatically create flag if does not exist</span>
 </code></pre></div>
-
 <p>사용 예시:</p>
 <p>switch는 str을 구분값으로 bool를 저장하는 자료구조입니다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">waffle</span><span class="w"> </span><span class="kn">import</span> <span class="n">switch_is_active</span>
@@ -142,7 +147,6 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
     <span class="k">else</span><span class="p">:</span>
         <span class="c1"># inactive: old code</span>
 </code></pre></div>
-
 <p>flag는 user, group, authentication, superuser 등 정보로 기준값에 맞는 bool를 저장하는 자료구조입니다. django request 객체로 요청 정보를 추출하여 condition 검증을 합니다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">waffle</span><span class="w"> </span><span class="kn">import</span> <span class="n">flag_is_active</span>
 
@@ -153,7 +157,6 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
         <span class="c1"># inactive: old code</span>
     <span class="k">pass</span>
 </code></pre></div>
-
 <p>decorator만 사용하여 class method을 분기할 수 있습니다(구현필요, ref: <a href="https://medium.com/daangn/%EB%A7%A4%EC%9D%BC-%EB%B0%B0%ED%8F%AC%ED%95%98%EB%8A%94-%ED%8C%80%EC%9D%B4-%EB%90%98%EB%8A%94-%EC%97%AC%EC%A0%95-2-feature-toggle-%ED%99%9C%EC%9A%A9%ED%95%98%EA%B8%B0-b52c4a1810cd">당근기술블로그</a>)</p>
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ExampleSerializer</span><span class="p">(</span><span class="n">serializer</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
 
@@ -173,7 +176,6 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
         <span class="c1"># new logic</span>
         <span class="k">return</span> <span class="kc">None</span>
 </code></pre></div>
-
 <p>class decorator로 분기 할 수 도 있습니다(구현필요)</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Example usage</span>
 <span class="nd">@feature_toggle_cls</span><span class="p">(</span><span class="s1">&#39;ExampleFeatureToggle&#39;</span><span class="p">,</span> <span class="n">fallback_class</span><span class="o">=</span><span class="n">NewSerializer</span><span class="p">)</span>
@@ -191,7 +193,6 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
         <span class="n">serializer_class</span> <span class="o">=</span> <span class="n">OldSerializer</span>
     <span class="o">....</span>
 </code></pre></div>
-
 <p>function decorator로 function 분기(구현필요)</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@feature_toggle_func</span><span class="p">(</span><span class="s1">&#39;ExampleFeatureToggle&#39;</span><span class="p">,</span> <span class="n">fallback_function</span><span class="o">=</span><span class="n">new_func</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">old_func</span><span class="p">(</span><span class="n">arg_1</span><span class="p">,</span> <span class="n">arg_2</span><span class="p">):</span>
@@ -202,7 +203,6 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
         <span class="c1"># new logic</span>
         <span class="k">return</span> <span class="kc">None</span>
 </code></pre></div>
-
 <p>django-waffle은 django orm migration, admin을 지원하여, django migration으로 디비의 switch, flag값을 관리 할 수 있습니다.</p>
 <p>코드 배포 전 미리 배포대상 admin에서 객체(flag, switch)를 생성하거나, <code>AFFLE_CREATE_MISSING_SWITCHES</code> ,  <code>WAFFLE_CREATE_MISSING_FLAGS</code>설정으로 조회 시 자동 생성 되는 기능이 있습니다. 생성 된 flag, switch는 admin에서 관리 가능합니다.</p>
 <p><img alt="Untitled" src="../images/feature_flags/Untitled%204.png"></p>
@@ -222,7 +222,6 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
     <span class="c1"># samples behave normally.</span>
     <span class="k">assert</span> <span class="n">waffle</span><span class="o">.</span><span class="n">sample_is_active</span><span class="p">(</span><span class="s1">&#39;sample_name&#39;</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>4. 예외</h3>
 <p>toggle 적용이 어려운 경우가 있습니다.</p>
 <ul>
@@ -363,6 +362,22 @@ QA 환경에서 특정 기능 배포가 지연되더라도 다른 스쿼드의 �
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

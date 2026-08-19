@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/infra.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -86,7 +92,6 @@
 <span class="o">[</span>profile<span class="w"> </span>isaac<span class="o">]</span>
 <span class="nv">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>ap-northeast-2
 </code></pre></div>
-
 <p>region, format 등 설정파일을 저장하는 장소입니다.</p>
 <p><code>[profile {profile_name}]</code> 포멧으로 프로파일을 구분할 수 있습니다.</p>
 <p><code>~/.aws/credentials</code></p>
@@ -102,7 +107,6 @@
 <span class="nv">aws_access_key_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>AK....HF
 <span class="nv">aws_secret_access_key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Zs....uS
 </code></pre></div>
-
 <p>access key, access secret key 등 credential정보 저장소 입니다.</p>
 <p><code>[{profile_name}]</code> 포멧으로 프로파일을 구분하고 있습니다.</p>
 <h2>AWS 환경변수</h2>
@@ -121,7 +125,6 @@ aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
 <span class="w">    </span><span class="s2">&quot;Arn&quot;</span>:<span class="w"> </span><span class="s2">&quot;arn:aws:iam::357044998936:user/jesse@huinno.com&quot;</span>
 <span class="o">}</span>
 </code></pre></div>
-
 <p>주의 해야 할 부분은 <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code> 환경변수가 설정 되어있을 경우에는 override되어 AWS_PROFILE을 무시하고 <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>기준으로 aws api호출하게 됩니다.</p>
 <h3>Option</h3>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">AWS_PROFILE</span><span class="o">=</span>default<span class="w">   </span><span class="c1"># 이 부분 무시 됨</span>
@@ -132,7 +135,6 @@ aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity<span c
 <span class="w">    </span><span class="s2">&quot;Arn&quot;</span>:<span class="w"> </span><span class="s2">&quot;arn:aws:iam::357044998936:user/isaac.park@huinno.com&quot;</span>
 <span class="o">}</span>
 </code></pre></div>
-
 <p><code>—-profile</code> 옵션으로 환경변수 설정을 override할 수 있습니다.</p>
 <h2>Profile 추가</h2>
 <h3>AWS CLI사용</h3>
@@ -142,7 +144,6 @@ AWS<span class="w"> </span>Secret<span class="w"> </span>Access<span class="w"> 
 Default<span class="w"> </span>region<span class="w"> </span>name<span class="w"> </span><span class="o">[</span>None<span class="o">]</span>:<span class="w"> </span>ap-norteast-2
 Default<span class="w"> </span>output<span class="w"> </span>format<span class="w"> </span><span class="o">[</span>None<span class="o">]</span>:
 </code></pre></div>
-
 <h3>설정 파일 수정</h3>
 <p><code>~/.aws/config</code></p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>default<span class="o">]</span>
@@ -157,7 +158,6 @@ Default<span class="w"> </span>output<span class="w"> </span>format<span class="
 <span class="o">[</span>profile<span class="w"> </span><span class="o">{</span>new_profile_name<span class="o">}]</span>
 <span class="nv">region</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>ap-notrheast-2
 </code></pre></div>
-
 <p><code>~/.aws/credentials</code></p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>default<span class="o">]</span>
 <span class="nv">aws_access_key_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>AK....EW
@@ -216,6 +216,22 @@ Default<span class="w"> </span>output<span class="w"> </span>format<span class="
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/data.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -75,7 +81,6 @@
 <div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span>
 <span class="mf">0.30000000000000004</span>
 </code></pre></div>
-
 <p>“이게 뭐지?” 싶은 마음이 드는 건 너무나 자연스럽습니다.</p>
 <p>이 글에서는 이런 오차가 발생하는 이유와, 정확한 수치 계산이 필요한 상황에서 <strong>float 대신 BigInt 혹은 Decimal을 써야 하는 이유</strong>에 대해 정리해보려 합니다.</p>
 <hr>
@@ -133,7 +138,6 @@
 <span class="c1"># 기대값: 0.1</span>
 <span class="c1"># 출력값: 0.09999999999994...</span>
 </code></pre></div>
-
 <h3><strong>예시 2: 덧셈 순서에 따라 다른 결과</strong></h3>
 <div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="mf">1e16</span>
 <span class="n">b</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1e16</span>
@@ -142,7 +146,6 @@
 <span class="nb">print</span><span class="p">((</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span>  <span class="c1"># 결과: 1.0</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="n">c</span><span class="p">))</span>  <span class="c1"># 결과: 0.0</span>
 </code></pre></div>
-
 <p>이런 결과는 정수형이나 Decimal로는 일어나지 않습니다.</p>
 <hr>
 <h2><strong>그렇다면 정밀한 계산이 필요한 경우엔?</strong></h2>
@@ -160,14 +163,12 @@
 <span class="n">b</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="s2">&quot;0.2&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># 정확하게 0.3 출력</span>
 </code></pre></div>
-
 <h3><strong>BigInt 예시 (Python)</strong></h3>
 <div class="highlight"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="mi">100</span>
 <span class="n">b</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="mi">100</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>
 <span class="c1"># 출력: 200000000000000000000...000 (총 101자리 수)</span>
 </code></pre></div>
-
 <hr>
 <h2>Decimal과 BigInt는 어떻게 구현되어 있을까?</h2>
 <p>단순히 "정밀하다"는 말만으로는 부족합니다.
@@ -186,7 +187,6 @@
     <span class="n">exponent</span><span class="p">:</span> <span class="o">-</span><span class="mi">2</span>  <span class="c1"># 소수점 위치</span>
 <span class="p">}</span>
 </code></pre></div>
-
 <p>이처럼 float처럼 이진 표현이 아니라 <strong>십진수 그대로</strong> 표현하므로, 0.1과 같은 숫자도 정확히 표현할 수 있습니다.</p>
 <blockquote>
 <p>Python의 Decimal은 IEEE 754-2008 Decimal128을 일부 참고하며, 자체 구현체(C 코드)와 decimal.py (Python 구현체)를 함께 제공합니다.
@@ -198,7 +198,6 @@
 <div class="highlight"><pre><span></span><code>a = 2**1024
 print(a)  # 수백 자리의 숫자도 문제 없음
 </code></pre></div>
-
 <h3><strong>내부 구조 요약</strong></h3>
 <ul>
 <li>숫자를 고정된 크기의 <strong>“digit 배열”</strong> 로 분할해 저장</li>
@@ -222,7 +221,6 @@ while n &gt; 0:
 
 print(digits)  # [3944680146, 2874452364] (32-bit 기준, big-endian)
 </code></pre></div>
-
 <p>이런 식으로 <strong>자리수 배열을 이어 붙여 수를 구성</strong>하며, 덧셈, 곱셈, 제곱 등은 배열 기반 알고리즘으로 처리됩니다.</p>
 <h3><strong>✍️ 참고로</strong></h3>
 <ul>
@@ -266,7 +264,6 @@ print(digits)  # [3944680146, 2874452364] (32-bit 기준, big-endian)
 <p>한 핀테크 서비스에서 결제 금액에 따라 수수료를 계산할 때, float을 사용해 연산을 수행하고 있었습니다.</p>
 <div class="highlight"><pre><span></span><code><span class="n">fee</span> <span class="o">=</span> <span class="n">amount</span> <span class="o">*</span> <span class="mf">0.015</span>  <span class="c1"># 1.5% 수수료</span>
 </code></pre></div>
-
 <p>정상적으로 보이지만, 특정 금액(예: 899원)에 대해 계산된 값이 13.485000000000001처럼 출력되었고,
 이를 round(fee, 2)로 처리했을 때 13.48이 되어 <strong>고객에게 수수료가 덜 부과</strong>되는 현상이 발생했습니다.</p>
 <p>이 문제는 Decimal로 다음과 같이 해결했습니다:</p>
@@ -275,7 +272,6 @@ print(digits)  # [3944680146, 2874452364] (32-bit 기준, big-endian)
 <span class="n">fee</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="s2">&quot;899&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="n">Decimal</span><span class="p">(</span><span class="s2">&quot;0.015&quot;</span><span class="p">)</span>
 <span class="n">fee</span> <span class="o">=</span> <span class="n">fee</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s2">&quot;0.01&quot;</span><span class="p">),</span> <span class="n">rounding</span><span class="o">=</span><span class="n">ROUND_HALF_UP</span><span class="p">)</span>
 </code></pre></div>
-
 <h3>pandas / numpy에서의 float 주의점</h3>
 <p><strong>pandas: float 비교는 .round() 또는 np.isclose()</strong></p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -287,14 +283,12 @@ print(digits)  # [3944680146, 2874452364] (32-bit 기준, big-endian)
 <span class="c1"># 비교할 때는 직접 == 하지 말고 다음 중 하나를 사용</span>
 <span class="n">df</span><span class="p">[</span><span class="s2">&quot;eq&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;value&quot;</span><span class="p">],</span> <span class="mf">0.3</span><span class="p">)</span>
 </code></pre></div>
-
 <p><strong>numpy: 누적 연산에서 float 오차 고려</strong></p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">10</span><span class="o">**</span><span class="mi">6</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-10</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>  <span class="c1"># float64로 누적 → 오차 발생</span>
 </code></pre></div>
-
 <p>NumPy는 dtype=np.float64를 사용하더라도 누적 오차는 피할 수 없습니다.
 고정소수점 처리가 필요한 경우 decimal.Decimal로 수동 연산을 해야 합니다.</p>
 <h3>Django ORM에서 Decimal 사용하는 법</h3>
@@ -307,7 +301,6 @@ print(digits)  # [3944680146, 2874452364] (32-bit 기준, big-endian)
         <span class="n">decimal_places</span><span class="o">=</span><span class="mi">2</span>  <span class="c1"># 소수점 이하 자리수</span>
     <span class="p">)</span>
 </code></pre></div>
-
 <p>실제로 float을 사용하면 저장 시점에 오차가 발생할 수 있고,
 데이터베이스 간 이관, 단위 테스트, 정산 등에서 일관성 문제가 생깁니다.</p>
 <hr>
@@ -400,6 +393,22 @@ print(digits)  # [3944680146, 2874452364] (32-bit 기준, big-endian)
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>

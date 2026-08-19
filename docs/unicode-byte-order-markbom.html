@@ -32,6 +32,12 @@
 <link href="https://blog.i544c.com/feeds/backend.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
 
 		<!-- Analytics -->
+
+		<!-- Mermaid diagram styling -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+		</style>
 	</head>
 
 	<body class="theme-base-0d">
@@ -103,7 +109,6 @@
 <div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;example.txt&#39;</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8-sig&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">&#39;Hello, Unicode!&#39;</span><span class="p">)</span>
 </code></pre></div>
-
 <p>여기서 'utf-8-sig' 인코딩은 BOM을 자동으로 추가합니다.</p>
 <h2>장점</h2>
 <p>BOM의 장점은 다음과 같습니다:</p>
@@ -127,7 +132,6 @@
 <div class="highlight"><pre><span></span><code>Hello, this is a sample text file with a BOM.
 This file can be used to test BOM detection.
 </code></pre></div>
-
 <h3>hex viewer(to check raw bom)</h3>
 <p>헥스 에디터(예: HxD, Hex Fiend)를 사용해 파일의 raw 바이트를 확인합니다. 파일을 열고 처음 몇 바이트를 보면 BOM 시그니처가 보입니다.</p>
 <ul>
@@ -189,7 +193,6 @@ This file can be used to test BOM detection.
 
 <span class="nb">print</span><span class="p">(</span><span class="n">detect_bom</span><span class="p">(</span><span class="s1">&#39;example.txt&#39;</span><span class="p">))</span>
 </code></pre></div>
-
 <p>이 코드는 BE/LE 모두를 커버하며, 간단한 알고리즘으로 BOM을 탐지합니다.</p>
 <h3>python library(charset-normalizer)</h3>
 <p>charset-normalizer 라이브러리를 사용하면 BOM을 포함한 인코딩을 자동 탐지합니다. pip install charset-normalizer로 설치하세요.</p>
@@ -198,7 +201,6 @@ This file can be used to test BOM detection.
 <span class="n">result</span> <span class="o">=</span> <span class="n">from_path</span><span class="p">(</span><span class="s1">&#39;example.txt&#39;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">best</span><span class="p">()</span><span class="o">.</span><span class="n">encoding</span><span class="p">)</span>  <span class="c1"># 예: &#39;utf-8&#39; (BOM 고려)</span>
 </code></pre></div>
-
 <p>이 라이브러리는 BOM 시그니처를 우선적으로 체크하며, 내용 분석도 병행합니다. UTF-8/16/32 모두 지원합니다.</p>
 <h2>읽는 방법</h2>
 <p>BOM이 있는 파일을 읽을 때, 인코딩을 올바르게 지정해야 합니다.</p>
@@ -217,7 +219,6 @@ This file can be used to test BOM detection.
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;example_utf16-le.txt&#39;</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-16-le&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>  <span class="c1"># 자동 BOM 처리</span>
     <span class="n">content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
 </code></pre></div>
-
 <p>이 방법으로 UTF-8, UTF-16, UTF-32 파일을 안전하게 읽을 수 있습니다. 엔디안은 BOM으로 자동 결정됩니다.</p>
 <h2>정리하며</h2>
 <p>BOM은 Unicode 파일의 인코딩과 바이트 순서를 명확히 하는 유용한 도구지만, 호환성 문제를 일으킬 수도 있습니다. 그러하여 사용자 업로드 txt, csv, html파일들은 읽기 전 필수로 인코딩을 확인해야 합니다.</p>
@@ -264,6 +265,22 @@ This file can be used to test BOM detection.
 			body: JSON.stringify(payload)
 			}).catch(err => console.error("Failed to POST visitor", err));
 		})();
+		</script>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
 		</script>
 	</body>
 </html>
