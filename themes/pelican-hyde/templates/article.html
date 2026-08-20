@@ -1,17 +1,28 @@
 {% extends "base.html" %}
 
-{% block metadata %}
-	<meta name="description" content="{% if article.description %}{{ article.description }}{% else %}{{ BIO }}{% endif %}">
-	<meta property="og:description" content="{% if article.description %}{{ article.description }}{% else %}{{ BIO }}{% endif %}">
-	<meta property="og:title" content="{{ article.title }}" />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="{{ SITEURL }}/{{ article.url }}" />
-{% endblock %}
+{# Per-article <title>. Without this every page inherited the bare SITENAME,
+   which gave 100+ URLs one identical title — the single biggest reason the
+   articles were treated as near-duplicates and left out of the index. #}
+{% block title %}{{ article.title|striptags }} · {{ SITENAME|striptags }}{% endblock title %}
+
+{# Description, canonical, OpenGraph and JSON-LD all come from base.html,
+   which reads `article` directly. Nothing to override here. #}
 
 {% block content %}
-<div class="post">
-	<h1 class="post-title">{{ article.title }}</h1>
-	<span class="post-date">{{ article.locale_date }}</span>
+<article class="post">
+	<header>
+		<h1 class="post-title">{{ article.title }}</h1>
+		<span class="post-date">
+			<time datetime="{{ article.date.isoformat()|e }}">{{ article.locale_date }}</time>
+			{% if article.modified and article.modified != article.date %}
+				· 수정 <time datetime="{{ article.modified.isoformat()|e }}">{{ article.locale_modified }}</time>
+			{% endif %}
+			{% if article.category %}
+				· <a href="{{ SITEURL }}/{{ article.category.url }}" rel="category">{{ article.category }}</a>
+			{% endif %}
+		</span>
+	</header>
+
 	{{ article.content }}
 
 	{% if article.tags %}
@@ -19,12 +30,12 @@
 			Tags:
 			<ul>
 				{% for tag in article.tags %}
-					<li><a href="{{ SITEURL }}/{{ tag.url }}">{{ tag }}</a></li>
+					<li><a href="{{ SITEURL }}/{{ tag.url }}" rel="tag">{{ tag }}</a></li>
 				{% endfor %}
 			</ul>
 		</span>
 	{% endif %}
 
 	{% include 'fragments/disqus.html' %}
-</div>
+</article>
 {% endblock %}

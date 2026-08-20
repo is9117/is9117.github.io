@@ -4,8 +4,25 @@ AUTHOR = 'Isaac Park'
 SITENAME = "Isaac's Tech Blog"
 SITEURL = ""
 
+# Used as the <meta name="description"> / og:description fallback on every
+# non-article page, and rendered in the sidebar as BIO. Both were previously
+# undefined, which is why every page shipped an empty description.
+SITEDESCRIPTION = (
+    "백엔드·인프라·데이터베이스와 성능 최적화에 대한 기록. "
+    "MySQL, Firestore, Kubernetes, 관측 가능성, 그리고 실무에서 마주친 문제들."
+)
+BIO = SITEDESCRIPTION
+TWITTER_USERNAME = "i544c_park"
+OG_LOCALE = "ko_KR"
+
 PATH = "content"
 OUTPUT_PATH = "docs"
+
+PLUGIN_PATHS = ["plugins"]
+PLUGINS = [
+    "pelican.plugins.sitemap",
+    "feed_summary",
+]
 
 TIMEZONE = 'Asia/Seoul'
 
@@ -53,6 +70,13 @@ TRANSLATION_FEED_ATOM = None
 AUTHOR_FEED_ATOM = None
 AUTHOR_FEED_RSS = None
 
+# Feeds carry summaries, not full article bodies. See plugins/feed_summary.py:
+# a single article renders to 4.3 MB of highlighted HTML, which made the
+# full-content Atom feed 7.4 MB.
+FEED_SUMMARY_ONLY = True
+RSS_FEED_SUMMARY_ONLY = True
+FEED_MAX_ITEMS = 20
+
 # Blogroll
 LINKS = (
     ("Pelican", "https://getpelican.com/"),
@@ -89,14 +113,31 @@ STATIC_PATHS = [
 
 SITEMAP = {
     "format": "xml",
+    # Listing views are noindex,follow in the HTML — keep them out of the
+    # sitemap too so the 26 articles are not diluted by ~75 duplicate URLs.
+    # Patterns are re.search'd against output-relative paths (no leading "/").
+    "exclude": [
+        r"^author/",
+        r"^authors\.html$",
+        r"^category/",
+        r"^categories\.html$",
+        r"^tag/",
+        r"^tags\.html$",
+        r"^archives\.html$",
+        r"^index\d+\.html$",
+        # TEMPLATE_PAGES output — the sitemap plugin sees it as an index page.
+        r"^robots\.txt$",
+    ],
     "priorities": {
-        "articles": 0.6,
+        "articles": 0.8,
         "indexes": 0.5,
-        "pages": 0.4,
+        "pages": 0.6,
     },
+    # Articles are edited rarely. Claiming "daily" for everything is a false
+    # signal that crawlers learn to ignore.
     "changefreqs": {
-        "articles": "daily",
-        "indexes": "daily",
-        "pages": "daily",
+        "articles": "monthly",
+        "indexes": "weekly",
+        "pages": "monthly",
     },
 }

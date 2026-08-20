@@ -1,42 +1,48 @@
 {% extends "base.html" %}
 
+{# Listing pages (index, and via inheritance tag/category/author) get a real
+   heading. Pelican's fallback tag.html/category.html templates fill this
+   block, but the old theme never defined it, so those pages rendered as a
+   bare list of links with no indication of what they were. #}
 {% block content %}
+	{% block content_title %}{% endblock %}
 	<div class="posts">
 		{% for article in articles_page.object_list %}
-			<div class="post">
-				<h1 class="post-title" href="{{ SITEURL }}/{{ article.url }}">
+			<article class="post">
+				<h2 class="post-title">
 					<a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a>
-				</h1>
-				<span class="post-date">{{ article.locale_date }}</span>
+				</h2>
+				<span class="post-date">
+					<time datetime="{{ article.date.isoformat()|e }}">{{ article.locale_date }}</time>
+				</span>
 				{% if article.tags %}
 					<span class="post-tags">
 						Tags:
 						<ul>
 							{% for tag in article.tags %}
-								<li><a href="{{ SITEURL }}/{{ tag.url }}">{{ tag }}</a></li>
+								<li><a href="{{ SITEURL }}/{{ tag.url }}" rel="tag">{{ tag }}</a></li>
 							{% endfor %}
 						</ul>
 					</span>
 				{% endif %}
 				<p>
-					{{ article.summary }}
+					{{ article.summary|striptags|truncate(300, True, '…') }}
 				</p>
-				<a class="read-more" href="{{ article.url }}">Continue reading »</a>
-			</div>
+				<a class="read-more" href="{{ SITEURL }}/{{ article.url }}">Continue reading »</a>
+			</article>
 		{% endfor %}
 	</div>
-	{% if DEFAULT_PAGINATION %}
+	{% if articles_paginator and articles_paginator.num_pages > 1 %}
 	<div class="pagination">
 
 		{% if articles_page.has_previous() %}
-		{% set num = articles_page.previous_page_number() %}
-		<span class="pagination-item older"><a href="{{ SITEURL }}/{{ page_name }}{{ num if num > 1 else '' }}.html">Newer</a></span>
+		<span class="pagination-item older"><a href="{{ SITEURL }}/{{ articles_previous_page.url }}" rel="prev">Newer</a></span>
 		{% else %}
 		<span class="pagination-item older">Newer</span>
 		{% endif %}
 
 		{% if articles_page.has_next() %}
-		<span class="pagination-item newer"><a href="{{ SITEURL }}/{{ page_name }}{{ articles_page.next_page_number() }}.html">Older</a></span>
+		<span class="pagination-item newer"><a href="{{ SITEURL }}/{{ articles_next_page.url }}" rel="next">Older</a></span>
 		{% else %}
 		<span class="pagination-item newer">Older</span>
 		{% endif %}

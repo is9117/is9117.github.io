@@ -1,4 +1,18 @@
-User-agent: *
-Disallow:
+# Isaac's Tech Blog — https://blog.i544c.com/robots.txt
 
+User-agent: *
+Allow: /
+
+# Nothing is disallowed on purpose.
+#
+# Listing views (pagination, /tag/, /category/, /author/, archives) duplicate
+# article content, but they are handled with <meta name="robots" content=
+# "noindex,follow"> plus rel=canonical in the HTML instead of being blocked
+# here. A URL that is Disallow'd can never be fetched, so its noindex is never
+# read — Google keeps such URLs as "indexed, though blocked by robots.txt".
+# Letting crawlers in and telling them what to do is what actually removes
+# them from the index while still passing link equity to the articles.
+
+# Feeds are crawlable; both are also submittable as sitemaps in Search Console.
 Sitemap: https://blog.i544c.com/sitemap.xml
+Sitemap: https://blog.i544c.com/feeds/all.atom.xml

@@ -1,26 +1,45 @@
+
+
+
 <!DOCTYPE html>
-<html lang="ko" prefix="og: http://ogp.me/ns#">
+<html lang="ko" prefix="og: https://ogp.me/ns#">
 	<head>
-		<link href="http://gmpg.org/xfn/11" rel="profile">
+		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta http-equiv="content-type" content="text/html; charset=utf-8">
+		<!-- Enable responsiveness on mobile devices. No maximum-scale: it blocks pinch-zoom. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		<title>How OS Boots Up - Part 1 · Isaac's Tech Blog</title>
+
+		<link rel="canonical" href="https://blog.i544c.com/how-os-boots-up-part-1.html" />
+		<meta name="robots" content="index,follow,max-image-preview:large" />
 
 		<!-- Metadata -->
-	<meta name="description" content="">
-	<meta property="og:description" content="">
-	<meta property="og:title" content="How OS Boots Up - Part 1" />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content="https://blog.i544c.com/how-os-boots-up-part-1.html" />
+		<meta name="description" content="OS bootup explained" />
+		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
+		<meta property="og:locale" content="ko_KR" />
+		<meta property="og:title" content="How OS Boots Up - Part 1" />
+		<meta property="og:description" content="OS bootup explained" />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://blog.i544c.com/how-os-boots-up-part-1.html" />
+		<meta property="article:published_time" content="2025-09-08T11:59:00+09:00" />
+		<meta property="article:modified_time" content="2025-09-08T14:59:00+09:00" />
+		<meta property="article:author" content="박이삭" />
+		<meta property="article:section" content="os" />
+		<meta property="article:tag" content="os" />
+		<meta property="article:tag" content="system" />
 		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
-
-		<!-- Enable responsiveness on mobile devices-->
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-
-		<title>Isaac's Tech Blog</title>
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content="How OS Boots Up - Part 1" />
+		<meta name="twitter:description" content="OS bootup explained" />
+		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
+		<meta name="twitter:site" content="@i544c_park" />
+		<meta name="twitter:creator" content="@i544c_park" />
 
 		<!-- CSS -->
-		<link href="//fonts.googleapis.com/" rel="dns-prefetch">
-		<link href="//fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext" rel="stylesheet">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext&amp;display=swap" rel="stylesheet">
 
 		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/poole.css" />
 		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/hyde.css" />
@@ -29,14 +48,37 @@
 
 		<!-- Feeds -->
 <link href="https://blog.i544c.com/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Full Atom Feed" />
+<link href="https://blog.i544c.com/feeds/all.rss.xml" type="application/rss+xml" rel="alternate" title="Isaac's Tech Blog Full RSS Feed" />
 <link href="https://blog.i544c.com/feeds/os.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
+
+		<!-- Structured data -->
+		<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			"mainEntityOfPage": {"@type": "WebPage", "@id": "https://blog.i544c.com/how-os-boots-up-part-1.html"},
+			"url": "https://blog.i544c.com/how-os-boots-up-part-1.html",
+			"headline": "How OS Boots Up - Part 1",
+			"description": "OS bootup explained",
+			"image": "https://blog.i544c.com/images/profile.jpeg",
+			"datePublished": "2025-09-08T11:59:00+09:00",
+			"dateModified": "2025-09-08T14:59:00+09:00",
+			"inLanguage": "ko",
+			"author": {"@type": "Person", "name": "\ubc15\uc774\uc0ad"},
+			"publisher": {"@type": "Person", "name": "Isaac Park"},
+			"articleSection": "os",
+			"keywords": "os, system"		}
+		</script>
 
 		<!-- Analytics -->
 
-		<!-- Mermaid diagram styling -->
+		<!-- Theme tweaks -->
 		<style>
 			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
 			.mermaid svg { max-width: 100%; height: auto; }
+			/* Listing entries use <h2> so each page keeps a single <h1>.
+			   Restore the h1 size so the index looks unchanged. */
+			h2.post-title { font-size: 2rem; margin-top: 0; }
 		</style>
 	</head>
 
@@ -52,7 +94,7 @@
 				</a>
 			</h1>
 			<p class="lead"></p>
-			<p class="lead"> </p>
+			<p class="lead">백엔드·인프라·데이터베이스와 성능 최적화에 대한 기록. MySQL, Firestore, Kubernetes, 관측 가능성, 그리고 실무에서 마주친 문제들. </p>
 			<p></p>
 		</div>
 			<ul class="sidebar-nav">
@@ -73,9 +115,16 @@
 		</nav>
 	</div>
 </div>		<div class="content container">
-<div class="post">
-	<h1 class="post-title">How OS Boots Up - Part 1</h1>
-	<span class="post-date">Mon 08 September 2025</span>
+<article class="post">
+	<header>
+		<h1 class="post-title">How OS Boots Up - Part 1</h1>
+		<span class="post-date">
+			<time datetime="2025-09-08T11:59:00+09:00">Mon 08 September 2025</time>
+				· 수정 <time datetime="2025-09-08T14:59:00+09:00">Mon 08 September 2025</time>
+				· <a href="https://blog.i544c.com/category/os.html" rel="category">os</a>
+		</span>
+	</header>
+
 	<h1>Introduction</h1>
 <p>이번 포스트는 운영 체제(OS)의 부팅 과정을 다루는 시리즈를 시작하려고 합니다. Part 1에서는 Windows NT 기반 시스템(예: Windows NT 4.0, 2000, XP, 7)을 x86-32비트 아키텍처에서 BIOS와 MBR(Master Boot Record)을 사용하는 레거시 부팅 과정을 중심으로 설명하겠습니다. 특히 NT bootloader(NTLDR)가 32비트 protected mode로 전환하는 부분까지 다루겠습니다. 이는 UEFI 이전의 전통적인 부팅 메커니즘으로, 하드웨어 초기화부터 커널 로딩 직전까지의 저수준 동작을 이해하는 데 초점을 맞췄습니다.</p>
 <p>이 시리즈는 OS의 부팅 과정을 단계별로 분해하여 설명하며, 실무에서 디버깅이나 시스템 최적화에 도움이 될 만한 기술적 세부 사항을 포함합니다. 참고로, 이 설명은 x86-32비트 PC와 MBR 파티셔닝을 가정합니다.</p>
@@ -207,12 +256,12 @@
 		<span class="post-tags">
 			Tags:
 			<ul>
-					<li><a href="https://blog.i544c.com/tag/os.html">os</a></li>
-					<li><a href="https://blog.i544c.com/tag/system.html">system</a></li>
+					<li><a href="https://blog.i544c.com/tag/os.html" rel="tag">os</a></li>
+					<li><a href="https://blog.i544c.com/tag/system.html" rel="tag">system</a></li>
 			</ul>
 		</span>
 
-</div>
+</article>
 		</div>
 		<script>
 		(function() {

@@ -1,28 +1,98 @@
+{#
+	SEO note: Pelican's Jinja environment runs with autoescape=False
+	(see JINJA_ENVIRONMENT defaults), so every value interpolated into an
+	attribute must be piped through `|e` explicitly.
+#}
+{# ---- One description string, reused by <meta name=description> and og/twitter ---- #}
+{% if article %}
+	{% set meta_description = (article.summary or SITEDESCRIPTION)|striptags|replace('\n', ' ')|trim|truncate(160, True, '…') %}
+{% elif page %}
+	{% set meta_description = (page.summary or SITEDESCRIPTION)|striptags|replace('\n', ' ')|trim|truncate(160, True, '…') %}
+{% elif tag %}
+	{% set meta_description = SITENAME ~ '의 ' ~ tag ~ ' 태그 글 목록.' %}
+{% elif category %}
+	{% set meta_description = SITENAME ~ '의 ' ~ category ~ ' 카테고리 글 목록.' %}
+{% else %}
+	{% set meta_description = SITEDESCRIPTION %}
+{% endif %}
+
+{# ---- Canonical URL: exactly one indexable address per piece of content ---- #}
+{% if article %}
+	{% set canonical_url = SITEURL ~ '/' ~ article.url %}
+{% elif page %}
+	{% set canonical_url = SITEURL ~ '/' ~ page.url %}
+{% elif articles_page %}
+	{% set canonical_url = SITEURL ~ '/' ~ articles_page.url|replace('index.html', '') %}
+{% else %}
+	{% set canonical_url = SITEURL ~ '/' %}
+{% endif %}
+
+{# ---- Indexability. Articles and pages are the real content; every listing
+	   view (pagination, tag, category, author, archives) is a reshuffling of
+	   the same articles, so it is noindex,follow: crawl the links, index the
+	   destinations only. Deliberately NOT blocked in robots.txt — a page
+	   Disallow'd from crawling can never have its noindex read. ---- #}
+{% if article or page %}
+	{% set meta_robots = 'index,follow,max-image-preview:large' %}
+{% elif articles_page and articles_page.number == 1 and page_name == 'index' %}
+	{% set meta_robots = 'index,follow,max-image-preview:large' %}
+{% else %}
+	{% set meta_robots = 'noindex,follow' %}
+{% endif %}
+
+{% set og_image = SITEURL ~ '/images/' ~ (article.image if article and article.image else PROFILE_IMAGE) %}
 <!DOCTYPE html>
-<html lang="{{ DEFAULT_LANG }}" prefix="og: http://ogp.me/ns#">
+<html lang="{% block html_lang %}{{ article.lang if article else (page.lang if page else DEFAULT_LANG) }}{% endblock %}" prefix="og: https://ogp.me/ns#">
 	<head>
-		<link href="http://gmpg.org/xfn/11" rel="profile">
+		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta http-equiv="content-type" content="text/html; charset=utf-8">
+		<!-- Enable responsiveness on mobile devices. No maximum-scale: it blocks pinch-zoom. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		{# Paginated listings get a page number so no two URLs share a title,
+		   even though pages 2+ are noindex anyway. #}
+		<title>{% block title %}{{ SITENAME|striptags }}{% if SITESUBTITLE %} - {{ SITESUBTITLE|striptags }}{% endif %}{% endblock title %}{% if articles_page and articles_page.number > 1 %} - Page {{ articles_page.number }}{% endif %}</title>
+
+		<link rel="canonical" href="{{ canonical_url|e }}" />
+		<meta name="robots" content="{{ meta_robots }}" />
 
 		<!-- Metadata -->
 		{% block metadata %}
-			<meta name="description" content="{{ BIO }}" />
-			<meta property="og:description" content="{{ BIO }}" />
-			<meta property="og:title" content="{{ SITENAME }}{% if SITESUBTITLE %} - {{ SITESUBTITLE }}{% endif %}" />
-			<meta property="og:type" content="website" />
-			<meta property="og:url" content="{{ SITEURL }}" />
+		<meta name="description" content="{{ meta_description|e }}" />
+		<meta property="og:site_name" content="{{ SITENAME|striptags|e }}" />
+		<meta property="og:locale" content="{{ OG_LOCALE|default('ko_KR') }}" />
+		<meta property="og:title" content="{% if article %}{{ article.title|striptags|e }}{% elif page %}{{ page.title|striptags|e }}{% else %}{{ SITENAME|striptags|e }}{% endif %}" />
+		<meta property="og:description" content="{{ meta_description|e }}" />
+		<meta property="og:type" content="{% if article %}article{% else %}website{% endif %}" />
+		<meta property="og:url" content="{{ canonical_url|e }}" />
+		{% if article %}
+		<meta property="article:published_time" content="{{ article.date.isoformat()|e }}" />
+		<meta property="article:modified_time" content="{{ (article.modified or article.date).isoformat()|e }}" />
+		{% if article.author %}
+		<meta property="article:author" content="{{ article.author|striptags|e }}" />
+		{% endif %}
+		{% if article.category %}
+		<meta property="article:section" content="{{ article.category|striptags|e }}" />
+		{% endif %}
+		{% for tag in article.tags %}
+		<meta property="article:tag" content="{{ tag|striptags|e }}" />
+		{% endfor %}
+		{% endif %}
 		{% endblock %}
-		<meta property="og:image" content="{{ SITEURL }}/images/{{ PROFILE_IMAGE }}" />
-
-		<!-- Enable responsiveness on mobile devices-->
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-
-		<title>{% block title %}{{ SITENAME }}{% endblock title %}{% if SITESUBTITLE %} - {{ SITESUBTITLE }}{% endif %}</title>
+		<meta property="og:image" content="{{ og_image|e }}" />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content="{% if article %}{{ article.title|striptags|e }}{% elif page %}{{ page.title|striptags|e }}{% else %}{{ SITENAME|striptags|e }}{% endif %}" />
+		<meta name="twitter:description" content="{{ meta_description|e }}" />
+		<meta name="twitter:image" content="{{ og_image|e }}" />
+		{% if TWITTER_USERNAME %}
+		<meta name="twitter:site" content="@{{ TWITTER_USERNAME }}" />
+		<meta name="twitter:creator" content="@{{ TWITTER_USERNAME }}" />
+		{% endif %}
 
 		<!-- CSS -->
-		<link href="//fonts.googleapis.com/" rel="dns-prefetch">
-		<link href="//fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext" rel="stylesheet">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext&amp;display=swap" rel="stylesheet">
 
 		<link rel="stylesheet" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/css/poole.css" />
 		<link rel="stylesheet" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/css/hyde.css" />
@@ -41,14 +111,57 @@
 		<!-- Feeds -->
 		{% include 'fragments/feeds.html' %}
 
+		<!-- Structured data -->
+		{% if article %}
+		<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			"mainEntityOfPage": {"@type": "WebPage", "@id": {{ canonical_url|tojson }}},
+			"url": {{ canonical_url|tojson }},
+			"headline": {{ article.title|striptags|truncate(110, True, '')|tojson }},
+			"description": {{ meta_description|tojson }},
+			"image": {{ og_image|tojson }},
+			"datePublished": {{ article.date.isoformat()|tojson }},
+			"dateModified": {{ (article.modified or article.date).isoformat()|tojson }},
+			"inLanguage": {{ (article.lang or DEFAULT_LANG)|tojson }},
+			"author": {"@type": "Person", "name": {{ (article.author.name if article.author else AUTHOR)|striptags|tojson }}},
+			"publisher": {"@type": "Person", "name": {{ AUTHOR|striptags|tojson }}}
+			{%- if article.category %},
+			"articleSection": {{ article.category|striptags|tojson }}
+			{%- endif %}
+			{%- if article.tags %},
+			"keywords": {{ article.tags|map('string')|join(', ')|tojson }}
+			{%- endif %}
+		}
+		</script>
+		{% elif page_name == 'index' and articles_page and articles_page.number == 1 %}
+		<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "Blog",
+			"@id": {{ (SITEURL ~ '/')|tojson }},
+			"url": {{ (SITEURL ~ '/')|tojson }},
+			"name": {{ SITENAME|striptags|tojson }},
+			"description": {{ meta_description|tojson }},
+			"inLanguage": {{ DEFAULT_LANG|tojson }},
+			"author": {"@type": "Person", "name": {{ AUTHOR|striptags|tojson }}}
+		}
+		</script>
+		{% endif %}
+
 		<!-- Analytics -->
 		{% include 'fragments/google_analytics.html' %}
 
-		<!-- Mermaid diagram styling -->
+		<!-- Theme tweaks -->
 		<style>
 			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
 			.mermaid svg { max-width: 100%; height: auto; }
+			/* Listing entries use <h2> so each page keeps a single <h1>.
+			   Restore the h1 size so the index looks unchanged. */
+			h2.post-title { font-size: 2rem; margin-top: 0; }
 		</style>
+		{% block head %}{% endblock %}
 	</head>
 
 	<body class="theme-base-{{ COLOR_THEME if COLOR_THEME else '0d' }}">

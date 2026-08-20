@@ -1,26 +1,39 @@
+
+
+
 <!DOCTYPE html>
-<html lang="ko" prefix="og: http://ogp.me/ns#">
+<html lang="ko" prefix="og: https://ogp.me/ns#">
 	<head>
-		<link href="http://gmpg.org/xfn/11" rel="profile">
+		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta http-equiv="content-type" content="text/html; charset=utf-8">
-
-		<!-- Metadata -->
-			<meta name="description" content="" />
-			<meta property="og:description" content="" />
-			<meta property="og:title" content="Isaac's Tech Blog" />
-			<meta property="og:type" content="website" />
-			<meta property="og:url" content="https://blog.i544c.com" />
-		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
-
-		<!-- Enable responsiveness on mobile devices-->
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+		<!-- Enable responsiveness on mobile devices. No maximum-scale: it blocks pinch-zoom. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 		<title>Isaac's Tech Blog - aws tag</title>
 
+		<link rel="canonical" href="https://blog.i544c.com/tag/aws.html" />
+		<meta name="robots" content="noindex,follow" />
+
+		<!-- Metadata -->
+		<meta name="description" content="Isaac&#39;s Tech Blog의 aws 태그 글 목록." />
+		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
+		<meta property="og:locale" content="ko_KR" />
+		<meta property="og:title" content="Isaac&#39;s Tech Blog" />
+		<meta property="og:description" content="Isaac&#39;s Tech Blog의 aws 태그 글 목록." />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://blog.i544c.com/tag/aws.html" />
+		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content="Isaac&#39;s Tech Blog" />
+		<meta name="twitter:description" content="Isaac&#39;s Tech Blog의 aws 태그 글 목록." />
+		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
+		<meta name="twitter:site" content="@i544c_park" />
+		<meta name="twitter:creator" content="@i544c_park" />
+
 		<!-- CSS -->
-		<link href="//fonts.googleapis.com/" rel="dns-prefetch">
-		<link href="//fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext" rel="stylesheet">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext&amp;display=swap" rel="stylesheet">
 
 		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/poole.css" />
 		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/hyde.css" />
@@ -29,13 +42,19 @@
 
 		<!-- Feeds -->
 <link href="https://blog.i544c.com/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Full Atom Feed" />
+<link href="https://blog.i544c.com/feeds/all.rss.xml" type="application/rss+xml" rel="alternate" title="Isaac's Tech Blog Full RSS Feed" />
+
+		<!-- Structured data -->
 
 		<!-- Analytics -->
 
-		<!-- Mermaid diagram styling -->
+		<!-- Theme tweaks -->
 		<style>
 			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
 			.mermaid svg { max-width: 100%; height: auto; }
+			/* Listing entries use <h2> so each page keeps a single <h1>.
+			   Restore the h1 size so the index looks unchanged. */
+			h2.post-title { font-size: 2rem; margin-top: 0; }
 		</style>
 	</head>
 
@@ -51,7 +70,7 @@
 				</a>
 			</h1>
 			<p class="lead"></p>
-			<p class="lead"> </p>
+			<p class="lead">백엔드·인프라·데이터베이스와 성능 최적화에 대한 기록. MySQL, Firestore, Kubernetes, 관측 가능성, 그리고 실무에서 마주친 문제들. </p>
 			<p></p>
 		</div>
 			<ul class="sidebar-nav">
@@ -72,30 +91,27 @@
 		</nav>
 	</div>
 </div>		<div class="content container">
+    <h2>Articles tagged with aws</h2>
 	<div class="posts">
-			<div class="post">
-				<h1 class="post-title" href="https://blog.i544c.com/aws-cli-profile-gwanri.html">
+			<article class="post">
+				<h2 class="post-title">
 					<a href="https://blog.i544c.com/aws-cli-profile-gwanri.html">AWS CLI profile 관리</a>
-				</h1>
-				<span class="post-date">Mon 15 January 2024</span>
+				</h2>
+				<span class="post-date">
+					<time datetime="2024-01-15T16:36:00+09:00">Mon 15 January 2024</time>
+				</span>
 					<span class="post-tags">
 						Tags:
 						<ul>
-								<li><a href="https://blog.i544c.com/tag/aws.html">aws</a></li>
-								<li><a href="https://blog.i544c.com/tag/infra.html">infra</a></li>
+								<li><a href="https://blog.i544c.com/tag/aws.html" rel="tag">aws</a></li>
+								<li><a href="https://blog.i544c.com/tag/infra.html" rel="tag">infra</a></li>
 						</ul>
 					</span>
 				<p>
-					<p>AWS CLI profile</p>
+					AWS CLI profile
 				</p>
-				<a class="read-more" href="aws-cli-profile-gwanri.html">Continue reading »</a>
-			</div>
-	</div>
-	<div class="pagination">
-
-		<span class="pagination-item older">Newer</span>
-
-		<span class="pagination-item newer">Older</span>
+				<a class="read-more" href="https://blog.i544c.com/aws-cli-profile-gwanri.html">Continue reading »</a>
+			</article>
 	</div>
 		</div>
 		<script>
