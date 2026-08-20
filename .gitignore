@@ -4,3 +4,6 @@
 .venv
 
 __pycache__
+
+# Playwright MCP run artifacts (page snapshots, console logs)
+.playwright-mcp
