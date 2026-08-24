@@ -4,7 +4,7 @@ Modified: 2026-01-19 11:25
 Tags: kubernetes, k8s, dns, tunnel, remote access, vpn
 Author: 박이삭
 Category: devops
-Summary: 로컬개발환경 k8s클러스터 연결하는 툴 Telepresence
+Summary: VPN으로 Kubernetes API에 접근 가능한 macOS 개발 머신을 클러스터 네트워크에 붙이는 방법을 정리합니다. Telepresence OSS의 DNS 해석·ClusterIP 접근·intercept 동작과 아키텍처, 설치부터 검증까지의 튜토리얼을 다룹니다.
 
 ---
 

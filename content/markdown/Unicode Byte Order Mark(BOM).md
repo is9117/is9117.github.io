@@ -4,7 +4,7 @@ Modified: 2025-07-28 04:29
 Tags: format, encoding, unicode
 Author: 박이삭
 Category: backend
-Summary: Unicode BOM
+Summary: UTF-8·UTF-16·UTF-32 파일 앞에 붙는 BOM이 무엇이고 왜 필요한지 signature별 바이트 패턴과 장단점으로 정리하고, hex viewer·VS Code·charset-normalizer로 탐지하고 Python open()으로 안전하게 읽는 방법을 다룹니다.
 
 ---
 

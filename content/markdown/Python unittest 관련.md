@@ -4,7 +4,7 @@ Modified: 2024-01-15 03:20
 Category: backend
 Tags: CI, backend, django, git, python, pytest
 Author: Isaac Park
-Summary: pytest in python
+Summary: Django 프로젝트에 pytest를 도입한 이유와 구성 방법을 정리합니다. fixture와 scope 설계, conftest로 공유하는 패턴, mark·assert·mocker 사용법, 그리고 기존 unittest 코드와의 호환성까지 다룹니다.
 
 
 ## 🗂️목차

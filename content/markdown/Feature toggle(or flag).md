@@ -4,7 +4,7 @@ Modified: 2024-03-22 11:38
 Tags: backend, deploy, git, operation
 Author: 박이삭
 Category: backend
-Summary: feature flag
+Summary: 배포와 기능 공개를 분리하는 feature toggle의 카테고리 구분과 django-waffle 적용법, endpoint versioning·하위호환 schema·clean-up 전략, 그리고 11번가·당근·배민·구글의 실제 도입 사례를 정리합니다.
 
 ---
 

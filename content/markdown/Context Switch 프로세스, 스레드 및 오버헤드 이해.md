@@ -4,7 +4,7 @@ Modified: 2024-11-19 08:38
 Tags: backend, performance, profiling, python
 Author: 박이삭
 Category: performance
-Summary: Context Switch
+Summary: 컨텍스트 스위칭이 왜 필요하고 CPU·OS가 상태를 어떻게 저장·복원하는지, 프로세스·스레드·경량 스레드의 오버헤드를 비교하고 Python에서 비동기·멀티프로세싱으로 스위칭을 줄이는 방법을 정리합니다.
 
 
 ## 소개

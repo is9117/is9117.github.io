@@ -15,11 +15,11 @@
 		<meta name="robots" content="index,follow,max-image-preview:large" />
 
 		<!-- Metadata -->
-		<meta name="description" content="로컬개발환경 istio k8s클러스터 연결하는 툴 mirrord" />
+		<meta name="description" content="Istio(mTLS) 서비스메시에서 Telepresence OSS의 intercept가 깨지는 원인을 사이드카 구조 관점에서 분석하고, mirrord로 전환한 이유와 내부 동작, mirrord-config.json과 Makefile을 포함한 실사용 튜토리얼을 정리합니다." />
 		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
 		<meta property="og:locale" content="ko_KR" />
 		<meta property="og:title" content="(Telepresence OSS 대안) Istio(mTLS) 서비스메시 환경에서 mirrord로 로컬 개발 루프 구성하기" />
-		<meta property="og:description" content="로컬개발환경 istio k8s클러스터 연결하는 툴 mirrord" />
+		<meta property="og:description" content="Istio(mTLS) 서비스메시에서 Telepresence OSS의 intercept가 깨지는 원인을 사이드카 구조 관점에서 분석하고, mirrord로 전환한 이유와 내부 동작, mirrord-config.json과 Makefile을 포함한 실사용 튜토리얼을 정리합니다." />
 		<meta property="og:type" content="article" />
 		<meta property="og:url" content="https://blog.i544c.com/telepresence-oss-daean-istiomtls-seobiseumesi-hwangyeongeseo-mirrordro-rokeol-gaebal-rupeu-guseonghagi.html" />
 		<meta property="article:published_time" content="2026-02-23T17:15:00+09:00" />
@@ -31,7 +31,7 @@
 		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:card" content="summary" />
 		<meta name="twitter:title" content="(Telepresence OSS 대안) Istio(mTLS) 서비스메시 환경에서 mirrord로 로컬 개발 루프 구성하기" />
-		<meta name="twitter:description" content="로컬개발환경 istio k8s클러스터 연결하는 툴 mirrord" />
+		<meta name="twitter:description" content="Istio(mTLS) 서비스메시에서 Telepresence OSS의 intercept가 깨지는 원인을 사이드카 구조 관점에서 분석하고, mirrord로 전환한 이유와 내부 동작, mirrord-config.json과 Makefile을 포함한 실사용 튜토리얼을 정리합니다." />
 		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:site" content="@i544c_park" />
 		<meta name="twitter:creator" content="@i544c_park" />
@@ -59,7 +59,7 @@
 			"mainEntityOfPage": {"@type": "WebPage", "@id": "https://blog.i544c.com/telepresence-oss-daean-istiomtls-seobiseumesi-hwangyeongeseo-mirrordro-rokeol-gaebal-rupeu-guseonghagi.html"},
 			"url": "https://blog.i544c.com/telepresence-oss-daean-istiomtls-seobiseumesi-hwangyeongeseo-mirrordro-rokeol-gaebal-rupeu-guseonghagi.html",
 			"headline": "(Telepresence OSS \ub300\uc548) Istio(mTLS) \uc11c\ube44\uc2a4\uba54\uc2dc \ud658\uacbd\uc5d0\uc11c mirrord\ub85c \ub85c\uceec \uac1c\ubc1c \ub8e8\ud504 \uad6c\uc131\ud558\uae30",
-			"description": "\ub85c\uceec\uac1c\ubc1c\ud658\uacbd istio k8s\ud074\ub7ec\uc2a4\ud130 \uc5f0\uacb0\ud558\ub294 \ud234 mirrord",
+			"description": "Istio(mTLS) \uc11c\ube44\uc2a4\uba54\uc2dc\uc5d0\uc11c Telepresence OSS\uc758 intercept\uac00 \uae68\uc9c0\ub294 \uc6d0\uc778\uc744 \uc0ac\uc774\ub4dc\uce74 \uad6c\uc870 \uad00\uc810\uc5d0\uc11c \ubd84\uc11d\ud558\uace0, mirrord\ub85c \uc804\ud658\ud55c \uc774\uc720\uc640 \ub0b4\ubd80 \ub3d9\uc791, mirrord-config.json\uacfc Makefile\uc744 \ud3ec\ud568\ud55c \uc2e4\uc0ac\uc6a9 \ud29c\ud1a0\ub9ac\uc5bc\uc744 \uc815\ub9ac\ud569\ub2c8\ub2e4.",
 			"image": "https://blog.i544c.com/images/profile.jpeg",
 			"datePublished": "2026-02-23T17:15:00+09:00",
 			"dateModified": "2025-02-23T17:15:00+09:00",

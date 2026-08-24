@@ -4,7 +4,7 @@ Modified:  2025-08-22 09:06
 Tags: python, optimization, cpu pipeline, cache, jit
 Author: 박이삭
 Category: python
-Summary: PyCon Korea 2025 발표
+Summary: PyCon Korea 2025에서 블로그에 정리했던 branchless programming과 cache prefetching을 Python 최적화 응용까지 엮어 발표했습니다. 발표 후기와 함께 사용한 슬라이드·발표 노트를 공유합니다.
 
 ---
 

@@ -4,7 +4,7 @@ Modified: 2024-04-22 16:12
 Tags: django, profiling, python
 Author: 박이삭
 Category: backend
-Summary: django cProfile
+Summary: Django 서비스가 느려졌을 때 cProfile로 원인을 찾는 방법을 정리합니다. cProfile의 기본 사용법과 CLI 옵션, Django 스크립트에 얹어 프로파일링하는 방법, 그리고 덤프 파일을 분석하는 툴까지 다룹니다.
 
 
 ## 전언

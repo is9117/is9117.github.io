@@ -4,7 +4,7 @@ Modified: 2024-08-19 17:13
 Tags: backend, infra, log
 Author: 박이삭
 Category: infra
-Summary: Loki, log system
+Summary: Grafana Loki로 로그 시스템을 구축한 과정을 정리합니다. Loki의 특징과 컴포넌트 구성, 로그 쿼리·메트릭 쿼리·파싱을 포함한 LogQL 기본 사용법, 그리고 대용량 조회를 위한 bloom filter 활용법을 다룹니다.
 
 ## Introduction
 

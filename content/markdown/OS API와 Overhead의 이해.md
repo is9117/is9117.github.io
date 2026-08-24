@@ -4,7 +4,7 @@ Modified: 2024-12-16 14:47
 Tags: backend, performance
 Author: 박이삭
 Category: performance
-Summary: OS API Overhead
+Summary: 유저 모드와 커널 모드가 나뉘는 이유와 user-kernel 경계를 넘을 때 드는 비용을 Win32 syscall 기준으로 정리하고, 호출 빈도·호출당 작업량 관점의 완화 전략과 IPC·공유 메모리 벤치마크 결과를 함께 다룹니다.
 
 
 ## **Kernel space explained (Win32 kernel as example)**

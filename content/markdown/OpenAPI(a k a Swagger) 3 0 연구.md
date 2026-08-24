@@ -4,7 +4,7 @@ Modified: 2024-12-16 16:27
 Category: api
 Tags: api, backend, python, django, document
 Author: Isaac Park
-Summary: OpenAPI 3.0, DRF
+Summary: DRF 소스코드에서 OpenAPI 3.0 스키마를 자동 생성해 API 문서를 관리하는 방법을 정리합니다. drf-spectacular 기본 설정과 스키마 확장 작성법, API 클라이언트 활용, 3rd party 문서 UI 선택지를 다룹니다.
 
 
 

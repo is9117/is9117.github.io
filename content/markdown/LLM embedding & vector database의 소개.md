@@ -4,7 +4,7 @@ Modified: 2024-12-30 13:39
 Tags: algorithm, database
 Author: 박이삭
 Category: database
-Summary: LLM embedding
+Summary: LLM 임베딩의 정의와 진화 과정, 레이어 선택·풀링으로 임베딩을 추출하는 방법, 단어/문장/문서 수준 임베딩의 차이, 벡터 DB의 역할과 아키텍처, 유사도 지표와 ANN 기법까지 정리합니다.
 
 
 ## 1. 서론 (Introduction)

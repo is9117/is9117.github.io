@@ -4,7 +4,7 @@ Modified: 2026-05-29 18:24
 Tags: backend, infra, observability, llm
 Author: 박이삭
 Category: infra
-Summary: OpenTelemetry · Langfuse · ClickHouse 기반 LLM 서비스 분산 추적
+Summary: LLM 서비스에 분산 추적을 붙이는 과정을 정리합니다. logs·metrics·traces와 W3C Trace Context, OpenTelemetry의 아키텍처·OTLP·SDK 구성과 instrumentation, 그리고 Langfuse와 ClickHouse 활용·최적화를 다룹니다.
 
 ## 글의 목적과 대상 독자
 

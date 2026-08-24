@@ -15,11 +15,11 @@
 		<meta name="robots" content="index,follow,max-image-preview:large" />
 
 		<!-- Metadata -->
-		<meta name="description" content="MySQL query optimization" />
+		<meta name="description" content="MySQL 8.0의 EXPLAIN과 EXPLAIN ANALYZE로 실행 계획을 읽는 방법을 정리합니다. type·key·rows·filtered·Extra 컬럼의 의미를 짚고, 풀스캔·filesort·인덱스 미사용·Using temporary를 포함한 6개 최적화 사례를 다룹니다." />
 		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
 		<meta property="og:locale" content="ko_KR" />
 		<meta property="og:title" content="MySQL(8.0+) &#34;EXPLAIN&#34; Explained" />
-		<meta property="og:description" content="MySQL query optimization" />
+		<meta property="og:description" content="MySQL 8.0의 EXPLAIN과 EXPLAIN ANALYZE로 실행 계획을 읽는 방법을 정리합니다. type·key·rows·filtered·Extra 컬럼의 의미를 짚고, 풀스캔·filesort·인덱스 미사용·Using temporary를 포함한 6개 최적화 사례를 다룹니다." />
 		<meta property="og:type" content="article" />
 		<meta property="og:url" content="https://blog.i544c.com/mysql80-explain-explained.html" />
 		<meta property="article:published_time" content="2025-06-30T13:15:00+09:00" />
@@ -33,7 +33,7 @@
 		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:card" content="summary" />
 		<meta name="twitter:title" content="MySQL(8.0+) &#34;EXPLAIN&#34; Explained" />
-		<meta name="twitter:description" content="MySQL query optimization" />
+		<meta name="twitter:description" content="MySQL 8.0의 EXPLAIN과 EXPLAIN ANALYZE로 실행 계획을 읽는 방법을 정리합니다. type·key·rows·filtered·Extra 컬럼의 의미를 짚고, 풀스캔·filesort·인덱스 미사용·Using temporary를 포함한 6개 최적화 사례를 다룹니다." />
 		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:site" content="@i544c_park" />
 		<meta name="twitter:creator" content="@i544c_park" />
@@ -61,7 +61,7 @@
 			"mainEntityOfPage": {"@type": "WebPage", "@id": "https://blog.i544c.com/mysql80-explain-explained.html"},
 			"url": "https://blog.i544c.com/mysql80-explain-explained.html",
 			"headline": "MySQL(8.0+) \"EXPLAIN\" Explained",
-			"description": "MySQL query optimization",
+			"description": "MySQL 8.0\uc758 EXPLAIN\uacfc EXPLAIN ANALYZE\ub85c \uc2e4\ud589 \uacc4\ud68d\uc744 \uc77d\ub294 \ubc29\ubc95\uc744 \uc815\ub9ac\ud569\ub2c8\ub2e4. type\u00b7key\u00b7rows\u00b7filtered\u00b7Extra \uceec\ub7fc\uc758 \uc758\ubbf8\ub97c \uc9da\uace0, \ud480\uc2a4\uce94\u00b7filesort\u00b7\uc778\ub371\uc2a4 \ubbf8\uc0ac\uc6a9\u00b7Using temporary\ub97c \ud3ec\ud568\ud55c 6\uac1c \ucd5c\uc801\ud654 \uc0ac\ub840\ub97c \ub2e4\ub8f9\ub2c8\ub2e4.",
 			"image": "https://blog.i544c.com/images/profile.jpeg",
 			"datePublished": "2025-06-30T13:15:00+09:00",
 			"dateModified": "2025-06-30T13:26:00+09:00",

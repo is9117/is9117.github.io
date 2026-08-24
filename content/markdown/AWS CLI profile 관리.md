@@ -4,7 +4,7 @@ Modified: 2024-01-18 09:12
 Category: infra
 Tags: aws, infra
 Author: Isaac Park
-Summary: AWS CLI profile
+Summary: AWS CLI의 config·credentials 설정 파일 구조와 주요 환경변수를 정리하고, 환경변수와 옵션으로 프로파일을 전환하는 방법, aws configure와 설정 파일 직접 수정으로 프로파일을 추가하는 방법을 다룹니다.
 
 
 

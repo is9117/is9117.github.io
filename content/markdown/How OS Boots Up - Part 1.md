@@ -4,7 +4,7 @@ Modified: 2025-09-08 14:59
 Tags: os, system
 Author: 박이삭
 Category: os
-Summary: OS bootup explained
+Summary: BIOS와 MBR을 쓰는 x86-32 레거시 부팅 과정을 Windows NT 기준으로 따라갑니다. power-on 이후 BIOS ROM 초기화, real mode의 MBR 실행과 IVT, NTLDR의 protected mode 전환과 IDT 설정까지 다룹니다.
 
 
 ## Introduction

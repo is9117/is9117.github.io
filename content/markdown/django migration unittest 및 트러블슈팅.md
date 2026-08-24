@@ -4,7 +4,7 @@ Modified: 2025-04-07 07:32
 Tags: backend, database, django, migration, unittest, pytest, pytest-django
 Author: 박이삭
 Category: backend
-Summary: migration using pytest
+Summary: pytest-django로 Django 마이그레이션 스크립트를 검증하는 방법을 정리합니다. 스키마·데이터 마이그레이션 테스트 코드 작성 시나리오와 pytest 설정, 그리고 teardown·실행 순서에서 겪은 트러블슈팅과 해결 방안을 다룹니다.
 
 
 ## Introduction

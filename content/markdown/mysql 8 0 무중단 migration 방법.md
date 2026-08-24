@@ -4,7 +4,7 @@ Modified: 2024-09-23 15:46
 Tags: backend, database, django, migration
 Author: 박이삭
 Category: database
-Summary: non-stop mysql 8.0 schema migration
+Summary: MySQL 8.0에서 서비스를 멈추지 않고 스키마를 변경하는 방법을 정리합니다. table-copy와 in-place DDL의 차이, Online DDL이 잡는 락의 범위를 짚고, DML과 DDL을 동시에 돌려 무중단 여부를 검증한 테스트까지 다룹니다.
 
 
 

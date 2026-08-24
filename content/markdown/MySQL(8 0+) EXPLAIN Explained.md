@@ -4,7 +4,7 @@ Modified: 2025-06-30 13:26
 Tags: mysql, optimization, backend, database
 Author: 박이삭
 Category: backend
-Summary: MySQL query optimization
+Summary: MySQL 8.0의 EXPLAIN과 EXPLAIN ANALYZE로 실행 계획을 읽는 방법을 정리합니다. type·key·rows·filtered·Extra 컬럼의 의미를 짚고, 풀스캔·filesort·인덱스 미사용·Using temporary를 포함한 6개 최적화 사례를 다룹니다.
 
 
 
