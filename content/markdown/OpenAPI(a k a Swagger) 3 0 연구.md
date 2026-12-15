@@ -4,38 +4,36 @@ Modified: 2024-12-16 16:27
 Category: api
 Tags: api, backend, python, django, document
 Author: Isaac Park
-Summary: DRF 소스코드에서 OpenAPI 3.0 스키마를 자동 생성해 API 문서를 관리하는 방법을 정리합니다. drf-spectacular 기본 설정과 스키마 확장 작성법, API 클라이언트 활용, 3rd party 문서 UI 선택지를 다룹니다.
+Summary: DRF 코드에서 OpenAPI 3.0 schema를 자동 생성해 API 문서를 관리하자는 제안 메모다. 자동 생성되는 정보, extension으로 schema를 보강하는 법, drf-spectacular와 3rd party 문서 UI를 정리했다.
 
 
 
 ### 개요
 
-OpenAPI 3.0(a.k.a. swagger)를 사용, API문서 작업이 조금 더 쉬워 질 수 있는 initiative를 제안합니다.
+OpenAPI 3.0(a.k.a. swagger)을 써서 API 문서 작업을 조금 덜 귀찮게 만들자는 제안이다.
 
-첫 셋업 후 및 learning-curve를 극복 시 아래와 같은 장점이 생긴다.
+처음 셋업하고 learning curve만 넘기면 이런 점이 좋아진다.
 
 1. DRF 코드로 schema가 자동 생성된다.
-    1. 추가/수정 된 코드가 자동으로 문서에 적용되어 중복작업 감소됨
-    2. 문서작업을 업데이트 하지 않아 발생하는 이슈 줄어듬
-2. 형상관리가 가능합니다.
-git으로 문서가 관리되어 작업자, 일시, 작업범위 등 기록이 자세히 남게 됩니다.
-3. 무료
-postman 발생되는 비용을 절약할 수 있습니다.
+    1. 추가·수정한 코드가 문서에 바로 반영되니 같은 작업을 두 번 안 한다.
+    2. 문서 업데이트를 빼먹어서 생기는 이슈가 줄어든다.
+2. 형상관리가 된다.
+git으로 문서를 관리하니 누가, 언제, 어디까지 고쳤는지 기록이 남는다.
+3. 무료다.
+Postman에 나가던 비용을 아낄 수 있다.
 
 ### 기본
 
 keypoints
 
-1. swagger라이브러리로 DRF model, serializer, view, auth, url, pagination 등 소스코드를 기반으로 OpenAPI 3.0 포멧의 schema(json or yaml 파일)를 생성합니다.
-2. swagger 클라이언트에 schema파일을 로드하면 웹UI로 API문서를 사용가능합니다.
+1. swagger 라이브러리가 DRF model, serializer, view, auth, url, pagination 같은 코드를 읽어 OpenAPI 3.0 형식의 schema(json or yaml 파일)를 만든다.
+2. swagger client에 schema 파일을 로드하면 웹 UI로 API 문서를 볼 수 있다.
 
 ![swagger 예시](../images/openapi/Untitled.png)
 
 swagger 예시
 
-model이나 serializer의 필드 데이터를 기반으로 request/response 포멧이 자동 생성됩니다.
-
-포함되는 정보는 
+request/response 형식은 model이나 serializer의 필드를 보고 자동으로 만들어진다. 들어가는 정보는 이렇다.
 
 1. type
 2. read only, write only
@@ -48,11 +46,7 @@ model이나 serializer의 필드 데이터를 기반으로 request/response 포�
 
 response example
 
-request의 parameter도 url pattern으로 자동 생성되고
-
-필요 시 수동추가 도 가능합니다.
-
-parameter 종류는 아래와 같습니다.
+request parameter도 url pattern을 보고 자동으로 만들어지고, 필요하면 직접 추가할 수도 있다. parameter 종류는 네 가지다.
 
 1. cookie
 2. path
@@ -65,9 +59,7 @@ GET example
 
 ### Extension
 
-코드 기반 자동생성된 스키마가 부정확하거나 내용추가 필요 시 extension이 가능합니다.
-
-필요 시 request나 response의 example을 추가 할 수 있습니다.
+자동 생성된 schema가 부정확하거나 내용을 더 넣고 싶으면 extension으로 보강한다. request나 response example도 추가할 수 있다.
 
 ![Untitled](../images/openapi/Untitled%203.png)
 
@@ -124,7 +116,7 @@ class StaffListCreateView(generics.ListCreateAPIView):
 		...
 ```
 
-serializer method field 같은 type 없는 필드는 decorator로 명시가 가능합니다.
+serializer method field처럼 type이 없는 필드는 decorator로 type을 적어 준다.
 
 ```jsx
 @extend_schema_field(field={'type': 'boolean'})
@@ -136,7 +128,7 @@ def get_kakao_linked(self, obj):
 
 좀 더 복잡한 케이스:
 
-아래는 serializer `to_representation` 메소드서 생성되어 스키마에 빠진 필드를 추가하는 예제입니다.
+아래는 serializer `to_representation` 메소드에서 만들어져 schema에서 빠진 필드를 추가하는 예제다.
 
 ```jsx
 class Fix13(OpenApiSerializerExtension):
@@ -150,25 +142,19 @@ class Fix13(OpenApiSerializerExtension):
 
 ### API Client
 
-postman처럼 API 호출 client를 지원합니다.
+Postman처럼 API를 호출해 볼 수 있는 client도 있다.
 
 ![Untitled](../images/openapi/Untitled%204.png)
 
 ### Library
 
-python, django, django-rest-framework용 swagger 라이브러리가 몇개가 있지만
-
-아직까지 지원이 되고 가장 많이 사용되는 라이브러리는 `drf-spectacular`가 있습니다.
+Python, Django, django-rest-framework용 swagger 라이브러리는 몇 개 있는데, 아직 지원이 이어지고 가장 많이 쓰는 것은 `drf-spectacular`다.
 
 ![Untitled](../images/openapi/Untitled%205.png)
 
 ### 3rd party UI
 
-기본 제공되는 swagger-ui말고도 schema파일만 연동하면 웹 기반 문서를 만들어주는 SaaS도 존재합니다.
-
-CI툴로 자동 연동도 가능해 문서 배포를 자동화 할 수 있습니다.
-
-이런 SaaS는 검색 등 편의기능이 있고, UI도 괜찮습니다.
+기본으로 딸려 오는 swagger-ui 말고도, schema 파일만 연동하면 웹 문서를 만들어 주는 SaaS가 있다. CI 툴과 연동하면 문서 배포도 자동화할 수 있다. 이런 SaaS는 검색 같은 편의 기능이 있고 UI도 괜찮다.
 
 **readme**
 

@@ -4,30 +4,30 @@ Modified: 2026-03-10 11:39
 Category: agent
 Tags: ai, tools, macbook
 Author: Isaac Park
-Summary: MacBook을 잠금 상태로 두면서 Claude Code를 계속 실행하고, 스마트폰으로 원격 제어하는 방법을 caffeinate와 Remote Control로 구성하는 가이드.
+Summary: 화면을 잠그고 자리를 비우면 MacBook이 슬립에 들어가 Claude Code도 멈췄다. caffeinate와 SessionStart hook으로 슬립을 막고, Remote Control로 스마트폰에서 세션을 보고 승인하는 구성을 정리했다.
 
 ---
 
-MacBook을 잠금 상태로 두고 자리를 비울 때, Claude Code가 계속 작동하게 하고 싶었습니다. 보안을 위해 화면은 잠가야 하지만, 동시에 Claude Code는 계속 실행되어야 하고, 스마트폰으로 진행 상황을 모니터링하거나 방향을 지시하고 싶었습니다.
+자리를 비웠다 돌아와 보면 Claude Code가 그동안 아무것도 안 하고 멈춰 있는 일이 반복됐다. 보안 때문에 MacBook 화면은 잠가 두는데, 화면이 잠긴 사이에도 Claude Code는 계속 돌았으면 했다. 진행 상황은 스마트폰으로 보고, 필요하면 방향도 잡아 주고 싶었다.
 
-이 글은 그 문제를 해결한 과정을 정리합니다.
+그걸 해결한 과정을 적는다.
 
 ---
 
 ## 0. 문제 정의
 
-상황은 이렇습니다.
+상황은 이렇다.
 
-* MacBook의 화면을 잠그면 시스템이 유휴 상태로 판단하고 슬립에 진입합니다
-* Claude Code는 슬립 진입 시 실행이 멈춥니다
-* 자리를 비운 사이 Claude가 아무것도 하지 않았다는 걸 돌아와서 확인하는 상황이 반복됩니다
-* 화면 잠금 해제 없이 스마트폰으로 Claude에게 지시를 내리거나 권한을 승인하고 싶습니다
-* 동시에 여러 Claude Code 세션이 실행될 수 도 있습니다.
+* MacBook 화면을 잠그면 시스템이 유휴 상태로 판단하고 슬립에 들어간다.
+* 슬립에 들어가면 Claude Code도 멈춘다.
+* 그래서 자리를 비운 사이 Claude가 아무것도 하지 않았다는 걸 돌아와서야 안다.
+* 화면 잠금을 풀지 않고 스마트폰으로 Claude에게 지시하거나 권한을 승인하고 싶다.
+* Claude Code 세션이 여러 개 동시에 떠 있을 수도 있다.
 
-해결 방향은 세 가지입니다.
+해결 방향은 세 가지다.
 
-1. `caffeinate`로 MacBook 슬립을 방지한다
-2. 래퍼 스크립트와 `SessionStart` 훅으로 caffeinate 생명주기를 관리한다
+1. `caffeinate`로 MacBook 슬립을 막는다
+2. wrapper 스크립트와 `SessionStart` hook으로 caffeinate 생명주기를 관리한다
 3. Claude Code Remote Control로 스마트폰에서 세션에 접속한다
 
 ---
@@ -36,7 +36,7 @@ MacBook을 잠금 상태로 두고 자리를 비울 때, Claude Code가 계속 �
 
 ### 1.1 caffeinate란?
 
-`caffeinate`는 macOS에 기본 내장된 커맨드라인 도구입니다. 이름 그대로 "카페인을 주입해 잠들지 못하게 한다"는 의미입니다.
+`caffeinate`는 macOS에 기본으로 들어 있는 커맨드라인 도구다. 이름 그대로 카페인을 먹여 잠들지 못하게 한다.
 
 ```bash
 man caffeinate
@@ -44,14 +44,14 @@ man caffeinate
 
 ![image_01.png](../images/claude_code_rc/image_01.png)
 
-주요 플래그는 아래와 같습니다.
+주요 플래그는 이렇다.
 
-* `-i`: 유휴 슬립(idle sleep) 방지. 시스템이 사용되지 않는다고 판단해도 슬립하지 않습니다
-* `-d`: 디스플레이 슬립 방지
-* `-s`: 시스템 슬립 방지 (전원 연결 상태에서만 유효)
-* `-t <초>`: 지정 시간 후 자동 종료
+* `-i`: idle sleep을 막는다. 시스템이 쓰이지 않는다고 판단해도 슬립하지 않는다.
+* `-d`: 디스플레이 슬립을 막는다.
+* `-s`: 시스템 슬립을 막는다. 전원이 연결돼 있을 때만 먹힌다.
+* `-t <초>`: 지정한 시간이 지나면 스스로 종료한다.
 
-화면은 잠기되 프로세스는 계속 실행되어야 하는 우리 목적에는 `-i` 플래그가 적합합니다. 화면을 잠그는 것(lock screen)과 시스템이 슬립에 진입하는 것은 다른 개념입니다. `-i`는 전자는 허용하면서 후자만 막습니다.
+화면은 잠기고 프로세스는 계속 돌아야 하니 `-i`가 맞다. 화면 잠금과 시스템 슬립은 별개다. `-i`는 화면 잠금은 그대로 두고 슬립만 막는다.
 
 ### 1.2 단순 사용법
 
@@ -66,22 +66,22 @@ caffeinate -i &
 echo $!
 ```
 
-문제는 Claude Code를 시작하고 종료할 때마다 수동으로 caffeinate를 관리해야 한다는 점입니다. 자동화가 필요합니다.
+그런데 이러면 Claude Code를 켜고 끌 때마다 caffeinate도 손으로 챙겨야 한다. 자동화가 필요하다.
 
 ---
 
 ## 2. 자동화: 래퍼 스크립트와 SessionStart 훅
 
-caffeinate를 자동으로 시작하고 종료하기 위해 두 가지 레이어를 사용합니다.
+caffeinate를 자동으로 켜고 끄려고 레이어 두 개를 둔다.
 
-* **래퍼 스크립트**: Claude Code 실행 전후의 생명주기를 담당합니다
-* **SessionStart 훅**: 세션 재개, `/clear`, 컴팩션 후 caffeinate가 죽어있을 경우를 대비한 안전망입니다
+* **wrapper 스크립트**: Claude Code 실행 전후의 생명주기를 맡는다.
+* **SessionStart hook**: 세션 재개, `/clear`, compaction 뒤에 caffeinate가 죽어 있을 때를 대비한 안전망이다.
 
-두 레이어 모두 PID 파일(`/tmp/claude_caffeinate.pid`)을 통해 중복 실행을 방지합니다.
+두 레이어 모두 PID 파일(`/tmp/claude_caffeinate.pid`)로 중복 실행을 막는다.
 
-### 2.1 SessionStart 훅 스크립트
+### 2.1 SessionStart hook 스크립트
 
-`~/.claude/hooks/caffeinate-start.sh`를 생성합니다.
+`~/.claude/hooks/caffeinate-start.sh`를 만든다.
 
 ```bash
 #!/bin/bash
@@ -101,15 +101,15 @@ echo $! > /tmp/claude_caffeinate.pid
 echo "☕ caffeinate started (PID $!)"
 ```
 
-실행 권한을 부여합니다.
+실행 권한을 준다.
 
 ```bash
 chmod +x ~/.claude/hooks/caffeinate-start.sh
 ```
 
-### 2.2 훅 등록
+### 2.2 hook 등록
 
-`~/.claude/settings.json`에 훅을 등록합니다.
+`~/.claude/settings.json`에 hook을 등록한다.
 
 ```json
 {
@@ -128,19 +128,15 @@ chmod +x ~/.claude/hooks/caffeinate-start.sh
 }
 ```
 
-`SessionStart`는 `startup`, `resume`, `/clear`, `compact` 이후 모두 발생합니다. 따라서 어떤 상황에서든 caffeinate가 살아있지 않으면 새로 시작합니다.
+`SessionStart`는 `startup`, `resume`, `/clear`, `compact` 이후에 모두 발생한다. 그래서 어떤 경우든 caffeinate가 살아 있지 않으면 새로 띄운다.
 
-### 2.3 래퍼 스크립트
+### 2.3 wrapper 스크립트
 
-`~/claude-launch.sh`를 생성합니다.
+`~/claude-launch.sh`를 만든다. wrapper 스크립트는 실행 전과 종료 후를 처리한다.
 
-래퍼 스크립트가 처리하는 시나리오는 다음과 같습니다.
+실행 전에는 PID 파일이 없거나 프로세스가 죽어 있으면 caffeinate를 새로 띄운다. 이미 돌고 있으면 다른 Claude Code 세션이 caffeinate를 관리하는 중이니 건너뛴다.
 
-**실행 전:**
-PID 파일이 없거나 프로세스가 죽어있으면 caffeinate를 새로 시작합니다. 이미 실행 중이라면 건너뜁니다 (다른 Claude Code 세션이 이미 caffeinate를 관리 중인 경우).
-
-**종료 후:**
-다른 Claude Code 세션이 아직 실행 중이라면 caffeinate를 그대로 둡니다. 마지막 세션이 종료된 경우에만 PID 파일을 읽어 caffeinate를 종료하고 파일을 삭제합니다.
+종료 후에는 다른 Claude Code 세션이 아직 돌고 있으면 caffeinate를 그대로 둔다. 마지막 세션이 끝났을 때만 PID 파일을 읽어 caffeinate를 끄고 파일을 지운다.
 
 ```bash
 #!/bin/bash
@@ -190,7 +186,7 @@ if [ -f /tmp/claude_caffeinate.pid ]; then
 fi
 ```
 
-실행 권한을 부여하고 alias를 설정합니다.
+실행 권한을 주고 alias를 건다.
 
 ```bash
 chmod +x ~/claude-launch.sh
@@ -199,11 +195,11 @@ chmod +x ~/claude-launch.sh
 alias claude='~/claude-launch.sh'
 ```
 
-이후 `source ~/.zshrc`를 실행하면 `claude` 명령어가 래퍼 스크립트를 통해 실행됩니다.
+`source ~/.zshrc`를 하고 나면 `claude` 명령이 wrapper 스크립트를 거쳐 실행된다.
 
 ### 2.4 동작 확인
 
-두 세션을 동시에 실행했을 때 caffeinate가 하나만 뜨는지 확인합니다.
+두 세션을 동시에 띄웠을 때 caffeinate가 하나만 뜨는지 본다.
 
 ```bash
 ps -ef | grep caffe
@@ -213,7 +209,7 @@ ps -ef | grep caffe
 501 41296 41291   0  4:30PM ttys003    0:00.00 caffeinate -i
 ```
 
-`caffeinate -i` 프로세스가 하나만 있다면 정상입니다.
+`caffeinate -i` 프로세스가 하나면 정상이다.
 
 ---
 
@@ -221,23 +217,23 @@ ps -ef | grep caffe
 
 ### 3.1 Remote Control이란?
 
-2026년 2월, Anthropic이 Claude Code에 Remote Control 기능을 출시했습니다. 로컬에서 실행 중인 Claude Code 세션을 스마트폰, 태블릿, 또는 다른 브라우저에서 계속 이어받을 수 있는 기능입니다.
+2026년 2월 Anthropic이 Claude Code에 Remote Control을 내놨다. 로컬에서 돌고 있는 Claude Code 세션을 스마트폰, 태블릿, 다른 브라우저에서 이어받는 기능이다.
 
-동작 방식은 "세션의 클라우드 마이그레이션"이 아닙니다. 세션은 계속 로컬 머신에서 실행되고, 웹/모바일 인터페이스는 그 세션의 창(window)으로 작동합니다. 파일시스템, MCP 서버, 커스텀 도구 등 로컬 환경이 그대로 유지됩니다.
+세션이 클라우드로 옮겨 가지는 않는다. 세션은 계속 로컬 머신에서 돌고, 웹·모바일 화면은 그 세션을 들여다보는 창 역할만 한다. 파일시스템, MCP 서버, 커스텀 도구 같은 로컬 환경도 그대로다.
 
-보안 모델도 명확합니다. 인바운드 포트는 열리지 않습니다. 모든 트래픽은 Anthropic API를 통해 TLS로 암호화되어 중계됩니다.
+inbound 포트는 열리지 않는다. 모든 트래픽은 Anthropic API를 거쳐 TLS로 암호화된 채 중계된다.
 
-> **요구 사항:** Pro 또는 Max 플랜 구독 필요. API 키만으로는 동작하지 않습니다.
+Pro나 Max 플랜 구독이 있어야 하고, API 키만으로는 동작하지 않는다.
 
 ### 3.2 처음 Remote Control 시작하기 (QR 코드)
 
-세션을 시작할 때부터 Remote Control을 활성화하려면 아래와 같이 실행합니다.
+세션을 시작할 때부터 Remote Control을 켜려면 이렇게 실행한다.
 
 ```bash
 claude remote-control
 ```
 
-터미널에 세션 URL과 QR 코드가 표시됩니다.
+터미널에 세션 URL과 QR 코드가 뜬다.
 
 ```
 ╔══════════════════════════════════════════╗
@@ -250,41 +246,41 @@ claude remote-control
 ╚══════════════════════════════════════════╝
 ```
 
-스마트폰으로 QR 코드를 스캔하면 Claude.ai 앱이나 브라우저에서 세션에 접속할 수 있습니다.
+스마트폰으로 QR 코드를 찍으면 Claude.ai 앱이나 브라우저에서 세션에 들어갈 수 있다.
 
-> **주의:** 세션 URL이 노출되면 누구든 접속할 수 있습니다. QR 코드나 URL을 공개 장소에서 노출하지 않도록 주의하세요.
+세션 URL이 노출되면 누구든 접속할 수 있다. QR 코드나 URL을 공개된 자리에 띄워 두지 않도록 조심해야 한다.
 
 ### 3.3 실행 중인 세션에 Remote Control 연결하기
 
-이미 실행 중인 세션에 나중에 Remote Control을 붙이는 것도 가능합니다. 세션 내에서 아래 슬래시 커맨드를 입력합니다.
+이미 돌고 있는 세션에 나중에 Remote Control을 붙일 수도 있다. 세션 안에서 아래 slash command를 입력한다.
 
 ```
 /remote-control
 ```
 
-또는 단축 버전:
+줄여서 이렇게 써도 된다.
 
 ```
 /rc
 ```
 
-기존 대화 히스토리를 그대로 유지하면서 Remote Control이 활성화됩니다. 래퍼 스크립트로 Claude를 시작하고, 자리를 비우기 전에 `/rc`를 입력하고 QR을 스캔하는 것이 일반적인 워크플로입니다.
+기존 대화 기록은 그대로 두고 Remote Control만 켜진다. 나는 wrapper 스크립트로 Claude를 띄워 두고, 자리를 비우기 전에 `/rc`를 입력해 QR을 찍는다.
 
-모든 세션에 자동으로 Remote Control을 활성화하고 싶다면 세션 내에서 아래를 실행합니다.
+모든 세션에서 Remote Control을 자동으로 켜려면 세션 안에서 이걸 실행한다.
 
 ```
 /config
 ```
 
-설정에서 **Enable Remote Control for all sessions**를 `true`로 변경하면 매번 `/rc`를 입력하지 않아도 됩니다.
+설정에서 Enable Remote Control for all sessions를 `true`로 바꾸면 매번 `/rc`를 입력하지 않아도 된다.
 
 ![image_04.png](../images/claude_code_rc/image_04.png)
 
 ### 3.4 앱에서 세션 연결
 
-Claude iOS/Android 앱 또는 `claude.ai/code`에서 Remote Control 세션 목록을 확인할 수 있습니다. 온라인 상태인 세션은 컴퓨터 아이콘에 초록색 점이 표시됩니다.
+Claude iOS/Android 앱이나 `claude.ai/code`에서 Remote Control 세션 목록을 볼 수 있다. 온라인인 세션은 컴퓨터 아이콘에 초록색 점이 붙는다.
 
-앱에서 할 수 있는 작업은 다음과 같습니다.
+앱에서 할 수 있는 일은 이렇다.
 
 * 새로운 프롬프트 전송
 * 진행 상황 실시간 확인
@@ -300,7 +296,7 @@ Claude iOS/Android 앱 또는 `claude.ai/code`에서 Remote Control 세션 목�
 
 ## 4. 전체 워크플로 정리
 
-실제 사용 흐름을 정리하면 이렇습니다.
+실제로 쓰는 흐름은 이렇다.
 
 ```
 터미널에서 claude 실행
@@ -333,17 +329,17 @@ Claude Code 세션 시작
 
 ## 5. 알려진 제한 사항
 
-* **Remote Control은 현재 리서치 프리뷰입니다.** 기능이나 제한이 언제든 변경될 수 있습니다.
-* **네트워크 연결이 약 10분간 끊기면 세션이 타임아웃됩니다.** `claude remote-control`을 다시 실행해 새 세션을 시작해야 합니다.
-* **caffeinate -i는 시스템 슬립만 방지합니다.** MacBook 덮개를 닫으면(클램쉘) 슬립에 진입할 수 있습니다. 덮개를 닫은 채로 실행하려면 외부 모니터 연결 또는 `-s` 플래그(전원 연결 상태)를 추가로 고려해야 합니다.
-* **Remote Control 도구 호출 자동 승인은 지원되지 않습니다.** `--dangerously-skip-permissions` 플래그가 Remote Control 세션에 적용되지 않아, 도구 호출마다 수동 승인이 필요합니다.
+* Remote Control은 아직 research preview다. 기능이나 제한이 언제든 바뀔 수 있다.
+* 네트워크가 10분쯤 끊기면 세션이 타임아웃된다. `claude remote-control`을 다시 실행해 새 세션을 열어야 한다.
+* `caffeinate -i`는 시스템 슬립만 막는다. MacBook 덮개를 닫으면(clamshell) 슬립에 들어갈 수 있다. 덮개를 닫은 채로 돌리려면 외부 모니터를 연결하거나 `-s` 플래그(전원 연결 상태)도 고려해야 한다.
+* Remote Control에서는 도구 호출 자동 승인이 안 된다. `--dangerously-skip-permissions` 플래그가 Remote Control 세션에는 적용되지 않아서 도구 호출마다 손으로 승인해야 한다.
 
 ---
 
 ## 6. 마치며
 
-이 설정을 사용하면 MacBook을 잠근 채로 자리를 비워도 Claude Code가 계속 실행됩니다. 스마트폰으로 진행 상황을 확인하고, 필요한 승인을 내리고, 새로운 지시를 줄 수 있습니다.
+이제 MacBook을 잠그고 자리를 비워도 Claude Code가 계속 돈다. 스마트폰으로 진행 상황을 보고, 승인하고, 새 지시를 준다.
 
-특별한 VPS나 외부 서버 없이, macOS 기본 도구(`caffeinate`)와 Claude Code의 내장 기능(`SessionStart` 훅, Remote Control)만으로 구성한다는 점이 이 방법의 장점입니다.
+VPS나 외부 서버 없이 macOS 기본 도구(`caffeinate`)와 Claude Code 내장 기능(`SessionStart` hook, Remote Control)만으로 된다.
 
-OpenClaw처럼 24시간 자율적으로 동작하는 에이전트는 아닙니다. 하지만 "내가 자리를 비운 사이 Claude가 계속 작업을 진행하고, 필요할 때 스마트폰으로 방향을 잡아줄 수 있다"는 목적에는 충분합니다.
+OpenClaw처럼 24시간 혼자 도는 agent는 아니다. 그래도 자리를 비운 사이 Claude가 하던 작업을 이어 가고, 필요할 때 스마트폰으로 방향을 잡아 주는 데는 이걸로 충분하다.

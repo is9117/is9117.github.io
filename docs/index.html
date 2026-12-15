@@ -122,7 +122,7 @@
 						</ul>
 					</span>
 				<p>
-					Firestore는 용량을 미리 잡아둘 수 없어서 런칭 순간의 급증에 429로 응답합니다. split이 부하를 보고 생긴다는 가설을 외부 프로브의 p95로 검증하고, 100K ops/s까지 데운 실측과 그 과정에서 드러난 워밍업의 한계를 정리합니다.
+					Firestore는 용량을 미리 잡아 둘 수 없어서 런칭 순간 스파이크에 429를 돌려준다. split이 부하를 보고 생기는지 외부 프로브 p95로 확인하고, 100K ops/s까지 워밍업하다 쓰기 허용량이 따로 줄어든다는 걸 알게 된 기록이다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/firestore-deep-dive-part-2.html">Continue reading »</a>
 			</article>
@@ -144,7 +144,7 @@
 						</ul>
 					</span>
 				<p>
-					Firestore가 Megastore 위의 Datastore에서 출발해 Spanner 위로 다시 구현되기까지의 역사와, 문서 DB로서의 특성, 그리고 그 아래 Spanner의 키 공간·split·Paxos·TrueTime이 읽기와 쓰기 한 건에 어떻게 관여하는지를 정리합니다.
+					Firestore가 Megastore 위 Datastore에서 출발해 Spanner 위로 다시 구현된 역사와 문서 DB로서의 특성, 그 아래 Spanner의 키 공간·split·Paxos·TrueTime이 읽기와 쓰기 한 건에 어떻게 관여하는지 정리했다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/firestore-deep-dive-part-1.html">Continue reading »</a>
 			</article>
@@ -165,7 +165,7 @@
 						</ul>
 					</span>
 				<p>
-					LLM 서비스에 분산 추적을 붙이는 과정을 정리합니다. logs·metrics·traces와 W3C Trace Context, OpenTelemetry의 아키텍처·OTLP·SDK 구성과 instrumentation, 그리고 Langfuse와 ClickHouse 활용·최적화를 다룹니다.
+					LLM 서비스에 분산 추적을 붙이며 정리한 내용이다. W3C Trace Context, OpenTelemetry의 구조와 OTLP·SDK·instrumentation, Langfuse로 trace를 받고 ClickHouse로 직접 쿼리하는 법까지 다룬다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/opentelemetry-langfuse-bunsancujeog-siseutem-gucug.html">Continue reading »</a>
 			</article>
@@ -185,7 +185,7 @@
 						</ul>
 					</span>
 				<p>
-					관리자 목록 조회의 5초짜리 SQL 병목을 프로파일링으로 원인을 분해하고, 불필요한 JOIN·ORM 로딩·N+1 쿼리를 제거해 300ms대로 개선한 최적화 사례
+					5초 넘게 걸리던 관리자 목록 조회를 프로파일링으로 쪼개 보고, 불필요한 JOIN과 ORM 로딩, N+1 쿼리를 걷어내 300ms대로 줄인 기록이다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/mugeoun-sql-kweori-coejeoghwa-5co-300ms-gaeseongwajeong.html">Continue reading »</a>
 			</article>
@@ -205,7 +205,7 @@
 						</ul>
 					</span>
 				<p>
-					MacBook을 잠금 상태로 두면서 Claude Code를 계속 실행하고, 스마트폰으로 원격 제어하는 방법을 caffeinate와 Remote Control로 구성하는 가이드.
+					화면을 잠그고 자리를 비우면 MacBook이 슬립에 들어가 Claude Code도 멈췄다. caffeinate와 SessionStart hook으로 슬립을 막고, Remote Control로 스마트폰에서 세션을 보고 승인하는 구성을 정리했다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/maegbug-hwamyeon-jamgeum-weongyeog-jeeo-claude-code-muin-silhaeng-gaideu.html">Continue reading »</a>
 			</article>
@@ -224,7 +224,7 @@
 						</ul>
 					</span>
 				<p>
-					Istio(mTLS) 서비스메시에서 Telepresence OSS의 intercept가 깨지는 원인을 사이드카 구조 관점에서 분석하고, mirrord로 전환한 이유와 내부 동작, mirrord-config.json과 Makefile을 포함한 실사용 튜토리얼을 정리합니다.
+					Istio(mTLS) 서비스메시에서 Telepresence OSS의 intercept가 자꾸 깨지는 원인을 sidecar 구조로 따져 보고, mirrord로 옮긴 이유와 내부 동작, mirrord-config.json과 Makefile로 실제로 쓰는 법을 정리했다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/telepresence-oss-daean-istiomtls-seobiseumesi-hwangyeongeseo-mirrordro-rokeol-gaebal-rupeu-guseonghagi.html">Continue reading »</a>
 			</article>
@@ -247,7 +247,7 @@
 						</ul>
 					</span>
 				<p>
-					VPN으로 Kubernetes API에 접근 가능한 macOS 개발 머신을 클러스터 네트워크에 붙이는 방법을 정리합니다. Telepresence OSS의 DNS 해석·ClusterIP 접근·intercept 동작과 아키텍처, 설치부터 검증까지의 튜토리얼을 다룹니다.
+					VPN으로 Kubernetes API에 닿는 macOS 개발 머신을 클러스터 네트워크에 붙이는 방법을 정리했다. Telepresence OSS의 DNS resolution, ClusterIP 접근, intercept 동작과 아키텍처, 설치부터 검증까지 따라 할 수 있게 적었다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/telepresence-oss-rokeol-gaebalhwangyeong-kubernetes-cluster-networke-butineun-bangbeob.html">Continue reading »</a>
 			</article>
@@ -266,7 +266,7 @@
 						</ul>
 					</span>
 				<p>
-					BIOS와 MBR을 쓰는 x86-32 레거시 부팅 과정을 Windows NT 기준으로 따라갑니다. power-on 이후 BIOS ROM 초기화, real mode의 MBR 실행과 IVT, NTLDR의 protected mode 전환과 IDT 설정까지 다룹니다.
+					BIOS와 MBR을 쓰는 x86-32 레거시 부팅 과정을 Windows NT 기준으로 따라간다. power-on 뒤 BIOS ROM 초기화, real mode에서 MBR 실행과 IVT, NTLDR의 protected mode 전환과 IDT 설정까지 다룬다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/how-os-boots-up-part-1.html">Continue reading »</a>
 			</article>
@@ -288,7 +288,7 @@
 						</ul>
 					</span>
 				<p>
-					PyCon Korea 2025에서 블로그에 정리했던 branchless programming과 cache prefetching을 Python 최적화 응용까지 엮어 발표했습니다. 발표 후기와 함께 사용한 슬라이드·발표 노트를 공유합니다.
+					PyCon Korea 2025에서 블로그에 정리했던 branchless programming과 cache prefetching을 Python 최적화 응용까지 엮어 발표했다. 발표 후기와 그때 쓴 슬라이드, 발표 노트를 같이 올린다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/pycon-korea-2025-balpyo.html">Continue reading »</a>
 			</article>
@@ -308,7 +308,7 @@
 						</ul>
 					</span>
 				<p>
-					UTF-8·UTF-16·UTF-32 파일 앞에 붙는 BOM이 무엇이고 왜 필요한지 signature별 바이트 패턴과 장단점으로 정리하고, hex viewer·VS Code·charset-normalizer로 탐지하고 Python open()으로 안전하게 읽는 방법을 다룹니다.
+					UTF-8·UTF-16·UTF-32 파일 앞에 붙는 BOM이 무엇이고 왜 있는지 signature별 바이트 패턴과 장단점으로 정리하고, hex viewer·VS Code·charset-normalizer로 찾고 Python open()으로 읽는 법을 적었다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/unicode-byte-order-markbom.html">Continue reading »</a>
 			</article>

@@ -15,11 +15,11 @@
 		<meta name="robots" content="index,follow,max-image-preview:large" />
 
 		<!-- Metadata -->
-		<meta name="description" content="컨텍스트 스위칭이 왜 필요하고 CPU·OS가 상태를 어떻게 저장·복원하는지, 프로세스·스레드·경량 스레드의 오버헤드를 비교하고 Python에서 비동기·멀티프로세싱으로 스위칭을 줄이는 방법을 정리합니다." />
+		<meta name="description" content="context switch가 왜 필요하고 CPU와 OS가 상태를 어떻게 저장·복원하는지 짚고, 프로세스·스레드·lightweight thread의 overhead를 비교한 뒤 Python에서 asyncio·multiprocessing으로 이를 줄이는 방법을 정리했다." />
 		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
 		<meta property="og:locale" content="ko_KR" />
 		<meta property="og:title" content="Context Switch: 프로세스, 스레드 및 오버헤드 이해하기" />
-		<meta property="og:description" content="컨텍스트 스위칭이 왜 필요하고 CPU·OS가 상태를 어떻게 저장·복원하는지, 프로세스·스레드·경량 스레드의 오버헤드를 비교하고 Python에서 비동기·멀티프로세싱으로 스위칭을 줄이는 방법을 정리합니다." />
+		<meta property="og:description" content="context switch가 왜 필요하고 CPU와 OS가 상태를 어떻게 저장·복원하는지 짚고, 프로세스·스레드·lightweight thread의 overhead를 비교한 뒤 Python에서 asyncio·multiprocessing으로 이를 줄이는 방법을 정리했다." />
 		<meta property="og:type" content="article" />
 		<meta property="og:url" content="https://blog.i544c.com/context-switch-peuroseseu-seuredeu-mic-obeohedeu-ihaehagi.html" />
 		<meta property="article:published_time" content="2024-11-18T11:33:00+09:00" />
@@ -33,7 +33,7 @@
 		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:card" content="summary" />
 		<meta name="twitter:title" content="Context Switch: 프로세스, 스레드 및 오버헤드 이해하기" />
-		<meta name="twitter:description" content="컨텍스트 스위칭이 왜 필요하고 CPU·OS가 상태를 어떻게 저장·복원하는지, 프로세스·스레드·경량 스레드의 오버헤드를 비교하고 Python에서 비동기·멀티프로세싱으로 스위칭을 줄이는 방법을 정리합니다." />
+		<meta name="twitter:description" content="context switch가 왜 필요하고 CPU와 OS가 상태를 어떻게 저장·복원하는지 짚고, 프로세스·스레드·lightweight thread의 overhead를 비교한 뒤 Python에서 asyncio·multiprocessing으로 이를 줄이는 방법을 정리했다." />
 		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:site" content="@i544c_park" />
 		<meta name="twitter:creator" content="@i544c_park" />
@@ -61,7 +61,7 @@
 			"mainEntityOfPage": {"@type": "WebPage", "@id": "https://blog.i544c.com/context-switch-peuroseseu-seuredeu-mic-obeohedeu-ihaehagi.html"},
 			"url": "https://blog.i544c.com/context-switch-peuroseseu-seuredeu-mic-obeohedeu-ihaehagi.html",
 			"headline": "Context Switch: \ud504\ub85c\uc138\uc2a4, \uc2a4\ub808\ub4dc \ubc0f \uc624\ubc84\ud5e4\ub4dc \uc774\ud574\ud558\uae30",
-			"description": "\ucee8\ud14d\uc2a4\ud2b8 \uc2a4\uc704\uce6d\uc774 \uc65c \ud544\uc694\ud558\uace0 CPU\u00b7OS\uac00 \uc0c1\ud0dc\ub97c \uc5b4\ub5bb\uac8c \uc800\uc7a5\u00b7\ubcf5\uc6d0\ud558\ub294\uc9c0, \ud504\ub85c\uc138\uc2a4\u00b7\uc2a4\ub808\ub4dc\u00b7\uacbd\ub7c9 \uc2a4\ub808\ub4dc\uc758 \uc624\ubc84\ud5e4\ub4dc\ub97c \ube44\uad50\ud558\uace0 Python\uc5d0\uc11c \ube44\ub3d9\uae30\u00b7\uba40\ud2f0\ud504\ub85c\uc138\uc2f1\uc73c\ub85c \uc2a4\uc704\uce6d\uc744 \uc904\uc774\ub294 \ubc29\ubc95\uc744 \uc815\ub9ac\ud569\ub2c8\ub2e4.",
+			"description": "context switch\uac00 \uc65c \ud544\uc694\ud558\uace0 CPU\uc640 OS\uac00 \uc0c1\ud0dc\ub97c \uc5b4\ub5bb\uac8c \uc800\uc7a5\u00b7\ubcf5\uc6d0\ud558\ub294\uc9c0 \uc9da\uace0, \ud504\ub85c\uc138\uc2a4\u00b7\uc2a4\ub808\ub4dc\u00b7lightweight thread\uc758 overhead\ub97c \ube44\uad50\ud55c \ub4a4 Python\uc5d0\uc11c asyncio\u00b7multiprocessing\uc73c\ub85c \uc774\ub97c \uc904\uc774\ub294 \ubc29\ubc95\uc744 \uc815\ub9ac\ud588\ub2e4.",
 			"image": "https://blog.i544c.com/images/profile.jpeg",
 			"datePublished": "2024-11-18T11:33:00+09:00",
 			"dateModified": "2024-11-19T08:38:00+09:00",
@@ -128,160 +128,103 @@
 	</header>
 
 	<h2>소개</h2>
-<p>컴퓨팅 세계에서 효율성과 멀티태스킹은 매우 중요합니다. 현대 운영 체제는 <strong>컨텍스트 스위칭</strong>이라는 기본 개념 덕분에 여러 애플리케이션이 동시에 실행되는 것처럼 보이게 합니다. 이 글에서는 컨텍스트 스위칭이 무엇인지, 왜 필요한지, 그리고 CPU / OS가 이를 어떻게 관리하는지에 대해 자세히 알아보겠습니다. 또한 프로세스, 스레드 및 경량 스레드 간의 차이점을 탐구하고, 그들의 컨텍스트 스위칭 오버헤드를 비교해보겠습니다.</p>
+<p>OS는 context switch 덕분에 여러 애플리케이션을 동시에 돌리는 것처럼 보이게 한다. context switch가 무엇이고 왜 필요한지, CPU와 OS가 이걸 어떻게 처리하는지 정리하고, 프로세스·스레드·lightweight thread의 context switch overhead를 비교해보자.</p>
 <hr>
-<h2>컨텍스트 스위칭이란 무엇이며 왜 필요한가?</h2>
-<h3>컨텍스트 스위칭의 정의</h3>
-<p><strong>컨텍스트 스위칭</strong>은 CPU가 한 프로세스나 스레드의 실행을 중단하고 다른 프로세스나 스레드로 전환하는 과정입니다. 이는 현재 실행 중인 프로세스나 스레드의 상태(컨텍스트)를 저장하여 나중에 재개할 수 있도록 하고, 다음에 실행할 프로세스나 스레드의 저장된 상태를 로드하는 것을 포함합니다.</p>
+<h2>Context switch란 무엇이며 왜 필요한가?</h2>
+<h3>Context switch의 정의</h3>
+<p>context switch는 CPU가 실행 중인 프로세스나 스레드를 멈추고 다른 프로세스나 스레드로 넘어가는 과정이다. 지금 돌던 쪽의 상태(context)를 저장해서 나중에 이어서 실행할 수 있게 하고, 다음에 돌 쪽의 저장된 상태를 불러온다.</p>
 <p><img alt="image.png" src="../images/context_switch/image.png"></p>
-<h3>컨텍스트 스위칭의 필요성</h3>
+<h3>Context switch의 필요성</h3>
 <ul>
-<li><strong>멀티태스킹</strong>: CPU가 여러 작업을 시간 분할 방식으로 처리할 수 있게 해줍니다.</li>
-<li><strong>자원 공유</strong>: 여러 애플리케이션이 CPU를 효과적으로 활용할 수 있도록 합니다.</li>
-<li><strong>응답성</strong>: 높은 우선순위의 작업이 신속하게 CPU 시간을 받을 수 있도록 보장합니다.</li>
-<li><strong>공정성</strong>: 단일 프로세스가 CPU를 독점하지 못하도록 합니다.</li>
+<li><strong>멀티태스킹</strong>: CPU가 여러 작업을 시간을 나눠 처리한다.</li>
+<li><strong>자원 공유</strong>: 여러 애플리케이션이 CPU를 나눠 쓴다.</li>
+<li><strong>응답성</strong>: 우선순위가 높은 작업이 CPU 시간을 빨리 받는다.</li>
+<li><strong>공정성</strong>: 프로세스 하나가 CPU를 독점하지 못한다.</li>
 </ul>
-<p>컨텍스트 스위칭이 없다면, 하나의 프로세스가 CPU 자원을 모두 소비하여 시스템이 응답하지 않거나 사용자 경험이 저하될 수 있습니다.</p>
+<p>context switch가 없으면 프로세스 하나가 CPU를 다 차지해서 시스템이 응답하지 않을 수 있다.</p>
 <hr>
-<h2>CPU / OS가 컨텍스트 스위칭을 관리하는 방법</h2>
+<h2>CPU / OS가 context switch를 관리하는 방법</h2>
 <h3>CPU / OS 상태의 저장 및 복원</h3>
-<p>컨텍스트 스위칭이 발생할 때, CPU는 다음을 수행해야 합니다:</p>
+<p>context switch가 일어나면 CPU는 이 순서로 움직인다.</p>
 <ol>
-<li><strong>현재 상태 저장</strong>: 모든 CPU 레지스터의 값, 프로그램 카운터 및 스택 포인터를 프로세스의 제어 블록에 저장합니다.</li>
+<li><strong>현재 상태 저장</strong>: 레지스터 값, program counter, stack pointer를 PCB(Process Control Block)에 저장한다.</li>
 <li>
-<p><strong>프로세스 제어 블록(PCB) 업데이트</strong>: PCB는 프로세스를 나중에 재개하는 데 필요한 모든 정보를 보유합니다.</p>
+<p><strong>PCB 업데이트</strong>: PCB에는 프로세스를 나중에 재개하는 데 필요한 정보가 다 들어 있다.</p>
 <p><img alt="image.png" src="../images/context_switch/image%201.png"></p>
 </li>
 <li>
-<p><strong>다음 프로세스나 스레드 선택</strong>: 스케줄러는 스케줄링 알고리즘에 따라 다음에 실행할 프로세스나 스레드를 결정합니다.</p>
+<p><strong>다음 프로세스나 스레드 선택</strong>: scheduler가 scheduling 알고리즘에 따라 다음에 돌릴 프로세스나 스레드를 고른다.</p>
 </li>
-<li><strong>새 상태 로드</strong>: 선택된 프로세스나 스레드의 저장된 상태를 PCB에서 복원합니다.</li>
+<li><strong>새 상태 로드</strong>: 고른 프로세스나 스레드의 상태를 PCB에서 복원한다.</li>
 </ol>
-<h3>컨텍스트 스위칭에 관련된 구성 요소</h3>
+<h3>Context switch에 관련된 구성 요소</h3>
 <ul>
 <li>
-<p><strong>레지스터</strong>: 데이터와 명령어를 저장하는 CPU 내의 작은 저장 공간.</p>
+<p><strong>Register</strong>: CPU 안의 작은 저장 공간으로, 데이터와 명령어를 담는다.</p>
 <p><img alt="x86 registers" src="../images/context_switch/image%202.png"></p>
 <p>x86 registers</p>
 </li>
 <li>
-<p><strong>프로그램 카운터(PC)</strong>: 다음에 실행할 명령어의 주소를 가리킵니다.</p>
+<p><strong>Program counter(PC)</strong>: 다음에 실행할 명령어의 주소를 가리킨다.</p>
 </li>
-<li><strong>스택 포인터(SP)</strong>: 메모리에서 현재 스택의 최상위를 가리킵니다.</li>
+<li><strong>Stack pointer(SP)</strong>: 현재 stack의 꼭대기를 가리킨다.</li>
 <li>
-<p><strong>메모리 관리 장치(MMU)</strong>: 가상 메모리와 주소 변환을 처리합니다.</p>
+<p><strong>MMU(Memory Management Unit)</strong>: 가상 메모리와 주소 변환을 맡는다.</p>
 <p><img alt="image.png" src="../images/context_switch/image%203.png"></p>
 </li>
 <li>
-<p><strong>Translation Lookaside Buffer(TLB)</strong>: MMU가 가상 주소 변환 속도를 향상시키기 위해 사용하는 캐시.</p>
+<p><strong>TLB(Translation Lookaside Buffer)</strong>: MMU가 주소 변환을 빠르게 하려고 쓰는 캐시다.</p>
 <p><img alt="image.png" src="../images/context_switch/image%204.png"></p>
 </li>
 </ul>
-<h3>컨텍스트 스위칭 시 메모리 관리</h3>
+<h3>Context switch 시 메모리 관리</h3>
 <ul>
-<li><strong>스택</strong>: 각 프로세스/스레드는 함수 호출과 지역 변수를 위한 자체 스택을 가집니다. 컨텍스트 스위칭 시 스택 포인터가 저장되고 복원됩니다.</li>
-<li><strong>힙</strong>: 동적 메모리 할당에 사용되는 메모리. 일반적으로 컨텍스트 스위칭 동안 변경되지 않습니다.</li>
+<li><strong>Stack</strong>: 프로세스나 스레드마다 함수 호출과 지역 변수를 담는 자기 stack이 있다. context switch 때 stack pointer를 저장하고 복원한다.</li>
+<li><strong>Heap</strong>: 동적 할당에 쓰는 메모리다. 보통 context switch 동안 바뀌지 않는다.</li>
 <li>
-<p><strong>메모리 세그먼테이션 및 페이징</strong>: MMU는 활성 프로세스의 주소 공간을 반영하도록 메모리 매핑을 업데이트합니다.</p>
+<p><strong>Segmentation, paging</strong>: MMU가 메모리 매핑을 지금 실행할 프로세스의 주소 공간에 맞게 바꾼다.</p>
 <p><img alt="image.png" src="../images/context_switch/image%205.png"></p>
 </li>
 </ul>
 <p><img alt="image.png" src="../images/context_switch/image%206.png"></p>
-<h3>인터럽트와 트랩</h3>
-<p>컨텍스트 스위칭은 종종 다음에 의해 트리거됩니다:</p>
+<h3>Interrupt와 trap</h3>
+<p>context switch는 주로 이런 interrupt로 시작된다.</p>
 <ul>
 <li>
-<p><strong>하드웨어 인터럽트</strong>: I/O 완료와 같은 이벤트를 나타내는 하드웨어 장치로부터의 신호.</p>
+<p><strong>Hardware interrupt</strong>: I/O 완료 같은 이벤트를 하드웨어 장치가 알린다.</p>
 <p><img alt="x86 Interrupt Descriptor Table(IDT)" src="../images/context_switch/image%207.png"></p>
 <p>x86 Interrupt Descriptor Table(IDT)</p>
 </li>
 <li>
-<p><strong>소프트웨어 인터럽트(트랩)</strong>: 프로그램이 시스템 서비스를 요청하거나 오류를 감지할 때 생성됨.</p>
+<p><strong>Software interrupt(trap)</strong>: 프로그램이 시스템 서비스를 요청하거나 오류를 감지하면 생긴다.</p>
 </li>
-<li><strong>타이머 인터럽트</strong>: 스케줄러가 프로세스에 CPU 시간 슬라이스를 할당하는 데 사용.</li>
+<li><strong>Timer interrupt</strong>: scheduler가 프로세스에 CPU time slice를 나눠 줄 때 쓴다.</li>
 </ul>
-<p>인터럽트가 발생하면 CPU는:</p>
+<p>interrupt가 들어오면 CPU는 이렇게 한다.</p>
 <ol>
-<li>현재 컨텍스트를 저장합니다.</li>
-<li>인터럽트 핸들러를 실행합니다.</li>
-<li>스케줄링 정책에 따라 컨텍스트 스위칭 여부를 결정합니다.</li>
+<li>현재 context를 저장한다.</li>
+<li>interrupt handler를 실행한다.</li>
+<li>scheduling 정책에 따라 context switch를 할지 정한다.</li>
 </ol>
 <hr>
-<h2>프로세스, 스레드 및 경량 스레드</h2>
+<h2>프로세스, 스레드, lightweight thread</h2>
 <h3>프로세스</h3>
-<ul>
-<li><strong>정의</strong>: 실행 중인 독립적인 프로그램으로, 자체 메모리 공간(코드, 데이터, 힙 및 스택 세그먼트)을 가집니다.</li>
-<li><strong>특징</strong>:<ul>
-<li><strong>격리</strong>: 프로세스는 서로 격리되어 있어 보안과 안정성을 높입니다.</li>
-<li><strong>통신</strong>: 프로세스 간 통신(IPC) 메커니즘이 필요하며, 이는 복잡할 수 있습니다.</li>
-<li><strong>컨텍스트 스위칭 오버헤드</strong>: MMU를 업데이트하고 메모리 공간을 전환해야 하므로 오버헤드가 높습니다.</li>
-</ul>
-</li>
-</ul>
+<p>프로세스는 실행 중인 독립 프로그램이고, 코드·데이터·heap·stack segment로 된 자기 메모리 공간을 가진다. 프로세스끼리는 격리돼 있어서 보안과 안정성이 좋다. 대신 서로 통신하려면 IPC가 필요하고, 이게 복잡할 수 있다. context switch 때는 MMU를 업데이트하고 메모리 공간을 바꿔야 해서 overhead가 크다.</p>
 <p><img alt="image.png" src="../images/context_switch/image%208.png"></p>
 <h3>스레드</h3>
-<ul>
-<li><strong>정의</strong>: 스케줄러에 의해 독립적으로 관리될 수 있는 가장 작은 명령어 시퀀스.</li>
-<li><strong>특징</strong>:<ul>
-<li><strong>공유 메모리 공간</strong>: 동일한 프로세스 내의 스레드는 코드, 데이터, 힙 세그먼트를 공유하지만 개별 스택을 가집니다.</li>
-<li><strong>효율성</strong>: 프로세스에 비해 컨텍스트 스위칭 오버헤드가 낮습니다.</li>
-<li><strong>통신</strong>: 동일한 주소 공간을 공유하므로 스레드 간 통신이 용이합니다.</li>
-<li><strong>동기화 문제</strong>: 데이터 경쟁과 불일치를 방지하기 위해 주의 깊은 동기화가 필요합니다.</li>
-</ul>
-</li>
-</ul>
-<h3>경량 스레드</h3>
-<ul>
-<li><strong>정의</strong>: 사용자 공간에서 커널의 개입 없이 관리되는 사용자 수준 스레드(ex. Java Virtual Threads, Erlang lightweight process, Golang goroutines).</li>
-</ul>
+<p>스레드는 scheduler가 독립적으로 관리할 수 있는 가장 작은 명령어 흐름이다. 같은 프로세스 안의 스레드는 코드·데이터·heap segment를 공유하고 stack만 따로 가진다. 그래서 프로세스보다 context switch overhead가 작고, 주소 공간이 같으니 스레드끼리 통신하기도 쉽다. 대신 data race와 데이터 불일치를 막으려면 동기화를 신경 써야 한다.</p>
+<h3>Lightweight thread</h3>
+<p>lightweight thread는 커널 개입 없이 사용자 공간에서 관리하는 사용자 수준 스레드다. Java Virtual Thread, Erlang lightweight process, Go goroutine이 그 예다.</p>
 <p><img alt="image.png" src="../images/context_switch/image%209.png"></p>
-<ul>
-<li><strong>특징</strong>:<ul>
-<li><strong>빠른 컨텍스트 스위칭</strong>: 커널 모드 전환을 피하여 컨텍스트 스위칭이 빠릅니다.</li>
-<li><strong>다수 생성 가능</strong>: 리소스 사용량이 적어 커널 스레드보다 더 많은 경량 스레드를 생성할 수 있습니다.</li>
-<li><strong>제한 사항</strong>:<ul>
-<li><strong>블로킹 호출</strong>: 블로킹 시스템 호출은 커널이 사용자 수준 스레드를 인식하지 못하므로 전체 프로세스를 블록할 수 있습니다.</li>
-<li><strong>CPU 활용도</strong>: 커널 수준 스케줄링 없이 멀티코어 프로세서를 완전히 활용하지 못할 수 있습니다.</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
+<p>커널 모드로 넘어가지 않으니 context switch가 빠르고, 자원을 적게 써서 커널 스레드보다 더 많이 만들 수 있다. 제약도 있다. 커널이 사용자 수준 스레드를 모르기 때문에 blocking system call 하나가 프로세스 전체를 막을 수 있다. 커널 수준 scheduling이 없어서 멀티코어를 다 쓰지 못할 수도 있다.</p>
 <hr>
-<h2>컨텍스트 스위칭 오버헤드 비교</h2>
+<h2>Context switch overhead 비교</h2>
 <h3>프로세스</h3>
-<ul>
-<li><strong>오버헤드 요인</strong>:<ul>
-<li>메모리 주소 공간 전환.</li>
-<li>TLB 플러시 및 리로드.</li>
-<li>페이지 테이블 및 MMU 업데이트.</li>
-<li>많은 상태 정보의 저장 및 복원.</li>
-</ul>
-</li>
-<li><strong>결과</strong>: 높은 오버헤드로 인해 컨텍스트 스위칭이 비교적 느립니다.</li>
-</ul>
+<p>프로세스를 바꿀 때는 메모리 주소 공간을 전환하고, TLB를 flush했다가 다시 채우고, page table과 MMU를 업데이트한다. 저장하고 복원할 상태도 많다. 그래서 context switch가 비교적 느리다.</p>
 <h3>스레드</h3>
-<ul>
-<li><strong>오버헤드 요인</strong>:<ul>
-<li>CPU 레지스터와 스택 포인터의 저장 및 복원.</li>
-<li>메모리 주소 공간 전환이 필요 없음.</li>
-</ul>
-</li>
-<li><strong>결과</strong>: 프로세스보다 오버헤드가 낮아 컨텍스트 스위칭이 빠릅니다.</li>
-</ul>
-<h3>경량 스레드</h3>
-<ul>
-<li><strong>오버헤드 요인</strong>:<ul>
-<li>사용자 공간에서 포인터와 레지스터를 변경하는 것만으로 컨텍스트 스위칭 가능.</li>
-<li>컨텍스트 스위칭에 커널 개입이 없음.</li>
-</ul>
-</li>
-<li><strong>결과</strong>: 가장 낮은 오버헤드로 매우 빠른 컨텍스트 스위칭 가능.</li>
-<li><strong>제한 사항</strong>:<ul>
-<li>커널 수준 스케줄링 없이 멀티코어 프로세서의 이점을 충분히 활용하지 못할 수 있음.</li>
-</ul>
-</li>
-</ul>
+<p>스레드끼리는 CPU 레지스터와 stack pointer만 저장하고 복원하면 된다. 메모리 주소 공간을 바꿀 필요가 없어서 프로세스보다 빠르다.</p>
+<h3>Lightweight thread</h3>
+<p>사용자 공간에서 포인터와 레지스터만 바꾸면 되고, 커널이 끼지 않는다. overhead가 가장 작고 context switch도 가장 빠르다. 다만 커널 수준 scheduling이 없어서 멀티코어의 이점을 다 누리지 못할 수 있다.</p>
 <h3>시각적 비교</h3>
 <table>
 <thead>
@@ -289,7 +232,7 @@
 <th>항목</th>
 <th>프로세스</th>
 <th>스레드</th>
-<th>경량 스레드</th>
+<th>lightweight thread</th>
 </tr>
 </thead>
 <tbody>
@@ -306,13 +249,13 @@
 <td>아니오</td>
 </tr>
 <tr>
-<td>컨텍스트 스위칭 오버헤드</td>
+<td>context switch overhead</td>
 <td>높음</td>
 <td>중간</td>
 <td>낮음</td>
 </tr>
 <tr>
-<td>스케줄링</td>
+<td>scheduling</td>
 <td>커널 수준</td>
 <td>커널 수준</td>
 <td>사용자 수준</td>
@@ -327,36 +270,17 @@
 </table>
 <hr>
 <h2>애플리케이션 설계를 위한 시사점</h2>
-<p>컨텍스트 스위칭 오버헤드의 차이를 이해하는 것은 효율적인 애플리케이션 설계에 중요합니다:</p>
+<p>overhead 차이를 놓고 보면 어떤 걸 쓸지는 이렇게 고른다.</p>
 <ul>
-<li><strong>프로세스를 사용할 때</strong>:<ul>
-<li>격리와 보안이 최우선일 때.</li>
-<li>컨텍스트 스위칭 오버헤드가 큰 문제가 아닐 때.</li>
-</ul>
-</li>
-<li><strong>스레드를 사용할 때</strong>:<ul>
-<li>작업에 공유 메모리와 빠른 통신이 필요할 때.</li>
-<li>낮은 컨텍스트 스위칭 오버헤드가 필요할 때.</li>
-<li>동기화 문제를 처리할 준비가 되어 있을 때.</li>
-</ul>
-</li>
-<li><strong>경량 스레드를 사용할 때</strong>:<ul>
-<li>많은 수의 동시 작업이 필요할 때.</li>
-<li>커널 스케줄링 없이 사용자 공간에서 작업을 관리할 수 있을 때.</li>
-<li>블로킹 시스템 호출을 최소화하거나 논블로킹 대안을 사용할 때.</li>
-</ul>
-</li>
+<li><strong>프로세스</strong>: 격리와 보안이 가장 중요하고 context switch overhead가 크게 문제되지 않으면 프로세스를 쓴다.</li>
+<li><strong>스레드</strong>: 공유 메모리와 빠른 통신이 필요하고, context switch overhead가 작아야 하고, 동기화 문제를 감당할 수 있으면 스레드를 쓴다.</li>
+<li><strong>Lightweight thread</strong>: 동시 작업이 아주 많고, 커널 scheduling 없이 사용자 공간에서 작업을 관리할 수 있고, blocking system call을 줄이거나 non-blocking 대안을 쓸 수 있으면 lightweight thread를 쓴다.</li>
 </ul>
 <hr>
-<h2>파이썬에서 컨텍스트 스위칭 최소화 방법</h2>
-<p>파이썬에서 컨텍스트 스위칭을 최소화하여 애플리케이션의 성능을 향상시킬 수 있습니다. 다음은 파이썬 개발자가 컨텍스트 스위칭을 줄이기 위해 고려할 수 있는 방법들입니다:</p>
+<h2>Python에서 context switch 최소화 방법</h2>
+<p>Python에서 context switch를 줄이는 방법은 이렇다.</p>
 <h3>1. 비동기 프로그래밍 활용</h3>
-<ul>
-<li><strong>GIL(Global Interpreter Lock)</strong>: 파이썬은 GIL 때문에 한 번에 하나의 스레드만 실행할 수 있습니다.</li>
-<li><strong><code>asyncio</code> 라이브러리</strong>: 비동기 I/O를 처리하기 위해 설계된 라이브러리로, 코루틴과 이벤트 루프를 사용하여 컨텍스트 스위칭 오버헤드를 줄입니다.</li>
-<li><strong>코루틴 사용</strong>: <code>async</code>와 <code>await</code> 키워드를 사용하여 비동기 함수(코루틴)를 정의하고 실행합니다.</li>
-<li><strong>예시</strong>:</li>
-</ul>
+<p>Python은 GIL(Global Interpreter Lock) 때문에 한 번에 스레드 하나만 실행한다. <code>asyncio</code>는 비동기 I/O를 위한 라이브러리로, coroutine과 event loop로 context switch overhead를 줄인다. <code>async</code>와 <code>await</code>로 coroutine을 정의하고 실행한다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetch_data</span><span class="p">():</span>
@@ -369,13 +293,8 @@
 
 <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
 </code></pre></div>
-<h3>2. 멀티스레딩 대신 멀티프로세싱 사용</h3>
-<ul>
-<li><strong>멀티프로세싱 모듈</strong>: <code>multiprocessing</code> 모듈을 사용하여 프로세스를 생성하면 GIL의 제한을 우회할 수 있습니다.</li>
-<li><strong>CPU 바운드 작업</strong>: CPU 집약적인 작업의 경우 멀티프로세싱이 더 나은 성능을 제공합니다.</li>
-<li><strong>프로세스 풀 사용</strong>: 프로세스 풀을 사용하여 프로세스 생성을 관리하고 컨텍스트 스위칭 오버헤드를 줄입니다.</li>
-<li><strong>예시</strong>:</li>
-</ul>
+<h3>2. Multithreading 대신 multiprocessing 사용</h3>
+<p><code>multiprocessing</code> 모듈로 프로세스를 만들면 GIL 제한을 우회할 수 있다. CPU bound 작업이라면 multiprocessing이 더 빠르다. process pool을 쓰면 프로세스 생성을 관리하면서 context switch overhead도 줄인다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pool</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">compute</span><span class="p">():</span>
@@ -387,11 +306,7 @@
         <span class="n">p</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">compute</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
 </code></pre></div>
 <h3>3. 스레드 수 최소화 및 재사용</h3>
-<ul>
-<li><strong>스레드 풀 사용</strong>: <code>concurrent.futures.ThreadPoolExecutor</code>를 사용하여 스레드를 관리하고 재사용하여 스레드 생성 오버헤드를 줄입니다.</li>
-<li><strong>불필요한 스레드 생성 회피</strong>: 필요한 최소한의 스레드만 사용하여 컨텍스트 스위칭 빈도를 낮춥니다.</li>
-<li><strong>예시</strong>:</li>
-</ul>
+<p><code>concurrent.futures.ThreadPoolExecutor</code>로 스레드를 재사용하면 스레드 생성 overhead가 준다. 스레드를 꼭 필요한 만큼만 만들면 context switch 빈도도 낮아진다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">task</span><span class="p">():</span>
@@ -403,41 +318,20 @@
         <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
 </code></pre></div>
 <h3>4. 작업 병합 및 일괄 처리</h3>
-<ul>
-<li><strong>작업 병합</strong>: 여러 작은 작업을 하나로 합쳐 컨텍스트 스위칭 횟수를 줄입니다.</li>
-<li><strong>일괄 처리 기법</strong>: 데이터 처리를 일괄적으로 수행하여 오버헤드를 최소화합니다.</li>
-</ul>
+<p>작은 작업 여러 개를 하나로 합치면 context switch 횟수가 준다. 데이터를 batch로 묶어서 처리해도 overhead가 줄어든다.</p>
 <h3>5. 적절한 동시성 모델 선택</h3>
-<ul>
-<li><strong>I/O 바운드 작업</strong>: 비동기 프로그래밍(<code>asyncio</code>)이나 멀티스레딩을 사용하여 컨텍스트 스위칭 오버헤드를 줄입니다.</li>
-<li><strong>CPU 바운드 작업</strong>: 멀티프로세싱을 사용하여 여러 CPU 코어를 활용하고 GIL의 영향을 최소화합니다.</li>
-</ul>
+<p>I/O bound 작업에는 <code>asyncio</code>나 multithreading을 써서 context switch overhead를 줄인다. CPU bound 작업에는 multiprocessing으로 여러 CPU 코어를 쓰고 GIL의 영향을 줄인다.</p>
 <h3>6. C 확장 모듈 사용 고려</h3>
-<ul>
-<li><strong>Cython이나 C 확장 사용</strong>: 성능이 중요한 부분을 C나 Cython으로 작성하면 GIL의 영향을 받지 않으면서 컨텍스트 스위칭 오버헤드를 줄일 수 있습니다.</li>
-<li><strong>예시</strong>:</li>
-</ul>
+<p>성능이 중요한 부분을 C나 Cython으로 작성하면 GIL의 영향을 받지 않으면서 context switch overhead도 줄일 수 있다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># cython: language_level=3</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">compute</span><span class="p">():</span>
     <span class="n">cdef</span> <span class="nb">int</span> <span class="n">i</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000000</span><span class="p">):</span>
         <span class="k">pass</span>
 </code></pre></div>
-<h3>7. CPU 어피니티(CPU Affinity)를 활용한 컨텍스트 스위칭 최소화</h3>
+<h3>7. CPU affinity를 활용한 context switch 최소화</h3>
 <p><img alt="image.png" src="../images/context_switch/image%2010.png"></p>
-<ul>
-<li><strong>CPU 어피니티 설정</strong>: 프로세스를 특정 CPU 코어에 바인딩하여 컨텍스트 스위칭 오버헤드를 줄일 수 있습니다.</li>
-<li><strong>이점</strong>:<ul>
-<li><strong>캐시 로컬리티 향상</strong>: 프로세스가 동일한 코어에서 실행되면 캐시 미스가 줄어듭니다.</li>
-<li><strong>컨텍스트 스위칭 감소</strong>: 프로세스가 코어 간에 이동하지 않아 오버헤드가 감소합니다.</li>
-</ul>
-</li>
-<li><strong>적용 방법</strong>:<ul>
-<li><strong><code>os.sched_setaffinity</code> 함수 사용</strong>: 파이썬에서 프로세스의 CPU 어피니티를 설정할 수 있습니다.</li>
-<li><strong>예시</strong>:</li>
-</ul>
-</li>
-</ul>
+<p>프로세스를 특정 CPU 코어에 묶으면 context switch overhead를 줄일 수 있다. 같은 코어에서 계속 돌면 cache locality가 좋아져서 cache miss가 줄고, 코어 사이를 옮겨 다니지 않으니 overhead도 준다. Python에서는 <code>os.sched_setaffinity</code>로 프로세스의 CPU affinity를 정한다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">compute</span><span class="p">():</span>
@@ -450,24 +344,22 @@
     <span class="n">os</span><span class="o">.</span><span class="n">sched_setaffinity</span><span class="p">(</span><span class="n">pid</span><span class="p">,</span> <span class="p">{</span><span class="n">cpu_id</span><span class="p">})</span>
     <span class="n">compute</span><span class="p">()</span>
 </code></pre></div>
+<p>주의할 점도 있다.</p>
 <ul>
-<li><strong>주의 사항</strong>:<ul>
-<li><strong>멀티프로세싱과 함께 사용</strong>: 여러 프로세스를 생성할 때 각 프로세스에 다른 코어를 할당하여 병렬 처리를 최적화합니다.</li>
-<li><strong>시스템 리소스 고려</strong>: 코어 수보다 많은 프로세스를 생성하면 오히려 성능이 저하될 수 있습니다.</li>
-<li><strong>운영 체제 지원</strong>: CPU 어피니티 설정은 리눅스와 같은 일부 운영 체제에서만 지원될 수 있습니다.</li>
-</ul>
-</li>
+<li>multiprocessing과 같이 쓸 때는 프로세스마다 다른 코어를 할당해서 병렬 처리를 맞춘다.</li>
+<li>코어 수보다 프로세스를 많이 만들면 오히려 느려질 수 있다.</li>
+<li>CPU affinity 설정은 Linux 같은 일부 OS에서만 지원될 수 있다.</li>
 </ul>
 <hr>
 <h2>결론</h2>
-<p>컨텍스트 스위칭은 현대 운영 체제에서 멀티태스킹을 가능하게 하는 기본 메커니즘입니다. CPU가 컨텍스트 스위칭을 어떻게 관리하는지, 그리고 프로세스, 스레드, 경량 스레드 간의 차이를 이해함으로써 개발자는 애플리케이션 성능을 최적화하기 위한 현명한 결정을 내릴 수 있습니다.</p>
+<p>context switch는 OS가 멀티태스킹을 하는 기본 메커니즘이다.</p>
 <ul>
-<li><strong>프로세스</strong>는 격리를 제공하지만 컨텍스트 스위칭 오버헤드가 높습니다.</li>
-<li><strong>스레드</strong>는 메모리 공간을 공유하며, 성능과 복잡성의 균형을 제공합니다.</li>
-<li><strong>경량 스레드</strong>는 가장 빠른 컨텍스트 스위칭을 제공하지만 제한 사항을 관리해야 합니다.</li>
-<li><strong>파이썬에서</strong>, 비동기 프로그래밍, 멀티프로세싱, CPU 어피니티 설정 등을 활용하여 컨텍스트 스위칭 오버헤드를 최소화할 수 있습니다.</li>
+<li>프로세스는 격리돼 있지만 context switch overhead가 크다.</li>
+<li>스레드는 메모리 공간을 공유하고, 성능과 복잡성 사이 중간쯤에 있다.</li>
+<li>lightweight thread는 context switch가 가장 빠르지만 제약을 감수해야 한다.</li>
+<li>Python에서는 비동기 프로그래밍, multiprocessing, CPU affinity 등으로 context switch overhead를 줄일 수 있다.</li>
 </ul>
-<p>적절한 병행성 모델을 선택하는 것은 애플리케이션의 성능 요구 사항, 리소스 제약 조건 및 관리할 복잡성에 따라 달라집니다.</p>
+<p>어떤 동시성 모델을 고를지는 애플리케이션의 성능 요구, 자원 제약, 감당할 수 있는 복잡도에 달렸다.</p>
 
 		<span class="post-tags">
 			Tags:

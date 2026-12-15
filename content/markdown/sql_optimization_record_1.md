@@ -4,17 +4,17 @@ Modified: 2026-03-12 16:52
 Categroy: sql
 Tags: sql, optimization, profile
 Author: Isaac Park
-Summary: 관리자 목록 조회의 5초짜리 SQL 병목을 프로파일링으로 원인을 분해하고, 불필요한 JOIN·ORM 로딩·N+1 쿼리를 제거해 300ms대로 개선한 최적화 사례
+Summary: 5초 넘게 걸리던 관리자 목록 조회를 프로파일링으로 쪼개 보고, 불필요한 JOIN과 ORM 로딩, N+1 쿼리를 걷어내 300ms대로 줄인 기록이다.
 
 ---
 
-> 이 글에서 다루는 코드와 데이터는 기밀 유지를 위해 일부 이름과 용어를 익명화했습니다.
+> 이 글에 나오는 코드와 데이터는 기밀 유지를 위해 일부 이름과 용어를 익명화했다.
 
 ## 1. 현재 상황과 아키텍처
 
-내부 관리 플랫폼에서 ChangeRequest(변경 요청) 관리 기능을 제공하고 있습니다. 사용자가 리소스의 배포, 중지, 재배포 등을 요청하면 권한을 가진 관리자가 이를 승인하거나 반려하는 구조입니다.
+내부 관리 플랫폼에 ChangeRequest(변경 요청) 기능이 있다. 사용자가 리소스 배포, 중지, 재배포 같은 걸 요청하면 권한 있는 관리자가 승인하거나 반려한다.
 
-이번 글에서 다루는 문제는 단순히 “쿼리 하나가 느리다” 수준이 아니라, 목록 조회 전체가 여러 단계의 쿼리와 ORM 로딩 비용까지 겹치면서 응답 시간이 크게 증가하던 사례입니다.
+이 목록 화면이 관리자 계정으로 열면 5초 넘게 걸렸다. 처음엔 느린 쿼리 하나를 찾으면 될 줄 알았는데, 열어 보니 여러 단계의 쿼리에 ORM 로딩 비용까지 겹쳐 있었다.
 
 ### 데이터 모델
 
@@ -44,25 +44,24 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
 
 ### 3-Phase 쿼리 구조
 
-목록 조회는 3단계로 실행됩니다.
+목록 조회는 3단계로 실행된다.
 
-1. **Phase 1 (COUNT)**: `base_query`를 서브쿼리로 감싸 `SELECT count(*)`
+1. **Phase 1 (COUNT)**: `base_query`를 서브쿼리로 두고 바깥에서 `SELECT count(*)`
 2. **Phase 2 (PAGE IDs)**: `base_query`에서 `ORDER BY` + `OFFSET/LIMIT`으로 현재 페이지 ID 추출
 3. **Phase 3 (DETAIL)**: `WHERE id IN (page_ids)`로 상세 데이터 조회
 
-구조 자체는 흔한 패턴이지만, 실제 실행 결과는 꽤 무거웠습니다.
+구조 자체는 흔한 패턴인데, 실제로 돌려 보니 꽤 무거웠다.
 
 * **Admin 사용자 기준**: 144개 쿼리, 5,807ms
 * **Non-admin 사용자 기준**: 110개 쿼리, 1,692ms
 
-즉 병목은 단일 SQL 한 줄에만 있는 것이 아니라, COUNT / 페이지 조회 / 상세 조회 / ORM 추가 로딩이 모두 합쳐진 형태였습니다.
+쿼리가 144개다. COUNT, 페이지 조회, 상세 조회, ORM 추가 로딩이 전부 시간을 나눠 먹고 있었다.
 
 ---
 
 ## 2. SQL 프로파일러
 
-SQLAlchemy를 사용할 때는 ORM이 생성하는 실제 SQL과 바인드 파라미터, 그리고 각 쿼리의 실행 시간을 한눈에 보기 어렵습니다.
-그래서 이번에는 커스텀 프로파일러를 만들어 아래 기능을 확인할 수 있도록 했습니다.
+SQLAlchemy를 쓰면 ORM이 실제로 어떤 SQL을 만드는지, bind parameter에 뭐가 들어가는지, 쿼리마다 몇 ms가 걸리는지 한눈에 보기 어렵다. 그래서 프로파일러를 직접 만들었다.
 
 * 실제 실행 SQL 확인
 * 파라미터 인라인
@@ -100,7 +99,7 @@ def _inline_params(stmt: str, params) -> str:
 
 ### `SQL_NO_CACHE` 컨텍스트 매니저
 
-MySQL 쿼리 캐시 영향을 최대한 줄이고, 순수 실행 시간 경향을 보기 위해 `SQL_NO_CACHE`를 주입했습니다.
+MySQL 쿼리 캐시 영향을 줄이고 실행 시간만 보려고 `SQL_NO_CACHE`를 넣었다.
 
 ```python
 @contextmanager
@@ -143,21 +142,21 @@ def mysql_sql_no_cache(engine):
 | 쿼리 번호      | 소요시간         | 내용                                 |
 | ---------- | ------------ | ---------------------------------- |
 | [1]–[9]    | ~156ms       | 사전 설정 (statements, writable IDs 등) |
-| [10]       | **1,677ms**  | Phase 1 — COUNT                    |
-| [11]       | **1,666ms**  | Phase 2 — PAGE IDs                 |
-| [12]       | 150ms        | Phase 3 — DETAIL                   |
+| [10]       | **1,677ms**  | Phase 1: COUNT                    |
+| [11]       | **1,666ms**  | Phase 2: PAGE IDs                 |
+| [12]       | 150ms        | Phase 3: DETAIL                   |
 | [13]–[144] | **~2,145ms** | ORM selectin cascade (132쿼리)       |
 
-여기서 바로 보이는 것은 다음 두 가지입니다.
+표만 봐도 두 군데가 눈에 띈다.
 
-1. **Phase 1, 2가 비정상적으로 무겁다**
-2. **Phase 3 이후 ORM 추가 쿼리가 과도하게 발생한다**
+1. Phase 1, 2가 비정상적으로 무겁다.
+2. Phase 3 뒤로 ORM 추가 쿼리가 132개나 나간다.
 
 ### 3가지 병목 식별
 
 **병목 1**: Phase 1, 2의 `target_meta_tb` BNL join
 
-`base_query`에 `target_meta_tb`가 6-arm OR 조건으로 outer join되어 있었습니다.
+`base_query`에 `target_meta_tb`가 6-arm OR 조건으로 outer join돼 있었다.
 
 ```python
 base_query = (
@@ -181,8 +180,7 @@ base_query = (
 )
 ```
 
-문제는 이 join이 COUNT와 PAGE IDs 단계에도 그대로 포함되어 있었다는 점입니다.
-즉 실제로 아직 상세 데이터가 필요하지 않은 단계에서도, 무거운 join 비용을 계속 지불하고 있었습니다.
+이 join이 COUNT와 PAGE IDs 단계에도 그대로 들어가 있었다. `project_space_name`은 상세 조회에서나 쓰는 값인데, 건수만 세는 단계에서도 무거운 join 비용을 매번 내고 있었다.
 
 **병목 2**: Phase 3에서 ORM 객체 전체 SELECT → selectin cascade
 
@@ -196,9 +194,7 @@ query = select(
 )
 ```
 
-이렇게 ORM 객체 전체를 SELECT에 포함하면, 결과 반환 이후 SQLAlchemy가 `lazy='selectin'` 관계를 따라 추가 로딩을 수행할 수 있습니다.
-
-이번 케이스에서는 이 비용이 매우 크게 나타났고, 결과적으로 **132개 추가 쿼리**가 발생했습니다.
+ORM 객체를 통째로 SELECT하면 SQLAlchemy가 결과를 돌려준 뒤 `lazy='selectin'` 관계를 따라 추가로 로딩할 수 있다. 여기서는 그게 쿼리 132개였다.
 
 **병목 3**: Non-admin N+1 `get_user_statements()`
 
@@ -213,13 +209,13 @@ for request, ..., project_space_name in rows:
         )
 ```
 
-권한 체크 자체는 필요하지만, 동일한 성격의 데이터를 반복 조회하면서 N+1 형태가 발생하고 있었습니다.
+권한 체크는 필요하다. 다만 같은 데이터를 row마다 다시 조회하면서 N+1이 됐다.
 
 ---
 
 ## 4. EXPLAIN ANALYZE로 쿼리 분석
 
-Phase 1 COUNT 쿼리에 `ANALYZE SQL_NO_CACHE`를 실행했습니다.
+Phase 1 COUNT 쿼리에 `ANALYZE SQL_NO_CACHE`를 돌렸다.
 
 | table              | type    | rows      | r_rows    | Extra                     |
 | ------------------ | ------- | --------- | --------- | ------------------------- |
@@ -229,15 +225,15 @@ Phase 1 COUNT 쿼리에 `ANALYZE SQL_NO_CACHE`를 실행했습니다.
 | ...                | eq_ref  | 1         | ...       | ...                       |
 | **target_meta_tb** | **ALL** | **5,173** | **5,177** | **Using where; BNL join** |
 
-`change_request_tb` 6,293행과 `target_meta_tb` 5,177행이 결합되면서, 대략 **3,260만 번 수준의 비교 연산**이 발생하고 있었습니다.
+`change_request_tb` 6,293행과 `target_meta_tb` 5,177행을 맞대 보느라 비교를 3,260만 번쯤 하고 있었다.
 
-즉 `OR` 기반 join 조건이 인덱스 활용을 어렵게 만들고, 그 결과 BNL(Block Nested Loop) 풀 스캔이 발생한 것입니다.
+`OR`로 엮은 join 조건은 인덱스를 타기 어렵다. 그래서 `target_meta_tb`를 BNL(Block Nested Loop)로 풀 스캔했다.
 
 ---
 
 ## 5. 근본 원인 분석
 
-정리하면 병목은 아래 3가지로 분류할 수 있었습니다.
+병목은 세 가지였다.
 
 | # | 근본 원인                                                 | 영향 범위     | 소요시간               |
 | - | ----------------------------------------------------- | --------- | ------------------ |
@@ -249,7 +245,7 @@ Phase 1 COUNT 쿼리에 `ANALYZE SQL_NO_CACHE`를 실행했습니다.
 
 ## 6. 수정 전략
 
-수정 방향은 다음 3가지로 잡았습니다.
+병목마다 하나씩, 세 가지를 고치기로 했다.
 
 1. **Fix 1**: `base_query`에서 `target_meta_tb` / `project_space_tb` join 제거, Phase 3에서만 유지
 2. **Fix 2**: Phase 3 SELECT에서 ORM 객체를 스칼라 컬럼으로 교체
@@ -257,10 +253,9 @@ Phase 1 COUNT 쿼리에 `ANALYZE SQL_NO_CACHE`를 실행했습니다.
 
 ---
 
-## 7. 테스트 먼저 — 회귀 방지
+## 7. 테스트 먼저: 회귀 방지
 
-최적화 작업에서 종종 놓치기 쉬운 것이 “성능은 좋아졌는데 기능이 깨지는 문제”입니다.
-그래서 코드 변경 전에 성능 회귀 테스트와 기능 회귀 테스트를 먼저 작성합니다.
+최적화하다 보면 빨라졌는데 기능이 깨져 있는 경우가 종종 있다. 그래서 코드를 건드리기 전에 성능 회귀 테스트와 기능 회귀 테스트부터 썼다.
 
 ### QueryCounter
 
@@ -318,8 +313,7 @@ async def test_non_admin_default_query_count(self, ...):
 
 ### 기능 회귀 테스트
 
-성능 개선 과정에서 정렬, 필터 등 기존 기능이 깨지지 않았는지도 함께 검증합니다.
-예를 들어 `base_query`의 join을 변경하면 ORDER BY 동작이 달라질 수 있으므로, 정렬 테스트를 미리 작성해 두었습니다.
+정렬, 필터 같은 기존 기능도 같이 확인한다. `base_query`의 join을 바꾸면 ORDER BY 동작이 달라질 수 있어서 정렬 테스트를 미리 써 뒀다.
 
 ```python
 async def test_order_by_id_desc(self, ...):
@@ -361,7 +355,7 @@ async def test_order_by_target_type(self, ...):
     assert types_asc == list(reversed(types_desc))
 ```
 
-이런 기능 테스트가 있으면 join을 제거하거나 SELECT 컬럼을 변경해도 **정렬/필터 동작 등 기능이 그대로인지 즉시 확인**할 수 있습니다.
+이 테스트가 있으면 join을 빼거나 SELECT 컬럼을 바꾼 뒤에 정렬과 필터가 그대로인지 바로 알 수 있다.
 
 ### 테스트 데이터
 
@@ -370,7 +364,7 @@ async def test_order_by_target_type(self, ...):
 * Admin / Non-admin 각각 검증
 * 검색, 정렬, 필터 조합별 파라미터화 테스트
 
-이 테스트로 **다시 느려지지 않도록 상한을 고정하는 역할**도 합니다.
+상한을 테스트에 박아 두었으니 나중에 다시 느려지면 테스트가 먼저 깨진다.
 
 ---
 
@@ -378,7 +372,7 @@ async def test_order_by_target_type(self, ...):
 
 ### Fix 1: `base_query`에서 `target_meta_tb` join 제거
 
-**Before** — Phase 1, 2 모두 `target_meta_tb` BNL join 포함
+**Before**: Phase 1, 2 모두 `target_meta_tb` BNL join 포함
 
 ```python
 base_query = (
@@ -401,7 +395,7 @@ base_query = (
 )
 ```
 
-**After** — `target_meta_tb` / `project_space_tb` join 제거, Phase 3에서만 유지
+**After**: `target_meta_tb` / `project_space_tb` join 제거, Phase 3에서만 유지
 
 ```python
 base_query = (
@@ -416,7 +410,7 @@ base_query = (
 )
 ```
 
-핵심: **COUNT와 PAGE IDs 단계에서 필요하지 않은 join은 제거한다**는 것입니다.
+COUNT와 PAGE IDs 단계에서 쓰지 않는 join은 뺐다.
 
 ### Fix 2: Phase 3 ORM 객체 → 스칼라 컬럼
 
@@ -463,8 +457,7 @@ for request, ..., is_external, auto_parent_id, auto_name in rows:
     data.update(is_external=is_external)
 ```
 
-**실제로 사용하는 값이 몇 개 안 된다면 ORM 객체 전체를 읽을 이유가 없습니다.**
-필요한 스칼라 컬럼만 가져오는 편이 훨씬 안전하고 예측 가능합니다.
+실제로 쓰는 값은 `is_external`, `automation_id`, `name` 세 개뿐이었다. 이럴 땐 ORM 객체를 통째로 읽을 이유가 없다. 필요한 컬럼만 가져오면 추가 쿼리가 나갈 틈이 없다.
 
 ### Fix 3: N+1 → 사전 조회 statements 전달
 
@@ -491,7 +484,7 @@ updatable = permission_service.can_user_create_resource_from_statements(
 )
 ```
 
-**반복 DB 조회를 제거하고 이미 읽은 데이터를 재사용**하도록 개선했습니다.
+row마다 DB를 다시 보던 걸, 함수 시작할 때 읽어 둔 값을 재사용하도록 바꿨다.
 
 ---
 
@@ -502,9 +495,9 @@ updatable = permission_service.can_user_create_resource_from_statements(
 | 쿼리 번호     | 소요시간     | 내용                                         |
 | --------- | -------- | ------------------------------------------ |
 | [1]–[9]   | ~156ms   | 사전 설정 (statements, writable IDs)           |
-| [10]      | **12ms** | Phase 1 — COUNT (target_meta join 제거)      |
-| [11]      | **18ms** | Phase 2 — PAGE IDs (target_meta join 제거)   |
-| [12]      | **45ms** | Phase 3 — DETAIL (target_meta BNL, 10행 입력) |
+| [10]      | **12ms** | Phase 1: COUNT (target_meta join 제거)      |
+| [11]      | **18ms** | Phase 2: PAGE IDs (target_meta join 제거)   |
+| [12]      | **45ms** | Phase 3: DETAIL (target_meta BNL, 10행 입력) |
 | [13]–[19] | ~106ms   | User → Role → Policy 관계 eager-load         |
 
 ### 전후 비교
@@ -528,16 +521,16 @@ Phase 3   (13%) ███████
 User 관계 로딩 (31%) ████████████████
 ```
 
-Fix 2로 리소스 객체의 selectin cascade(132쿼리)는 완전히 제거되었습니다. 남은 31%는 `ChangeRequest`의 `submitter`/`reviewer` → `User` → `Role` → `Policy` 관계의 eager-load로, 이번 최적화 대상과는 별개의 쿼리입니다.
+Fix 2로 리소스 객체의 selectin cascade(132쿼리)는 다 없어졌다. 남은 31%는 `ChangeRequest`의 `submitter`, `reviewer`에서 `User`, `Role`, `Policy`로 이어지는 eager-load다. 이번에 손댄 쿼리와는 별개다.
 
 ---
 
 ## 10. 결론
 
-3가지 수정을 통해 다음과 같은 개선을 얻었습니다.
+세 군데를 고치고 나니 이렇게 됐다.
 
-* **Admin**: 5.8초 → 337ms (**17배 개선**)
-* **Non-admin**: 1.7초 → 543ms (**3.1배 개선**)
+* **Admin**: 5.8초 → 337ms (17배)
+* **Non-admin**: 1.7초 → 543ms (3.1배)
 
 | Fix | 내용                                   | 효과             |
 | --- | ------------------------------------ | -------------- |
@@ -548,16 +541,16 @@ Fix 2로 리소스 객체의 selectin cascade(132쿼리)는 완전히 제거되�
 ### 핵심 교훈
 
 * **ORM의 숨겨진 비용**
-  `select(OrmModel)` 한 줄이 의도치 않은 추가 쿼리를 유발할 수 있습니다. 실제로 필요한 컬럼만 가져오는 것이 안전합니다.
+  `select(OrmModel)` 한 줄이 쿼리 132개로 불어날 수 있다. 필요한 컬럼만 가져오는 게 안전하다.
 
 * **프로파일러의 중요성**
-  SQLAlchemy 이벤트 훅으로 파라미터 인라인과 타이밍을 수집하면, ORM이 숨기고 있는 실제 실행 비용을 드러낼 수 있습니다.
+  SQLAlchemy event hook으로 파라미터를 채운 SQL과 실행 시간을 모으면 ORM 뒤에 가려진 실제 비용이 보인다.
 
 * **EXPLAIN이 보여주는 것**
-  단순히 “느리다”가 아니라, 어떤 join 전략이 사용되었고 왜 비용이 커졌는지까지 확인할 수 있어야 합니다.
+  느리다는 것만으로는 부족하다. 어떤 join 전략을 썼고 왜 비용이 커졌는지까지 봐야 고칠 곳이 나온다.
 
 * **테스트 먼저**
-  쿼리 수와 실행 시간의 상한을 테스트로 고정해 두면, 이후 리팩터링이나 기능 추가 시 성능 회귀를 훨씬 빨리 발견할 수 있습니다.
+  쿼리 수와 실행 시간 상한을 테스트로 고정해 두면 나중에 리팩터링하거나 기능을 붙일 때 성능 회귀를 바로 잡는다.
 
 ### 향후 개선 여지
 

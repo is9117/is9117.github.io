@@ -15,11 +15,11 @@
 		<meta name="robots" content="index,follow,max-image-preview:large" />
 
 		<!-- Metadata -->
-		<meta name="description" content="MySQL 8.0에서 서비스를 멈추지 않고 스키마를 변경하는 방법을 정리합니다. table-copy와 in-place DDL의 차이, Online DDL이 잡는 락의 범위를 짚고, DML과 DDL을 동시에 돌려 무중단 여부를 검증한 테스트까지 다룹니다." />
+		<meta name="description" content="MySQL 8.0에서 서비스를 멈추지 않고 스키마를 바꾸는 방법을 정리했다. table-copy와 in-place DDL의 차이, Online DDL이 거는 lock의 범위를 보고, DML과 DDL을 동시에 돌려 무중단인지 검증했다." />
 		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
 		<meta property="og:locale" content="ko_KR" />
 		<meta property="og:title" content="mysql 8.0 무중단 migration 방법" />
-		<meta property="og:description" content="MySQL 8.0에서 서비스를 멈추지 않고 스키마를 변경하는 방법을 정리합니다. table-copy와 in-place DDL의 차이, Online DDL이 잡는 락의 범위를 짚고, DML과 DDL을 동시에 돌려 무중단 여부를 검증한 테스트까지 다룹니다." />
+		<meta property="og:description" content="MySQL 8.0에서 서비스를 멈추지 않고 스키마를 바꾸는 방법을 정리했다. table-copy와 in-place DDL의 차이, Online DDL이 거는 lock의 범위를 보고, DML과 DDL을 동시에 돌려 무중단인지 검증했다." />
 		<meta property="og:type" content="article" />
 		<meta property="og:url" content="https://blog.i544c.com/mysql-80-mujungdan-migration-bangbeob.html" />
 		<meta property="article:published_time" content="2024-07-22T18:55:00+09:00" />
@@ -33,7 +33,7 @@
 		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:card" content="summary" />
 		<meta name="twitter:title" content="mysql 8.0 무중단 migration 방법" />
-		<meta name="twitter:description" content="MySQL 8.0에서 서비스를 멈추지 않고 스키마를 변경하는 방법을 정리합니다. table-copy와 in-place DDL의 차이, Online DDL이 잡는 락의 범위를 짚고, DML과 DDL을 동시에 돌려 무중단 여부를 검증한 테스트까지 다룹니다." />
+		<meta name="twitter:description" content="MySQL 8.0에서 서비스를 멈추지 않고 스키마를 바꾸는 방법을 정리했다. table-copy와 in-place DDL의 차이, Online DDL이 거는 lock의 범위를 보고, DML과 DDL을 동시에 돌려 무중단인지 검증했다." />
 		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:site" content="@i544c_park" />
 		<meta name="twitter:creator" content="@i544c_park" />
@@ -61,7 +61,7 @@
 			"mainEntityOfPage": {"@type": "WebPage", "@id": "https://blog.i544c.com/mysql-80-mujungdan-migration-bangbeob.html"},
 			"url": "https://blog.i544c.com/mysql-80-mujungdan-migration-bangbeob.html",
 			"headline": "mysql 8.0 \ubb34\uc911\ub2e8 migration \ubc29\ubc95",
-			"description": "MySQL 8.0\uc5d0\uc11c \uc11c\ube44\uc2a4\ub97c \uba48\ucd94\uc9c0 \uc54a\uace0 \uc2a4\ud0a4\ub9c8\ub97c \ubcc0\uacbd\ud558\ub294 \ubc29\ubc95\uc744 \uc815\ub9ac\ud569\ub2c8\ub2e4. table-copy\uc640 in-place DDL\uc758 \ucc28\uc774, Online DDL\uc774 \uc7a1\ub294 \ub77d\uc758 \ubc94\uc704\ub97c \uc9da\uace0, DML\uacfc DDL\uc744 \ub3d9\uc2dc\uc5d0 \ub3cc\ub824 \ubb34\uc911\ub2e8 \uc5ec\ubd80\ub97c \uac80\uc99d\ud55c \ud14c\uc2a4\ud2b8\uae4c\uc9c0 \ub2e4\ub8f9\ub2c8\ub2e4.",
+			"description": "MySQL 8.0\uc5d0\uc11c \uc11c\ube44\uc2a4\ub97c \uba48\ucd94\uc9c0 \uc54a\uace0 \uc2a4\ud0a4\ub9c8\ub97c \ubc14\uafb8\ub294 \ubc29\ubc95\uc744 \uc815\ub9ac\ud588\ub2e4. table-copy\uc640 in-place DDL\uc758 \ucc28\uc774, Online DDL\uc774 \uac70\ub294 lock\uc758 \ubc94\uc704\ub97c \ubcf4\uace0, DML\uacfc DDL\uc744 \ub3d9\uc2dc\uc5d0 \ub3cc\ub824 \ubb34\uc911\ub2e8\uc778\uc9c0 \uac80\uc99d\ud588\ub2e4.",
 			"image": "https://blog.i544c.com/images/profile.jpeg",
 			"datePublished": "2024-07-22T18:55:00+09:00",
 			"dateModified": "2024-09-23T15:46:00+09:00",
@@ -128,77 +128,76 @@
 	</header>
 
 	<h2>배경</h2>
-<p>배포에서 디비 마이그레이션이 있을 때, 서비스에 장애발생 여부를 확인 하기 어려워 중단배포를 하는 경우가 있습니다.</p>
-<p>migration 시 일부 table lock이 발생하여 쿼리와 insert / update / delete 등 DML이 동작하지 않는 경우 서비스의 장애를 방생할 수 있습니다.</p>
-<p>다만 최신 RDBMS는 무중단 migration 기술을 지원합니다.</p>
-<p>실 서비스 중인 케어의 mysql 8.0을 기준으로 무중단 migration 기술소개와 동작원리, 중단, 무중단 마이그레이션 구분 방법 및 검증테스트 등 을 소개해드리려고 합니다.</p>
+<p>배포에 DB migration이 끼어 있으면 서비스에 장애가 날지 미리 알기 어려워서 중단 배포를 할 때가 있다.</p>
+<p>migration 중에 table lock이 걸려 조회나 insert / update / delete 같은 DML이 멈추면 그대로 서비스 장애가 된다.</p>
+<p>그런데 요즘 RDBMS는 무중단 migration을 지원한다.</p>
+<p>실서비스 중인 케어의 MySQL 8.0을 기준으로 무중단 migration이 어떻게 동작하는지, 중단·무중단 migration을 어떻게 구분하는지 정리하고 직접 검증해 봤다.</p>
 <h2>배경기술</h2>
 <h3>SQL</h3>
-<p><code>DDL(Data Definition Language)</code>는 디비의 스키마를 정의, 수정, 삭제 등 관리 가능한 sql입니다. Table관련으로 <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code> 등이 있습니다.</p>
-<p><code>DML(Data Manipulation Language)</code>는 디비의 table 내 개별 혹은 여러 row를 조회, 추가, 수정, 삭제 등 관리 가능한 sql입니다. <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> 등이 있습니다.</p>
-<p>DCL, TCL은 이번 범위가 아니여 넘어가겠습니다.</p>
+<p><code>DDL(Data Definition Language)</code>은 DB 스키마를 만들고 고치고 지우는 SQL이다. table 관련으로는 <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>가 있다.</p>
+<p><code>DML(Data Manipulation Language)</code>은 table의 row를 조회·추가·수정·삭제하는 SQL이다. <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>가 있다.</p>
+<p>DCL, TCL은 이번 범위가 아니라서 넘어간다.</p>
 <h3>Table-Copy algorithm</h3>
-<p>이전 mysql 버전은 모든 DDL 동작에 table-copy algorithm을 사용했습니다. 이는 전체 table lock이 포함되며 table 데이터 크기에 따라 필요 시 수 시간의 시간이 소요 됩니다.</p>
-<p>기본 원리는 전체 DML을 막도록 table lock을 걸고 데이터를 새로운 테이블에 복사하여 DDL을 적용합니다. 그 후 새로운 테이블 데이터를 기존 테이블에 복사하게 됩니다.</p>
-<p>이 케이스가 중단배포의 가장 큰 원인이고 이를 줄이거나 없이 할 수 있다면 무중단 배포가 가능합니다.</p>
+<p>예전 MySQL은 모든 DDL에 table-copy algorithm을 썼다. table 전체에 lock이 걸리고, 데이터 크기에 따라 몇 시간씩 걸리기도 한다.</p>
+<p>동작은 이렇다. DML을 전부 막도록 table lock을 걸고, 데이터를 새 table에 복사하면서 DDL을 적용한다. 그다음 새 table의 데이터를 기존 table에 복사한다.</p>
+<p>중단 배포를 하게 되는 가장 큰 원인이 이 경우다. 이걸 줄이거나 없앨 수 있으면 무중단 배포가 된다.</p>
 <h3>Online DDL</h3>
-<p>mysql 8.0 InnoDB storage engine에서는 Online DDL이라는 기술을 지원합니다.</p>
-<p>Online DDL이란 <code>instance</code>, <code>in-place</code> 테이블 변경이 가능하고 <code>Concurrent DML</code>을 지원합니다.</p>
+<p>MySQL 8.0의 InnoDB storage engine은 Online DDL을 지원한다.</p>
+<p>Online DDL은 table을 <code>instance</code>, <code>in-place</code>로 변경할 수 있고 그동안 <code>Concurrent DML</code>을 허용한다.</p>
 <p>https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl.html</p>
-<p>위 공식 문서의 online DDL에 대한 특징을 설명한 문구입니다.</p>
+<p>공식 문서는 Online DDL의 장점을 이렇게 적고 있다.</p>
 <ul>
-<li>테이블을 몇 분 또는 몇 시간 동안 사용할 수 없게 만드는 것이 실용적이지 않은 바쁜 생산 환경에서의 개선된 응답성과 가용성.</li>
-<li>실시간(in-place) 작업의 경우, LOCK 절을 사용하여 DDL 작업 중 성능과 동시성 사이의 균형을 조정할 수 있는 능력. 자세한 내용은 LOCK 절을 참조하십시오.</li>
-<li>copy-table 방법보다 적은 디스크 공간 사용 및 I/O 오버헤드.</li>
+<li>table을 몇 분, 몇 시간씩 못 쓰게 둘 수 없는 바쁜 production 환경에서 응답성과 가용성이 좋아진다.</li>
+<li>in-place 작업이면 LOCK 절로 DDL 중의 성능과 동시성 사이 균형을 조절할 수 있다. 자세한 내용은 문서의 LOCK 절 설명에 있다.</li>
+<li>copy-table 방식보다 디스크 공간과 I/O overhead가 적다.</li>
 </ul>
 <h3>DDL Algorithm</h3>
 <p><code>instance:</code></p>
-<p>instance DDL algorithm은 meta데이터만 변경합니다. 일부 SQL 혹은 조건이 맞는 경우에만 사용 가능합니다.</p>
-<p>실제 데이터를 건들지 않기때문에 말 그대로 “바로” DDL을 실행 할 수 있습니다.</p>
-<p>가능한 SQL과 조건은 아래에 자세한 설명으로 확인 하실 수 있습니다.</p>
+<p>instance DDL algorithm은 metadata만 바꾼다. 일부 SQL이나 조건이 맞을 때만 쓸 수 있다.</p>
+<p>실제 데이터를 건드리지 않으니 말 그대로 “바로” DDL이 끝난다.</p>
+<p>어떤 SQL과 조건에서 되는지는 아래에서 다시 본다.</p>
 <p><code>in-place:</code></p>
-<p>in-place DDL algorithm이란 table copy 없이 최소한의 lock을 활용해 기존 구조를 유지하며 데이터를 수정하는 방법입니다.</p>
-<p>LOCK=NONE 시 (아래 참고) concurrent DML을 지원하게 되는데, 필요한 데이터만(one row, meta data) lock을 사용합니다. DML이 종료 시 lock을 풀어주는 방식을 사용합니다.</p>
+<p>in-place DDL algorithm은 table copy 없이 lock을 최소한으로만 걸고, 기존 구조를 유지한 채 데이터를 고친다.</p>
+<p>LOCK=NONE이면(아래 참고) concurrent DML을 허용한다. 필요한 데이터(row 하나, metadata)에만 lock을 걸고, DML이 끝나면 lock을 푼다.</p>
 <p><code>copy:</code></p>
-<p>이전 설명 한 table-copy algorithm 입니다.</p>
+<p>앞에서 본 table-copy algorithm이다.</p>
 <h3>in-place DDL Lock</h3>
-<p>LOCK은 <code>in-place</code>으로 수행되는 작업에 사용될 수 있으며, 작업 중 테이블에 대한 동시 접근 정도를 미세 조정하는 데 유용합니다. </p>
-<p><code>instance</code> 수행되는 작업에는 LOCK=DEFAULT만 지원됩니다. ALGORITHM 절은 주로 성능 비교를 위해 사용되며, 문제가 발생할 경우 기존의 테이블 복사 방법으로 돌아가기 위한 대안으로 사용됩니다. 예를 들어:</p>
-<p>실시간 ALTER TABLE 작업 중에 테이블을 읽기, 쓰기 또는 둘 다 사용할 수 없게 만드는 실수를 피하려면 ALTER TABLE 문에 <strong>LOCK=NONE(읽기 및 쓰기 허용)</strong> 또는 LOCK=SHARED(읽기 허용)와 같은 절을 지정하십시오. 
-요청된 수준의 동시성이 사용 불가능한 경우 작업은 즉시 중단됩니다.</p>
+<p>LOCK 절은 <code>in-place</code> 작업에 쓸 수 있고, 작업 중에 table에 동시 접근을 얼마나 허용할지 조절한다.</p>
+<p><code>instance</code> 작업에는 LOCK=DEFAULT만 된다. ALGORITHM 절은 주로 성능을 비교할 때, 그리고 문제가 생겼을 때 예전 table-copy 방식으로 돌아가는 용도로 쓴다.</p>
+<p>in-place ALTER TABLE 중에 실수로 table 읽기나 쓰기를 막지 않으려면 ALTER TABLE 문에 LOCK=NONE(읽기·쓰기 허용)이나 LOCK=SHARED(읽기만 허용)를 명시하면 된다. 요청한 수준의 동시성을 지원하지 못하는 작업이면 바로 실패한다.</p>
 <h3>목표</h3>
-<p>무중단 배포, lock free DDL을 실행하기 위하여 아래의 조건을 만족시켜야 됩니다.</p>
+<p>무중단 배포, 즉 lock free DDL을 하려면 아래 둘 중 하나여야 한다.</p>
 <ul>
 <li>instance DDL algorithm 사용</li>
 <li>in-place DDL algorithm &amp;&amp; LOCK=NONE 사용</li>
 </ul>
 <h2>확인방법</h2>
-<p>일반적으로 온라인 DDL을 활성화하기 위해 특별한 조치를 취할 필요는 없습니다. 기본적으로 MySQL은 가능한 최소한의 <code>LOCK</code>으로 <code>instance</code>이거나 <code>in-place</code>으로 작업을 수행합니다.</p>
-<p>DDL 작업의 측면을 제어하려면 ALTER TABLE 문에서 ALGORITHM 및 LOCK 절을 사용할 수 있습니다. 이 절들은 테이블 및 열 지정에서 쉼표로 구분하여 문장의 끝에 배치됩니다. 예를 들어:</p>
+<p>Online DDL을 켜려고 따로 할 일은 없다. MySQL은 기본적으로 가능한 한 가장 약한 <code>LOCK</code>으로, <code>instance</code>나 <code>in-place</code>로 작업한다.</p>
+<p>직접 정하고 싶으면 ALTER TABLE 문에 ALGORITHM, LOCK 절을 붙인다. 문장 끝에 table·column 지정과 쉼표로 구분해서 넣는다.</p>
 <div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">tbl_name</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="k">column</span><span class="p">),</span><span class="w"> </span><span class="n">ALGORITHM</span><span class="o">=</span><span class="n">INPLACE</span><span class="p">,</span><span class="w"> </span><span class="k">LOCK</span><span class="o">=</span><span class="k">NONE</span><span class="p">;</span>
 </code></pre></div>
-<p><strong>서비스 영향을 최소화하면서 가능한 알고리즘을 확인해 보는 방법:</strong></p>
+<p>서비스 영향을 최소화하면서 어떤 algorithm이 되는지 확인하려면 아래 순서로 시도한다.</p>
 <ol>
-<li>ALGORITHM=INSTANT 옵션으로 스키마 변경을 시도</li>
-<li>실패하면 ALGORITHM=INPLACE, LOCK=NONE 옵션으로 스키마 변경을 시도</li>
-<li>실패하면 ALGORITHM=INPLACE, LOCK=SHARED 옵션으로 스키마 변경을 시도</li>
-<li>실패하면 ALGORITHM=COPY, LOCK=SHARED 옵션으로 스키마 변경을 시도</li>
-<li>실패하면 ALGORITHM=COPY, LOCK=EXCLUSIVE 옵션으로 스키마 변경을 시도</li>
+<li>ALGORITHM=INSTANT로 스키마 변경을 시도한다.</li>
+<li>실패하면 ALGORITHM=INPLACE, LOCK=NONE로 시도한다.</li>
+<li>실패하면 ALGORITHM=INPLACE, LOCK=SHARED로 시도한다.</li>
+<li>실패하면 ALGORITHM=COPY, LOCK=SHARED로 시도한다.</li>
+<li>실패하면 ALGORITHM=COPY, LOCK=EXCLUSIVE로 시도한다.</li>
 </ol>
-<p><strong>&gt;&gt; 1, 2번으로 되지 않는다면 DML을 멈춘 다음 스키마 변경을 해야 하는 작업임.</strong></p>
+<p>1, 2번으로 안 되면 DML을 멈추고 스키마를 바꿔야 하는 작업이다.</p>
 <p><a href="https://blog.bespinglobal.com/post/mysql-online-ddl-%EB%B3%84-%EC%A0%81%EC%9A%A9-%EA%B0%80%EB%8A%A5%ED%95%9C-%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98-8-0-%EC%9D%B4%EC%83%81/">[blog.bespinglobal.com/post/mysql-online-ddl-별-적용-가능한-알고리즘-8-0-이상]</a></p>
-<p><strong>아래 링크에서 정리 된 table로 확인 할 수 도 있습니다:</strong></p>
+<p>공식 문서에 작업별로 정리된 표도 있다.</p>
 <p>https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl-operations.html</p>
 <p><img alt="Untitled" src="../images/mysql_8_migration/Untitled.png"></p>
-<p>예시로 <strong>adding column DDL</strong>은 최악으로 <code>in-place</code>, <code>lock=NONE(permits concurrent DML)</code>인 것을 확인 할 수 있습니다.</p>
-<p>주의할 점은 adding column DDL의 rebuilds table 예외는 아래와 같습니다.</p>
+<p>예를 들어 adding column DDL은 최악이어도 <code>in-place</code>, <code>lock=NONE(permits concurrent DML)</code>이다.</p>
+<p>다만 adding column DDL도 아래 경우에는 table을 rebuild한다.</p>
 <ul>
 <li><strong>Changing the Data Type</strong>: If the column addition involves a data type change that affects the physical storage format.</li>
 <li><strong>Column Position</strong>: If the column is added at a specific position other than the end, especially in older versions before MySQL 8.0.29.</li>
 <li><strong>Row Format</strong>: If the table uses <code>ROW_FORMAT=COMPRESSED</code>.</li>
 <li><strong>Space Limitations</strong>: If the addition exceeds the maximum row size limits.</li>
 </ul>
-<p>가장 처음의 table physical storage format들은 아래와 같습니다.</p>
+<p>첫 항목에서 말하는 physical storage format은 아래 네 가지다.</p>
 <ul>
 <li><strong>Compact</strong>: Stores data compactly, minimizing storage usage.</li>
 <li><strong>Redundant</strong>: Legacy format, uses more storage.</li>
@@ -206,7 +205,7 @@
 <li><strong>Compressed</strong>: Compresses data for storage efficiency.</li>
 </ul>
 <h2>django단 확인</h2>
-<p><code>sqlmigration</code> 장고커멘드로 마이그레이션 시 실행되는 SQL을 확인 할 수 있습니다.</p>
+<p>Django의 <code>sqlmigration</code> 명령으로 migration 때 실행될 SQL을 볼 수 있다.</p>
 <div class="highlight"><pre><span></span><code><span class="o">(</span>venv<span class="o">)</span><span class="w"> </span>isaacpark@Isaacui-MacBookPro<span class="w"> </span>memo-service-backend<span class="w"> </span>%<span class="w"> </span>./manage.py<span class="w"> </span>sqlmigrate<span class="w"> </span>ecg<span class="w"> </span><span class="m">0059</span>
 Invalid<span class="w"> </span>line:<span class="w"> </span><span class="nv">LOG_LEVEL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>DEBUG
 
@@ -220,7 +219,7 @@ Invalid<span class="w"> </span>line:<span class="w"> </span><span class="nv">LOG
 ALTER<span class="w"> </span>TABLE<span class="w"> </span><span class="sb">`</span>******<span class="sb">`</span><span class="w"> </span>MODIFY<span class="w"> </span><span class="sb">`</span>*****<span class="sb">`</span><span class="w"> </span>integer<span class="w"> </span>NOT<span class="w"> </span>NULL<span class="p">;</span>
 </code></pre></div>
 <h2>검증 테스트</h2>
-<p>mysq 8.0.32(prod 버전) docker compose 실행</p>
+<p>prod와 같은 MySQL 8.0.32를 docker compose로 띄운다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Docker compose file of mysql 8.0.32</span>
 <span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;3.8&#39;</span>
 <span class="nt">services</span><span class="p">:</span>
@@ -234,7 +233,7 @@ ALTER<span class="w"> </span>TABLE<span class="w"> </span><span class="sb">`</sp
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MYSQL_USER=myuser</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MYSQL_PASSWORD=mypassword</span>
 </code></pre></div>
-<p>기본 table 생성</p>
+<p>기본 table을 만든다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- create a table named TEST, with column A, B, C all int dafault 0</span>
 <span class="c1">-- on database mydb</span>
 <span class="n">USE</span><span class="w"> </span><span class="n">mydb</span><span class="p">;</span>
@@ -245,7 +244,7 @@ ALTER<span class="w"> </span>TABLE<span class="w"> </span><span class="sb">`</sp
 <span class="w">    </span><span class="k">C</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span>
 <span class="p">);</span>
 </code></pre></div>
-<p>테스트 데이터 추가</p>
+<p>테스트 데이터를 넣는다.</p>
 <div class="highlight"><pre><span></span><code><span class="ch">#!/bin/bash</span>
 
 <span class="c1"># Insert 200,000 rows into the TEST table</span>
@@ -253,7 +252,7 @@ ALTER<span class="w"> </span>TABLE<span class="w"> </span><span class="sb">`</sp
 <span class="w">    </span><span class="nb">printf</span><span class="w"> </span><span class="s2">&quot;INSERT INTO TEST (A, B, C) VALUES (%d, %d, %d);\n&quot;</span><span class="w"> </span><span class="nv">$n</span><span class="w"> </span><span class="nv">$n</span><span class="w"> </span><span class="nv">$n</span><span class="p">;</span><span class="w"> </span>
 <span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>mysql<span class="w"> </span>-h<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-P<span class="w"> </span><span class="m">3306</span><span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>--init-command<span class="o">=</span><span class="s2">&quot;USE mydb; SET sql_log_bin=off; SET GLOBAL innodb_flush_log_at_trx_commit=0;&quot;</span>
 </code></pre></div>
-<p>DML 테스트 코드</p>
+<p>DML 테스트 코드. DML thread 5개를 돌리는 중에 <code>ADD COLUMN</code>을 <code>ALGORITHM=INPLACE, LOCK=NONE</code>으로 실행한다.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">mysql.connector</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
@@ -315,11 +314,11 @@ ALTER<span class="w"> </span>TABLE<span class="w"> </span><span class="sb">`</sp
 <p><img alt="Untitled" src="../images/mysql_8_migration/Untitled%201.png"></p>
 <p>DDL 실행 시 소요시간</p>
 <p><img alt="Untitled" src="../images/mysql_8_migration/Untitled%202.png"></p>
-<p>DDL 실행 시 DML 스크립트 로그:</p>
+<p>DDL 실행 중 DML 스크립트 로그</p>
 <p><img alt="Untitled" src="../images/mysql_8_migration/Untitled%203.png"></p>
 <h2>한계 및 대안</h2>
-<p>https://medium.com/daangn/mysql-online-ddl-faf47439084c 블로그에서 언급한 것 과 같이 간단한 DDL은 online DDL로 가능하지만, foreign key, index, primary key 등 변경이 큰 DDL같은 경우 불가능 한 경우가 있습니다. 이런 경우 <code>pt-online-schema-change</code>란 percona사의 마이그레이션 툴을 사용방법이 있습니다.</p>
-<p><code>pt-online-schema-change</code>는 MySQL 테이블에 비차단 방식으로 스키마 변경을 적용하는 Percona Toolkit의 도구입니다. 이 도구는 원하는 변경 사항이 포함된 새 테이블을 생성하고, 데이터를 원본 테이블에서 새 테이블로 청크 단위로 복사한 후 테이블을 교체합니다. 동적 청크 크기 조정을 지원하여 서버 성능에 미치는 영향을 최소화하고, 동시 접근 및 부하를 관리하는 옵션을 포함합니다. 이를 통해 다운타임을 줄이고 스키마 수정 동안 데이터 무결성을 유지합니다.</p>
+<p>https://medium.com/daangn/mysql-online-ddl-faf47439084c 에서도 말하듯, 간단한 DDL은 Online DDL로 되지만 foreign key, index, primary key처럼 변경이 큰 DDL은 안 될 때가 있다. 이럴 때는 Percona의 migration 툴인 <code>pt-online-schema-change</code>를 쓰는 방법이 있다.</p>
+<p><code>pt-online-schema-change</code>는 Percona Toolkit에 들어 있는 도구로, table을 막지 않고 스키마를 바꾼다. 변경을 적용한 새 table을 만들고, 원본 table의 데이터를 chunk 단위로 복사한 뒤 table을 바꿔 끼운다. chunk 크기를 부하에 맞춰 조절하고, 동시 접근과 부하를 관리하는 옵션도 있다. downtime을 줄이면서 스키마를 바꿀 수 있다.</p>
 <h2>Reference</h2>
 <ul>
 <li>https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl-operations.html</li>

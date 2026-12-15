@@ -4,126 +4,125 @@ Modified: 2024-09-23 15:46
 Tags: backend, database, django, migration
 Author: 박이삭
 Category: database
-Summary: MySQL 8.0에서 서비스를 멈추지 않고 스키마를 변경하는 방법을 정리합니다. table-copy와 in-place DDL의 차이, Online DDL이 잡는 락의 범위를 짚고, DML과 DDL을 동시에 돌려 무중단 여부를 검증한 테스트까지 다룹니다.
+Summary: MySQL 8.0에서 서비스를 멈추지 않고 스키마를 바꾸는 방법을 정리했다. table-copy와 in-place DDL의 차이, Online DDL이 거는 lock의 범위를 보고, DML과 DDL을 동시에 돌려 무중단인지 검증했다.
 
 
 
 ## 배경
 
-배포에서 디비 마이그레이션이 있을 때, 서비스에 장애발생 여부를 확인 하기 어려워 중단배포를 하는 경우가 있습니다.
+배포에 DB migration이 끼어 있으면 서비스에 장애가 날지 미리 알기 어려워서 중단 배포를 할 때가 있다.
 
-migration 시 일부 table lock이 발생하여 쿼리와 insert / update / delete 등 DML이 동작하지 않는 경우 서비스의 장애를 방생할 수 있습니다.
+migration 중에 table lock이 걸려 조회나 insert / update / delete 같은 DML이 멈추면 그대로 서비스 장애가 된다.
 
-다만 최신 RDBMS는 무중단 migration 기술을 지원합니다.
+그런데 요즘 RDBMS는 무중단 migration을 지원한다.
 
-실 서비스 중인 케어의 mysql 8.0을 기준으로 무중단 migration 기술소개와 동작원리, 중단, 무중단 마이그레이션 구분 방법 및 검증테스트 등 을 소개해드리려고 합니다.
+실서비스 중인 케어의 MySQL 8.0을 기준으로 무중단 migration이 어떻게 동작하는지, 중단·무중단 migration을 어떻게 구분하는지 정리하고 직접 검증해 봤다.
 
 ## 배경기술
 
 ### SQL
 
-`DDL(Data Definition Language)`는 디비의 스키마를 정의, 수정, 삭제 등 관리 가능한 sql입니다. Table관련으로 `CREATE`, `ALTER`, `DROP`, `TRUNCATE` 등이 있습니다.
+`DDL(Data Definition Language)`은 DB 스키마를 만들고 고치고 지우는 SQL이다. table 관련으로는 `CREATE`, `ALTER`, `DROP`, `TRUNCATE`가 있다.
 
-`DML(Data Manipulation Language)`는 디비의 table 내 개별 혹은 여러 row를 조회, 추가, 수정, 삭제 등 관리 가능한 sql입니다. `SELECT`, `INSERT`, `UPDATE`, `DELETE` 등이 있습니다.
+`DML(Data Manipulation Language)`은 table의 row를 조회·추가·수정·삭제하는 SQL이다. `SELECT`, `INSERT`, `UPDATE`, `DELETE`가 있다.
 
-DCL, TCL은 이번 범위가 아니여 넘어가겠습니다.
+DCL, TCL은 이번 범위가 아니라서 넘어간다.
 
 ### Table-Copy algorithm
 
-이전 mysql 버전은 모든 DDL 동작에 table-copy algorithm을 사용했습니다. 이는 전체 table lock이 포함되며 table 데이터 크기에 따라 필요 시 수 시간의 시간이 소요 됩니다.
+예전 MySQL은 모든 DDL에 table-copy algorithm을 썼다. table 전체에 lock이 걸리고, 데이터 크기에 따라 몇 시간씩 걸리기도 한다.
 
-기본 원리는 전체 DML을 막도록 table lock을 걸고 데이터를 새로운 테이블에 복사하여 DDL을 적용합니다. 그 후 새로운 테이블 데이터를 기존 테이블에 복사하게 됩니다.
+동작은 이렇다. DML을 전부 막도록 table lock을 걸고, 데이터를 새 table에 복사하면서 DDL을 적용한다. 그다음 새 table의 데이터를 기존 table에 복사한다.
 
-이 케이스가 중단배포의 가장 큰 원인이고 이를 줄이거나 없이 할 수 있다면 무중단 배포가 가능합니다.
+중단 배포를 하게 되는 가장 큰 원인이 이 경우다. 이걸 줄이거나 없앨 수 있으면 무중단 배포가 된다.
 
 ### Online DDL
 
-mysql 8.0 InnoDB storage engine에서는 Online DDL이라는 기술을 지원합니다.
+MySQL 8.0의 InnoDB storage engine은 Online DDL을 지원한다.
 
-Online DDL이란 `instance`, `in-place` 테이블 변경이 가능하고 `Concurrent DML`을 지원합니다.
+Online DDL은 table을 `instance`, `in-place`로 변경할 수 있고 그동안 `Concurrent DML`을 허용한다.
 
 https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl.html
 
-위 공식 문서의 online DDL에 대한 특징을 설명한 문구입니다.
+공식 문서는 Online DDL의 장점을 이렇게 적고 있다.
 
-- 테이블을 몇 분 또는 몇 시간 동안 사용할 수 없게 만드는 것이 실용적이지 않은 바쁜 생산 환경에서의 개선된 응답성과 가용성.
-- 실시간(in-place) 작업의 경우, LOCK 절을 사용하여 DDL 작업 중 성능과 동시성 사이의 균형을 조정할 수 있는 능력. 자세한 내용은 LOCK 절을 참조하십시오.
-- copy-table 방법보다 적은 디스크 공간 사용 및 I/O 오버헤드.
+- table을 몇 분, 몇 시간씩 못 쓰게 둘 수 없는 바쁜 production 환경에서 응답성과 가용성이 좋아진다.
+- in-place 작업이면 LOCK 절로 DDL 중의 성능과 동시성 사이 균형을 조절할 수 있다. 자세한 내용은 문서의 LOCK 절 설명에 있다.
+- copy-table 방식보다 디스크 공간과 I/O overhead가 적다.
 
 ### DDL Algorithm
 
 `instance:`
 
-instance DDL algorithm은 meta데이터만 변경합니다. 일부 SQL 혹은 조건이 맞는 경우에만 사용 가능합니다.
+instance DDL algorithm은 metadata만 바꾼다. 일부 SQL이나 조건이 맞을 때만 쓸 수 있다.
 
-실제 데이터를 건들지 않기때문에 말 그대로 “바로” DDL을 실행 할 수 있습니다.
+실제 데이터를 건드리지 않으니 말 그대로 “바로” DDL이 끝난다.
 
-가능한 SQL과 조건은 아래에 자세한 설명으로 확인 하실 수 있습니다.
+어떤 SQL과 조건에서 되는지는 아래에서 다시 본다.
 
 `in-place:`
 
-in-place DDL algorithm이란 table copy 없이 최소한의 lock을 활용해 기존 구조를 유지하며 데이터를 수정하는 방법입니다.
+in-place DDL algorithm은 table copy 없이 lock을 최소한으로만 걸고, 기존 구조를 유지한 채 데이터를 고친다.
 
-LOCK=NONE 시 (아래 참고) concurrent DML을 지원하게 되는데, 필요한 데이터만(one row, meta data) lock을 사용합니다. DML이 종료 시 lock을 풀어주는 방식을 사용합니다.
+LOCK=NONE이면(아래 참고) concurrent DML을 허용한다. 필요한 데이터(row 하나, metadata)에만 lock을 걸고, DML이 끝나면 lock을 푼다.
 
 `copy:`
 
-이전 설명 한 table-copy algorithm 입니다.
+앞에서 본 table-copy algorithm이다.
 
 ### in-place DDL Lock
 
-LOCK은 `in-place`으로 수행되는 작업에 사용될 수 있으며, 작업 중 테이블에 대한 동시 접근 정도를 미세 조정하는 데 유용합니다. 
+LOCK 절은 `in-place` 작업에 쓸 수 있고, 작업 중에 table에 동시 접근을 얼마나 허용할지 조절한다.
 
-`instance` 수행되는 작업에는 LOCK=DEFAULT만 지원됩니다. ALGORITHM 절은 주로 성능 비교를 위해 사용되며, 문제가 발생할 경우 기존의 테이블 복사 방법으로 돌아가기 위한 대안으로 사용됩니다. 예를 들어:
+`instance` 작업에는 LOCK=DEFAULT만 된다. ALGORITHM 절은 주로 성능을 비교할 때, 그리고 문제가 생겼을 때 예전 table-copy 방식으로 돌아가는 용도로 쓴다.
 
-실시간 ALTER TABLE 작업 중에 테이블을 읽기, 쓰기 또는 둘 다 사용할 수 없게 만드는 실수를 피하려면 ALTER TABLE 문에 **LOCK=NONE(읽기 및 쓰기 허용)** 또는 LOCK=SHARED(읽기 허용)와 같은 절을 지정하십시오. 
-요청된 수준의 동시성이 사용 불가능한 경우 작업은 즉시 중단됩니다.
+in-place ALTER TABLE 중에 실수로 table 읽기나 쓰기를 막지 않으려면 ALTER TABLE 문에 LOCK=NONE(읽기·쓰기 허용)이나 LOCK=SHARED(읽기만 허용)를 명시하면 된다. 요청한 수준의 동시성을 지원하지 못하는 작업이면 바로 실패한다.
 
 ### 목표
 
-무중단 배포, lock free DDL을 실행하기 위하여 아래의 조건을 만족시켜야 됩니다.
+무중단 배포, 즉 lock free DDL을 하려면 아래 둘 중 하나여야 한다.
 
 - instance DDL algorithm 사용
 - in-place DDL algorithm && LOCK=NONE 사용
 
 ## 확인방법
 
-일반적으로 온라인 DDL을 활성화하기 위해 특별한 조치를 취할 필요는 없습니다. 기본적으로 MySQL은 가능한 최소한의 `LOCK`으로 `instance`이거나 `in-place`으로 작업을 수행합니다.
+Online DDL을 켜려고 따로 할 일은 없다. MySQL은 기본적으로 가능한 한 가장 약한 `LOCK`으로, `instance`나 `in-place`로 작업한다.
 
-DDL 작업의 측면을 제어하려면 ALTER TABLE 문에서 ALGORITHM 및 LOCK 절을 사용할 수 있습니다. 이 절들은 테이블 및 열 지정에서 쉼표로 구분하여 문장의 끝에 배치됩니다. 예를 들어:
+직접 정하고 싶으면 ALTER TABLE 문에 ALGORITHM, LOCK 절을 붙인다. 문장 끝에 table·column 지정과 쉼표로 구분해서 넣는다.
 
 ```sql
 ALTER TABLE tbl_name ADD PRIMARY KEY (column), ALGORITHM=INPLACE, LOCK=NONE;
 ```
 
-**서비스 영향을 최소화하면서 가능한 알고리즘을 확인해 보는 방법:**
+서비스 영향을 최소화하면서 어떤 algorithm이 되는지 확인하려면 아래 순서로 시도한다.
 
-1. ALGORITHM=INSTANT 옵션으로 스키마 변경을 시도
-2. 실패하면 ALGORITHM=INPLACE, LOCK=NONE 옵션으로 스키마 변경을 시도
-3. 실패하면 ALGORITHM=INPLACE, LOCK=SHARED 옵션으로 스키마 변경을 시도
-4. 실패하면 ALGORITHM=COPY, LOCK=SHARED 옵션으로 스키마 변경을 시도
-5. 실패하면 ALGORITHM=COPY, LOCK=EXCLUSIVE 옵션으로 스키마 변경을 시도
+1. ALGORITHM=INSTANT로 스키마 변경을 시도한다.
+2. 실패하면 ALGORITHM=INPLACE, LOCK=NONE로 시도한다.
+3. 실패하면 ALGORITHM=INPLACE, LOCK=SHARED로 시도한다.
+4. 실패하면 ALGORITHM=COPY, LOCK=SHARED로 시도한다.
+5. 실패하면 ALGORITHM=COPY, LOCK=EXCLUSIVE로 시도한다.
 
-**>> 1, 2번으로 되지 않는다면 DML을 멈춘 다음 스키마 변경을 해야 하는 작업임.**
+1, 2번으로 안 되면 DML을 멈추고 스키마를 바꿔야 하는 작업이다.
 
 [[blog.bespinglobal.com/post/mysql-online-ddl-별-적용-가능한-알고리즘-8-0-이상]](https://blog.bespinglobal.com/post/mysql-online-ddl-%EB%B3%84-%EC%A0%81%EC%9A%A9-%EA%B0%80%EB%8A%A5%ED%95%9C-%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98-8-0-%EC%9D%B4%EC%83%81/)
 
-**아래 링크에서 정리 된 table로 확인 할 수 도 있습니다:**
+공식 문서에 작업별로 정리된 표도 있다.
 
 https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl-operations.html
 
 ![Untitled](../images/mysql_8_migration/Untitled.png)
 
-예시로 **adding column DDL**은 최악으로 `in-place`, `lock=NONE(permits concurrent DML)`인 것을 확인 할 수 있습니다.
+예를 들어 adding column DDL은 최악이어도 `in-place`, `lock=NONE(permits concurrent DML)`이다.
 
-주의할 점은 adding column DDL의 rebuilds table 예외는 아래와 같습니다.
+다만 adding column DDL도 아래 경우에는 table을 rebuild한다.
 
 - **Changing the Data Type**: If the column addition involves a data type change that affects the physical storage format.
 - **Column Position**: If the column is added at a specific position other than the end, especially in older versions before MySQL 8.0.29.
 - **Row Format**: If the table uses `ROW_FORMAT=COMPRESSED`.
 - **Space Limitations**: If the addition exceeds the maximum row size limits.
 
-가장 처음의 table physical storage format들은 아래와 같습니다.
+첫 항목에서 말하는 physical storage format은 아래 네 가지다.
 
 - **Compact**: Stores data compactly, minimizing storage usage.
 - **Redundant**: Legacy format, uses more storage.
@@ -132,7 +131,7 @@ https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl-operations.html
 
 ## django단 확인
 
-`sqlmigration` 장고커멘드로 마이그레이션 시 실행되는 SQL을 확인 할 수 있습니다.
+Django의 `sqlmigration` 명령으로 migration 때 실행될 SQL을 볼 수 있다.
 
 ```bash
 (venv) isaacpark@Isaacui-MacBookPro memo-service-backend % ./manage.py sqlmigrate ecg 0059
@@ -150,7 +149,7 @@ ALTER TABLE `******` MODIFY `*****` integer NOT NULL;
 
 ## 검증 테스트
 
-mysq 8.0.32(prod 버전) docker compose 실행
+prod와 같은 MySQL 8.0.32를 docker compose로 띄운다.
 
 ```yaml
 # Docker compose file of mysql 8.0.32
@@ -167,7 +166,7 @@ services:
       - MYSQL_PASSWORD=mypassword
 ```
 
-기본 table 생성
+기본 table을 만든다.
 
 ```sql
 -- create a table named TEST, with column A, B, C all int dafault 0
@@ -181,7 +180,7 @@ CREATE TABLE TEST (
 );
 ```
 
-테스트 데이터 추가
+테스트 데이터를 넣는다.
 
 ```bash
 #!/bin/bash
@@ -192,7 +191,7 @@ for n in {1..200000}; do
 done | mysql -h 127.0.0.1 -P 3306 -u root -p --init-command="USE mydb; SET sql_log_bin=off; SET GLOBAL innodb_flush_log_at_trx_commit=0;"
 ```
 
-DML 테스트 코드
+DML 테스트 코드. DML thread 5개를 돌리는 중에 `ADD COLUMN`을 `ALGORITHM=INPLACE, LOCK=NONE`으로 실행한다.
 
 ```python
 import mysql.connector
@@ -262,15 +261,15 @@ DDL 실행 시 소요시간
 
 ![Untitled](../images/mysql_8_migration/Untitled%202.png)
 
-DDL 실행 시 DML 스크립트 로그:
+DDL 실행 중 DML 스크립트 로그
 
 ![Untitled](../images/mysql_8_migration/Untitled%203.png)
 
 ## 한계 및 대안
 
-https://medium.com/daangn/mysql-online-ddl-faf47439084c 블로그에서 언급한 것 과 같이 간단한 DDL은 online DDL로 가능하지만, foreign key, index, primary key 등 변경이 큰 DDL같은 경우 불가능 한 경우가 있습니다. 이런 경우 `pt-online-schema-change`란 percona사의 마이그레이션 툴을 사용방법이 있습니다.
+https://medium.com/daangn/mysql-online-ddl-faf47439084c 에서도 말하듯, 간단한 DDL은 Online DDL로 되지만 foreign key, index, primary key처럼 변경이 큰 DDL은 안 될 때가 있다. 이럴 때는 Percona의 migration 툴인 `pt-online-schema-change`를 쓰는 방법이 있다.
 
-`pt-online-schema-change`는 MySQL 테이블에 비차단 방식으로 스키마 변경을 적용하는 Percona Toolkit의 도구입니다. 이 도구는 원하는 변경 사항이 포함된 새 테이블을 생성하고, 데이터를 원본 테이블에서 새 테이블로 청크 단위로 복사한 후 테이블을 교체합니다. 동적 청크 크기 조정을 지원하여 서버 성능에 미치는 영향을 최소화하고, 동시 접근 및 부하를 관리하는 옵션을 포함합니다. 이를 통해 다운타임을 줄이고 스키마 수정 동안 데이터 무결성을 유지합니다.
+`pt-online-schema-change`는 Percona Toolkit에 들어 있는 도구로, table을 막지 않고 스키마를 바꾼다. 변경을 적용한 새 table을 만들고, 원본 table의 데이터를 chunk 단위로 복사한 뒤 table을 바꿔 끼운다. chunk 크기를 부하에 맞춰 조절하고, 동시 접근과 부하를 관리하는 옵션도 있다. downtime을 줄이면서 스키마를 바꿀 수 있다.
 
 ## Reference
 

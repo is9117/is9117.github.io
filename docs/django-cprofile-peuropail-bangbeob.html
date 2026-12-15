@@ -15,11 +15,11 @@
 		<meta name="robots" content="index,follow,max-image-preview:large" />
 
 		<!-- Metadata -->
-		<meta name="description" content="Django 서비스가 느려졌을 때 cProfile로 원인을 찾는 방법을 정리합니다. cProfile의 기본 사용법과 CLI 옵션, Django 스크립트에 얹어 프로파일링하는 방법, 그리고 덤프 파일을 분석하는 툴까지 다룹니다." />
+		<meta name="description" content="Django 서비스가 느려졌을 때 cProfile로 원인을 찾는 법을 정리했다. cProfile 출력 읽는 법과 CLI 옵션, django-extensions runscript로 스크립트를 프로파일링하는 법, 덤프 파일을 snakeviz로 보는 법을 다룬다." />
 		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
 		<meta property="og:locale" content="ko_KR" />
 		<meta property="og:title" content="django cProfile 프로파일 방법" />
-		<meta property="og:description" content="Django 서비스가 느려졌을 때 cProfile로 원인을 찾는 방법을 정리합니다. cProfile의 기본 사용법과 CLI 옵션, Django 스크립트에 얹어 프로파일링하는 방법, 그리고 덤프 파일을 분석하는 툴까지 다룹니다." />
+		<meta property="og:description" content="Django 서비스가 느려졌을 때 cProfile로 원인을 찾는 법을 정리했다. cProfile 출력 읽는 법과 CLI 옵션, django-extensions runscript로 스크립트를 프로파일링하는 법, 덤프 파일을 snakeviz로 보는 법을 다룬다." />
 		<meta property="og:type" content="article" />
 		<meta property="og:url" content="https://blog.i544c.com/django-cprofile-peuropail-bangbeob.html" />
 		<meta property="article:published_time" content="2024-04-19T11:20:00+09:00" />
@@ -32,7 +32,7 @@
 		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:card" content="summary" />
 		<meta name="twitter:title" content="django cProfile 프로파일 방법" />
-		<meta name="twitter:description" content="Django 서비스가 느려졌을 때 cProfile로 원인을 찾는 방법을 정리합니다. cProfile의 기본 사용법과 CLI 옵션, Django 스크립트에 얹어 프로파일링하는 방법, 그리고 덤프 파일을 분석하는 툴까지 다룹니다." />
+		<meta name="twitter:description" content="Django 서비스가 느려졌을 때 cProfile로 원인을 찾는 법을 정리했다. cProfile 출력 읽는 법과 CLI 옵션, django-extensions runscript로 스크립트를 프로파일링하는 법, 덤프 파일을 snakeviz로 보는 법을 다룬다." />
 		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
 		<meta name="twitter:site" content="@i544c_park" />
 		<meta name="twitter:creator" content="@i544c_park" />
@@ -60,7 +60,7 @@
 			"mainEntityOfPage": {"@type": "WebPage", "@id": "https://blog.i544c.com/django-cprofile-peuropail-bangbeob.html"},
 			"url": "https://blog.i544c.com/django-cprofile-peuropail-bangbeob.html",
 			"headline": "django cProfile \ud504\ub85c\ud30c\uc77c \ubc29\ubc95",
-			"description": "Django \uc11c\ube44\uc2a4\uac00 \ub290\ub824\uc84c\uc744 \ub54c cProfile\ub85c \uc6d0\uc778\uc744 \ucc3e\ub294 \ubc29\ubc95\uc744 \uc815\ub9ac\ud569\ub2c8\ub2e4. cProfile\uc758 \uae30\ubcf8 \uc0ac\uc6a9\ubc95\uacfc CLI \uc635\uc158, Django \uc2a4\ud06c\ub9bd\ud2b8\uc5d0 \uc5b9\uc5b4 \ud504\ub85c\ud30c\uc77c\ub9c1\ud558\ub294 \ubc29\ubc95, \uadf8\ub9ac\uace0 \ub364\ud504 \ud30c\uc77c\uc744 \ubd84\uc11d\ud558\ub294 \ud234\uae4c\uc9c0 \ub2e4\ub8f9\ub2c8\ub2e4.",
+			"description": "Django \uc11c\ube44\uc2a4\uac00 \ub290\ub824\uc84c\uc744 \ub54c cProfile\ub85c \uc6d0\uc778\uc744 \ucc3e\ub294 \ubc95\uc744 \uc815\ub9ac\ud588\ub2e4. cProfile \ucd9c\ub825 \uc77d\ub294 \ubc95\uacfc CLI \uc635\uc158, django-extensions runscript\ub85c \uc2a4\ud06c\ub9bd\ud2b8\ub97c \ud504\ub85c\ud30c\uc77c\ub9c1\ud558\ub294 \ubc95, \ub364\ud504 \ud30c\uc77c\uc744 snakeviz\ub85c \ubcf4\ub294 \ubc95\uc744 \ub2e4\ub8ec\ub2e4.",
 			"image": "https://blog.i544c.com/images/profile.jpeg",
 			"datePublished": "2024-04-19T11:20:00+09:00",
 			"dateModified": "2024-04-22T16:12:00+09:00",
@@ -127,11 +127,11 @@
 	</header>
 
 	<h2>전언</h2>
-<p>개발/운영하는 서비스가 느려질 때 혹인 기능변경이 있을 경우 서비스 동작의 상세 내용을 분석 할 때가 있습니다. 느려진 이유를 찾아 개선하거나 기능변경(추가)로 인해 어떤 영향을 끼치는지 분석을 할 수도 있습니다. python은 여러 프로파일링 툴이 있지만 저는 cProfile을 활용 하는 방법에 대해 공유드리고자 합니다.</p>
+<p>개발·운영하는 서비스가 느려지거나 기능이 바뀌면 서비스가 실제로 어떻게 도는지 뜯어봐야 할 때가 있다. 느려진 이유를 찾아 고치기도 하고, 기능 변경(추가)이 어디에 영향을 주는지 보기도 한다. Python에는 프로파일링 툴이 여럿 있는데, 여기서는 내가 쓰는 cProfile 사용법을 정리한다.</p>
 <h2>cProfile</h2>
-<p>cProfile은 C extension으로 개발되어 low-overhead 특징있는 프로파일링 라이브러리 &amp; 툴 입니다. </p>
-<p>추가 특징으로는 python level function에는 overhead가 있지만 C level function은 overhead가 없다는 점 입니다. 이 로 인해 결과가 python level 코드가 좀 더 느리게 나올 수 있습니다.</p>
-<p>call stack에 대한 function단위로 프로파일링 정보를 제공합니다.</p>
+<p>cProfile은 C extension으로 만든 프로파일링 라이브러리 겸 툴이라 overhead가 낮다.</p>
+<p>다만 Python level function에는 overhead가 붙고 C level function에는 붙지 않는다. 그래서 결과에서 Python level 코드가 실제보다 조금 느리게 나올 수 있다.</p>
+<p>결과는 call stack을 따라 function 단위로 나온다.</p>
 <div class="highlight"><pre><span></span><code><span class="mi">214</span> <span class="n">function</span> <span class="n">calls</span> <span class="p">(</span><span class="mi">207</span> <span class="n">primitive</span> <span class="n">calls</span><span class="p">)</span> <span class="ow">in</span> <span class="mf">0.002</span> <span class="n">seconds</span>
 
 <span class="n">Ordered</span> <span class="n">by</span><span class="p">:</span> <span class="n">cumulative</span> <span class="n">time</span>
@@ -147,39 +147,37 @@
      <span class="mi">1</span>    <span class="mf">0.000</span>    <span class="mf">0.000</span>    <span class="mf">0.000</span>    <span class="mf">0.000</span> <span class="n">_parser</span><span class="o">.</span><span class="n">py</span><span class="p">:</span><span class="mi">435</span><span class="p">(</span><span class="n">_parse_sub</span><span class="p">)</span>
 </code></pre></div>
 <ul>
-<li>ncalls: number of calls. 호출 개수</li>
-<li>tottime: total time. 함수에서만 소요된 총시간. subfunction 소요시간 제외한 순수 함수 내에서만 시간.</li>
-<li>percall: tottime / ncalls. 호출당 소요시간</li>
-<li>cumtime: cummulative time. subfunction 포함 전체 소요시간.</li>
+<li>ncalls: number of calls. 호출 횟수</li>
+<li>tottime: total time. subfunction에서 쓴 시간을 뺀, 함수 안에서만 쓴 시간</li>
+<li>percall: tottime / ncalls. 호출당 시간</li>
+<li>cumtime: cumulative time. subfunction까지 포함한 전체 시간</li>
 <li>percall: cumtime / ncalls</li>
-<li>filename:lineno(function): 함수 파일명, 라인수, 함수명</li>
+<li>filename:lineno(function): 파일명, 줄 번호, 함수명</li>
 </ul>
 <h2>CLI 사용법</h2>
 <div class="highlight"><pre><span></span><code><span class="err">$</span> <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">cProfile</span> <span class="p">[</span><span class="o">-</span><span class="n">o</span> <span class="n">output_file</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">s</span> <span class="n">sort_order</span><span class="p">]</span> <span class="p">(</span><span class="o">-</span><span class="n">m</span> <span class="n">module</span> <span class="o">|</span> <span class="n">myscript</span><span class="o">.</span><span class="n">py</span><span class="p">)</span>
 </code></pre></div>
 <ul>
-<li><code>-o</code> : stdout이 아닌 덤프파일로 저장됩니다.</li>
-<li><code>-s</code> : -o 사용 안할 시 적용가능, stdout출력 시 정렬방식입니다. Ref: <a href="https://docs.python.org/3/library/profile.html#pstats.Stats.sort_stats">sort_stats()</a></li>
-<li><code>-m</code> : 스크립트 말고 모듈을 실행 원할 때 사용.
+<li><code>-o</code> : 결과를 stdout 대신 덤프 파일로 저장한다.</li>
+<li><code>-s</code> : stdout으로 출력할 때 정렬 방식. <code>-o</code>를 안 쓸 때만 먹는다. Ref: <a href="https://docs.python.org/3/library/profile.html#pstats.Stats.sort_stats">sort_stats()</a></li>
+<li><code>-m</code> : 스크립트 말고 모듈을 실행할 때 쓴다.
 ex) <code>python -m cProfile -m pip install django</code> : pip install 프로파일</li>
 </ul>
-<p><strong>예시:</strong></p>
+<p>예시:</p>
 <div class="highlight"><pre><span></span><code><span class="err">$</span> <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">cProfile</span> <span class="o">-</span><span class="n">o</span> <span class="n">out</span><span class="o">.</span><span class="n">prof</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span> <span class="n">runserver</span> <span class="mf">0.0.0.0</span><span class="p">:</span><span class="mi">8000</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="err">$</span> <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">cProfile</span> <span class="o">-</span><span class="n">o</span> <span class="n">out</span><span class="o">.</span><span class="n">prof</span> <span class="n">test_script</span><span class="o">.</span><span class="n">py</span> <span class="o">&lt;</span><span class="n">args1</span><span class="o">&gt;</span> <span class="o">&lt;</span><span class="n">args2</span><span class="o">&gt;</span>
 </code></pre></div>
 <h2>script over django</h2>
-<p>서버로 테스트가 가능하지만, 반복이 가능하고 시작과 종료가 동일한 재현 가능한 스크립트로 분석이 필요 할 경우가 있습니다.</p>
-<p>django의 기능(ORM, etc.)을 활용하는 파이썬 스크립트를 프로파일링 하는 방법입니다.</p>
-<p>django-extension의 RunScript 기능을 활용할 것입니다.</p>
-<p>django extension RunScript는 django를 사용하는 python script를 간편하게 개발 실행을 도와주는 툴입니다.</p>
+<p>서버를 띄워서 재도 되지만, 시작과 끝이 매번 같아서 반복해 돌릴 수 있는 스크립트로 분석해야 할 때가 있다. 여기서는 Django 기능(ORM 등)을 쓰는 Python 스크립트를 프로파일링한다.</p>
+<p>django-extensions의 RunScript를 쓴다. Django를 쓰는 Python 스크립트를 간편하게 만들고 실행하게 해 주는 툴이다.</p>
 <div class="highlight"><pre><span></span><code><span class="n">memo_care_backend</span><span class="o">/</span>
 <span class="err">├──</span> <span class="n">manage</span><span class="o">.</span><span class="n">py</span>
 <span class="err">├──</span> <span class="o">...</span>
 <span class="err">└──</span> <span class="n">scripts</span><span class="o">/</span>
     <span class="err">└──</span> <span class="n">profile_script</span><span class="o">.</span><span class="n">py</span>
 </code></pre></div>
-<p>위 처럼 기본 디렉토리는 <code>&lt;root_project&gt;/scripts</code> 입니다. 이 위치에 파이썬 코드를 위치 시 아래처럼 실행이 가능합니다.</p>
+<p>기본 디렉토리는 위처럼 <code>&lt;root_project&gt;/scripts</code>다. 여기에 Python 파일을 두면 아래처럼 실행할 수 있다.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># memo_care_backend/scripts/test_script.py</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.conf</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
@@ -196,23 +194,21 @@ ex) <code>python -m cProfile -m pip install django</code> : pip install 프로�
 
 <span class="o">[</span>*<span class="o">]</span><span class="w"> </span>DATABASES<span class="w"> </span>settings:<span class="w"> </span><span class="o">{</span><span class="s1">&#39;default&#39;</span>:<span class="w"> </span><span class="o">{</span><span class="s1">&#39;NAME&#39;</span>:<span class="w"> </span><span class="s1">&#39;*********&#39;</span>,<span class="w"> </span><span class="s1">&#39;USER&#39;</span>:<span class="w"> </span><span class="s1">&#39;user&#39;</span>,<span class="w"> </span><span class="s1">&#39;PASSWORD&#39;</span>:<span class="w"> </span><span class="s1">&#39;*******&#39;</span>,<span class="w"> </span><span class="s1">&#39;HOST&#39;</span>:<span class="w"> </span><span class="s1">&#39;localhost&#39;</span>,<span class="w"> </span><span class="s1">&#39;PORT&#39;</span>:<span class="w"> </span><span class="m">3307</span>,<span class="w"> </span><span class="s1">&#39;ENGINE&#39;</span>:<span class="w"> </span><span class="s1">&#39;django.db.backends.mysql&#39;</span>,<span class="w"> </span><span class="s1">&#39;CHARSET&#39;</span>:<span class="w"> </span><span class="s1">&#39;utf8mb4&#39;</span>,<span class="w"> </span><span class="s1">&#39;OPTIONS&#39;</span>:<span class="w"> </span><span class="o">{</span><span class="s1">&#39;read_default_file&#39;</span>:<span class="w"> </span><span class="s1">&#39;/Users/isaacpark/git/backend/******/my.cnf&#39;</span><span class="o">}</span>,<span class="w"> </span><span class="s1">&#39;ATOMIC_REQUESTS&#39;</span>:<span class="w"> </span>False,<span class="w"> </span><span class="s1">&#39;AUTOCOMMIT&#39;</span>:<span class="w"> </span>True,<span class="w"> </span><span class="s1">&#39;CONN_MAX_AGE&#39;</span>:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="s1">&#39;TIME_ZONE&#39;</span>:<span class="w"> </span>None,<span class="w"> </span><span class="s1">&#39;TEST&#39;</span>:<span class="w"> </span><span class="o">{</span><span class="s1">&#39;CHARSET&#39;</span>:<span class="w"> </span>None,<span class="w"> </span><span class="s1">&#39;COLLATION&#39;</span>:<span class="w"> </span>None,<span class="w"> </span><span class="s1">&#39;MIGRATE&#39;</span>:<span class="w"> </span>True,<span class="w"> </span><span class="s1">&#39;MIRROR&#39;</span>:<span class="w"> </span>None,<span class="w"> </span><span class="s1">&#39;NAME&#39;</span>:<span class="w"> </span>None<span class="o">}}}</span>,<span class="w"> </span>args1:<span class="w"> </span>foo
 </code></pre></div>
-<p>다른 위치에 파일을 스크립트로 사용 시 <code>—-chdir</code> 를 사용합니다.</p>
+<p>다른 위치에 있는 파일을 스크립트로 쓰려면 <code>—-chdir</code>를 준다.</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>cProfile<span class="w"> </span>-o<span class="w"> </span>out.prof<span class="w"> </span>manage.py<span class="w"> </span>runscript<span class="w"> </span>--chdir<span class="w"> </span>&lt;other_dir&gt;<span class="w"> </span>&lt;script_name&gt;
 </code></pre></div>
 <h2>덤프파일 분석 툴</h2>
-<p>cProfile 덤프파일을 분석목적 사각화 툴은 많이 있습니다. 저는 제가 사용해보고 결정하게 된 <code>snakeviz</code>를 소개드리려고 합니다.</p>
-<p><strong>Official site</strong>: <a href="https://jiffyclub.github.io/snakeviz/">https://jiffyclub.github.io/snakeviz/</a></p>
+<p>cProfile 덤프 파일을 시각화해 주는 툴은 많다. 나는 몇 개 써 보고 <code>snakeviz</code>로 정했다.</p>
+<p>Official site: <a href="https://jiffyclub.github.io/snakeviz/">https://jiffyclub.github.io/snakeviz/</a></p>
 <div class="highlight"><pre><span></span><code><span class="err">$</span> <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">pip</span> <span class="n">install</span> <span class="n">snakeviz</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="err">$</span> <span class="n">snakeviz</span> <span class="n">program</span><span class="o">.</span><span class="n">prof</span>
 </code></pre></div>
-<p>실행 시 자동 브라우저로 redirection이 됩니다.</p>
+<p>실행하면 브라우저가 자동으로 열린다.</p>
 <p><img alt="Untitled" src="../images/django_cProfile/Untitled.png"></p>
-<p><strong>Snakeviz 화면</strong>:</p>
-<p>가장 아래 function 검색할 수 있습니다.</p>
-<p>왼쪽에는 stack depth나 UI stype, gutoff 기능이 있습니다.</p>
-<p>depth는 UI로 stack depth를 표시할 수치입니다.</p>
-<p>cutoff는 parent function의 cumtime을 적게 사용 시 UI서 보이지 않게 하는 기능입니다.</p>
+<p>Snakeviz 화면:</p>
+<p>맨 아래에서 function을 검색할 수 있다.</p>
+<p>왼쪽에는 stack depth, UI style, cutoff 설정이 있다. depth는 UI에 표시할 stack 깊이다. cutoff는 parent function 대비 cumtime이 작은 function을 UI에서 숨긴다.</p>
 <p><img alt="Untitled" src="../images/django_cProfile/Untitled%201.png"></p>
 
 		<span class="post-tags">

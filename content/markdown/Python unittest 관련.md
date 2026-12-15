@@ -4,66 +4,43 @@ Modified: 2024-01-15 03:20
 Category: backend
 Tags: CI, backend, django, git, python, pytest
 Author: Isaac Park
-Summary: Django 프로젝트에 pytest를 도입한 이유와 구성 방법을 정리합니다. fixture와 scope 설계, conftest로 공유하는 패턴, mark·assert·mocker 사용법, 그리고 기존 unittest 코드와의 호환성까지 다룹니다.
+Summary: Django 프로젝트에 pytest를 도입한 이유와 구성을 정리했다. fixture와 scope, conftest로 공유하는 패턴, mark·assert·mocker 사용법, test DB와 cache 격리, coverage와 GitHub Actions CI까지 다룬다.
 
 
-## 🗂️목차
+## 목차
 
 ---
 
-## 🎯Abstract
+## Abstract
 
-이번 포스팅에서는 pytest 구성 및 활용 방법을 소개합니다.
+pytest를 어떻게 구성해서 쓰고 있는지 정리한다. DB가 걸린 테스트를 어떻게 설계하고 돌리는지가 중심이다.
 
-특히, 데이터베이스와 연관된 테스트 자동화가 어떤 영향을 미치는지, 이를 어떻게 설계하고 실행하는지에 대해 다룹니다.
-
-테스트 실행 방법과 커스터마이징 방식에 대해서도 설명하며, 이미 구현된 커버리지 테스트의 실행 방법과 관련된 아이디어를 공유합니다.
-
-또한, Github Actions를 활용한 CI 테스트 자동화 스크립트 구현 과정을 소개합니다. PR 생성 시 필수 머지 조건 설정 방법과 스크립트 수정 가능성에 대해서도 설명합니다.
+테스트 실행 방법과 커스터마이징, 이미 만들어 둔 coverage 테스트를 돌리는 법도 적었다. 마지막으로 GitHub Actions로 CI 테스트를 자동화한 스크립트와, PR을 만들 때 필수 merge 조건을 거는 방법, 스크립트를 고칠 여지를 다룬다.
 
 
-## ⚙️PyTest
+## PyTest
 
 ### pytest를 선택한 이유
 
-Python에서 테스트를 작성할 때 주로 사용하는 라이브러리로는 pytest와 unittest가 있습니다.
+Python에서 테스트를 짤 때 주로 쓰는 라이브러리는 pytest와 unittest다.
 
-pytest는 3rd-party 라이브러리로, 다양한 기능과 최신 IDE와의 뛰어난 호환성을 제공합니다.
-unittest는 Python 표준 라이브러리의 일부로, JUnit(Java unit-test) 스타일의 구조를 따릅니다. 직관적이고 간단한 사용법이 장점입니다.
-두 라이브러리는 기본적으로 유사한 기능을 제공하지만, pytest는 hook이나 scope fixture 등 더 복잡하고 유연한 기능을 지원합니다.
+pytest는 3rd-party 라이브러리고 기능이 많으며 요즘 IDE와 잘 붙는다. unittest는 Python 표준 라이브러리에 들어 있고 JUnit(Java unit-test) 스타일을 따른다. 쓰는 법이 단순하다. 기본 기능은 비슷하지만 pytest는 hook이나 scope fixture처럼 더 유연한 기능이 있다.
 
-제가 pytest를 선택한 이유는 다음과 같습니다:
-
-많은 Python 오픈소스 커뮤니티가 pytest를 표준으로 채택하고 있습니다.
-미래의 확장성과 유지보수를 고려한 future-proof 선택이기 때문입니다.
+내가 pytest를 고른 이유는 Python 오픈소스 커뮤니티 상당수가 pytest를 표준으로 쓰고 있어서다. 앞으로 확장하고 유지보수하기에도 그쪽이 안전하다고 봤다.
 
 ### framework or vanilla approach
 
-테스트를 설계할 때, 라이브러리를 기반으로 맞춤형 테스트 framework를 구축하는 경우가 종종 있습니다. 예를 들어, Win32 API를 기반으로 MFC를 구축하는 것처럼, pytest를 기반으로 서비스에 적합한 맞춤형 framework를 만들어 재활용성과 추상화를 통해 생산성을 높일 수 있습니다.
+테스트를 설계하다 보면 라이브러리 위에 서비스 전용 테스트 framework를 올리는 경우가 꽤 있다. Win32 API 위에 MFC를 올리듯, pytest 위에 서비스에 맞는 framework를 만들어 재사용과 추상화로 생산성을 올리는 식이다.
 
-하지만 이러한 framework 접근법에는 몇 가지 한계가 존재합니다:
+이 방식은 한계가 있다. 우선 framework를 만들면 framework 자체도 테스트해야 하고, 그 과정에서 테스트 코드에 버그가 숨어 있어도 찾기 어렵다. 문서도 문제다. 문서가 부족한 framework는 처음 보는 개발자에게 큰 장벽인데, 사내 테스트 framework가 대개 그렇다.
 
-Framework 자체 테스트 필요성
-Framework를 만들다 보면 그 자체를 테스트해야 하는 상황이 발생합니다. 이 과정에서 테스트 코드에 버그가 숨어 있어도 이를 발견하기 어려울 수 있습니다.
+그래서 pytest 기본 기능을 최대한 쓰고, 반복되는 boilerplate만 helper로 빼는 vanilla approach로 갔다. 따로 배울 것 없이 pytest 공식 문서만 보고 테스트를 읽고 쓸 수 있다.
 
-문서화의 부족
-특히 처음 framework를 접하는 개발자들에게, 문서화가 부족한 framework는 적용 및 학습의 큰 장벽이 될 수 있습니다. 이러한 문제는 종종 맞춤형 테스트 framework에서도 발견됩니다.
-
-그래서 선택한 Vanilla Approach
-이런 이유로, 가능한 한 pytest의 기본 기능을 최대한 활용하고, 반복적으로 사용되는 boilerplate 코드는 helper로 분리하는 vanilla approach를 채택했습니다.
-
-이 접근법은 간단하고 직관적이며, 추가적인 학습 없이도 pytest의 기본 문서만으로 테스트를 이해하고 작성할 수 있는 장점이 있습니다.
-미래의 확장성
-테스트가 점점 복잡해지고 양이 증가하면서 발생하는 문제는 다음과 같은 방법을 통해 해결할 수 있습니다:
-
-MSA(Microservices Architecture)로 도메인 분리
-테스트 범위를 줄이고 독립성을 강화할 수 있습니다.
-기타 새로운 방법론 도입
-프로젝트의 성장과 함께 보다 적합한 도구나 설계를 고려할 필요가 있습니다.
+테스트가 복잡해지고 양이 늘어서 생기는 문제는 나중에 다른 방법으로 풀면 된다. MSA(Microservices Architecture)로 도메인을 나누면 테스트 범위가 줄고 서로 독립적이 된다. 프로젝트가 커지면 그때 더 맞는 도구나 설계를 들이면 된다.
 
 ### fixture and scope
 
-pytest fixture는 테스트 간 공유되는 setup이라고 생각하시면 됩니다. constructor와 destructor가 있어, 필요 시 실행 시 생성되는 코드, 종료 시 제거되는 코드를 정의 할 수 있습니다.
+pytest fixture는 테스트끼리 공유하는 setup이라고 보면 된다. constructor와 destructor가 있어서, 시작할 때 만들고 끝날 때 치우는 코드를 정의할 수 있다.
 
 ```python
 @pytest.fixture
@@ -84,17 +61,15 @@ def foo():
 	util_obj.delete()
 ```
 
-fixture에는 scope이란 용어로 테스트간 공유되는 범위를 지정할 수 있습니다.
-
-scope에 따라 범위기준으로 fixture가 재활용될지, 다시 생성할 지 결정됩니다.
+fixture에는 scope으로 테스트끼리 공유하는 범위를 지정한다. scope에 따라 fixture를 재사용할지 새로 만들지가 정해진다.
 
 **scope**:
 
-- function: 기본값, 미지정 시 기본설정, 함수 시작 전후로 리셋 됨
-- class: class간 재활용되는 scope
+- function: 기본값. 지정하지 않으면 이거다. 함수 시작 전후로 리셋된다.
+- class: class 안에서 재사용된다.
 - module
 - package
-- session: 전체 테스트 세션에 공유됨, global scope이라고 볼 수 있음, multi processing으로 test run시 여러 session이 있을 수 있음
+- session: 전체 테스트 세션에서 공유한다. global scope이라고 보면 된다. multi processing으로 돌리면 session이 여러 개일 수 있다.
 
 ```python
 @pytest.fixture(scope='session')
@@ -127,7 +102,7 @@ class TestClass1:
 
 **reference**:
 
-테스트가 fixture를 사용하는법은 아래와 같습니다.
+테스트에서 fixture를 쓰는 법은 이렇다.
 
 ```python
 @pytest.fixture
@@ -139,9 +114,7 @@ def test_baa(foo):
 	# 'Hello' 출력
 ```
 
-fixture는 꼭 같은 module서 정의될 필요 없습니다.
-
-다른 모듈에서 정의 후 import 후 사용 가능합니다.
+fixture를 꼭 같은 module에서 정의할 필요는 없다. 다른 모듈에서 정의하고 import해서 써도 된다.
 
 ```python
 # 위치: foo.py
@@ -159,9 +132,7 @@ def test_bar(foo):
 	# 'Hello' 출력
 ```
 
-pytest는 hook이나 공용 fixture를 명시 할 수 있는 특별 모듈이 있습니다.
-
-`conftest.py`이름의 파일 아래 모든 모듈은 import없이 해당 파일 내 모든 fixture 접근이 가능합니다. 이를 fixture discovery라고 합니다.
+pytest에는 hook이나 공용 fixture를 모아 두는 특별한 모듈이 있다. `conftest.py` 아래에 있는 모듈은 import 없이 그 파일의 fixture를 전부 쓸 수 있다. 이를 fixture discovery라고 한다.
 
 ```python
 # 위치: tests/conftest.py
@@ -181,13 +152,11 @@ def test_bar(foo):
 	# 'foo' 출력
 ```
 
-conftest.py파일을 root directory에 지정 시 해당 파일 내 모든 hook이나 fixture는 모든 테스트에 적용됩니다. hook function에 관한 내용은 아래 설명 참고 바랍니다.
+conftest.py를 root directory에 두면 그 안의 hook과 fixture가 모든 테스트에 적용된다. hook function은 아래에서 설명한다.
 
 **autouse**:
 
-autouse는 fixture를 reference할 수 있는 모든 test에 별도 각각 명시할 필요 없이 자동으로 적용됩니다.
-
-conftest.py에 명시된 fixture에 autouse=True할 시 해당 디렉토리 내 모든 테스트에는 그 fixture가 자동 적용됩니다.
+autouse를 켜면 fixture를 reference할 수 있는 모든 테스트에 일일이 적지 않아도 자동으로 적용된다. conftest.py에 있는 fixture에 autouse=True를 주면 그 디렉토리의 모든 테스트에 붙는다.
 
 ```python
 # 위치: tests/conftest.py
@@ -208,15 +177,15 @@ def test_bar():
 	# 'bar' 출력
 ```
 
-scope이 session이고 autouse=True 일시 모든 접근가능한 테스트에 해당 fixture가 자동 적용되면서 공유되어 singleton 같은 효과를 얻을 수 있습니다. 단 database관련 singleton화는 transaction에 의해 영향을 받아  이슈가 발생할 수 있습니다(test와 transaction관련은 아래 참고).
+scope이 session이고 autouse=True면 접근 가능한 모든 테스트에 fixture가 자동으로 붙으면서 공유되니 singleton처럼 쓸 수 있다. 다만 database 관련 객체를 singleton으로 만들면 transaction 영향을 받아 이슈가 생길 수 있다(test와 transaction은 아래 참고).
 
 ### mark
 
-pytest.mark기능은 테스트에 커스텀 특징을 설정할 수 있습니다.
+pytest.mark로 테스트에 커스텀 속성을 붙일 수 있다.
 
 **pytest.mark.usefixtures:** 
 
-parameter사용하지 않고 fixture를 테스트에 적용 할 수 있습니다.
+parameter로 받지 않고 fixture를 테스트에 적용한다.
 
 ```python
 @pytest.mark.usefixtures('foo')
@@ -227,7 +196,7 @@ def test_bar():
 
 **pytest.mark.skip:**
 
-테스트코드를 유지한체 실행 시 테스트를 생략할 수 있습니다
+테스트 코드는 그대로 두고 실행할 때만 건너뛴다.
 
 ```python
 @pytest.mark.skip(reason='호환성 이슈')
@@ -238,7 +207,7 @@ def test_foo():
 
 **pytest.mark.parametrize:**
 
-동일 테스트를 다른 파라미터 조건으로 테스트 케이스 생성이 가능합니다
+같은 테스트를 파라미터만 바꿔 여러 케이스로 만든다.
 
 ```python
 @pytest.mark.parametrize(
@@ -251,9 +220,9 @@ def test_always_true(cond, expected):
 
 **pytest.mark.django_db:**
 
-django ORM을 접근하기 위해 필요한 mark입니다. pytest-django pakcage의 커스텀 mark입니다.
+Django ORM에 접근하려면 필요한 mark다. pytest-django package의 커스텀 mark다.
 
-pytest와 database관련해서는 아래 참고 바람
+pytest와 database는 아래 참고.
 
 ```python
 @pytest.mark.django_db
@@ -264,7 +233,7 @@ def test_user():
 
 ### assert
 
-테스트 함수 내 동작결과가 원하게 동작했는지 실패처리해야할 지를 명시하는 방법입니다.
+테스트 함수 안에서 결과가 기대대로인지, 실패로 처리할지를 적는 방법이다.
 
 **기본사용법**
 
@@ -288,17 +257,17 @@ def test_exception():
 
 ### mocker
 
-mocker는 테스트 시 일부 모듈이나 3rd party라이브러리의 행위를 조종할 수 있게 합니다.
+mocker는 테스트할 때 일부 모듈이나 3rd party 라이브러리의 동작을 바꿔치기한다.
 
-복잡한 내부 로직을 생략하거나, 호출되면 안되는(예시: twilo API 호출) 3rd party 라이브러리를 실제로 호출하지 않고 호출 된걸로 간주하게 하여 기존 코드 수정없이 해당 로직을 테스트 할 수 있습니다.
+복잡한 내부 로직을 건너뛰거나, 실제로 호출되면 안 되는 3rd party 라이브러리(예: Twilio API 호출)를 호출된 것으로 치고 넘어갈 수 있어서 기존 코드를 고치지 않고 로직을 테스트할 수 있다.
 
-mocker는 반환값을 변환시키거나, 입력값이 무엇인지 알 수 있고, 호출여부, 호출개수 도 알 수 있습니다.
+반환값을 바꿀 수 있고, 어떤 값으로 호출됐는지, 호출됐는지, 몇 번 호출됐는지도 알 수 있다.
 
-pytest의 기본 mock기능 도 있지만 여기서는 pytest-mocker 패키지의 mocker라는 fixture를 사용합니다.
+pytest에도 기본 mock 기능이 있지만 여기서는 pytest-mocker 패키지의 mocker fixture를 쓴다.
 
 **return 값 변경:**
 
-아래처럼 지정 모듈의 클라스, 함수까지 반환값을 변환 할 수 있습니다.
+아래처럼 지정한 모듈의 class, 함수 단위로 반환값을 바꿀 수 있다.
 
 ```python
 # 위치: myapp/tests/test_serializers.py
@@ -331,7 +300,7 @@ class PasswordResetSerializer(serializers.Serializer):
 
 **함수 호출정보 확인:**
 
-아래 처럼 지정 함수의 호출여부와 어떤 파라미터가 입력 됐는지도 확인 할 수 있습니다.
+지정한 함수가 호출됐는지, 어떤 파라미터로 호출됐는지도 확인할 수 있다.
 
 ```python
 # 위치: myapp/tests/test_views.py
@@ -371,13 +340,11 @@ class ResetEmailWithTokenView(generics.GenericAPIView):
 
 ### unittest와의 호환성
 
-pytest는 기본적으로 python unittest, nose 테스트가 100% 호환됩니다. 테스트 작성을 unittest 사용하고 싶으시면 가능합니다.
+pytest는 Python unittest, nose 테스트와 100% 호환된다. 테스트를 unittest로 짜고 싶으면 그래도 된다.
 
 ### 테스트 discovery
 
-pytest는 설정으로 테스트 함수를 자동으로 찾게 됩니다.
-
-여기서는 `pytest.ini`파일에 기본설정이 있고 pytest도 참고하게 됩니다.
+pytest는 설정에 따라 테스트 함수를 자동으로 찾는다. 여기서는 기본 설정을 `pytest.ini`에 두고 pytest가 그걸 읽는다.
 
 ```python
 [pytest]
@@ -387,9 +354,7 @@ python_files = test*.py
 python_functions = test*
 ```
 
-기본 설정으로는 `test*.py` 패턴의 파일명 모듈을 자동으로 찾습니다.
-
-pytest 기본값으로 `Test*` 패턴의 class를 찾거나 설정으로 `test*` 패턴의 함수를 찾습니다.
+위 설정으로 `test*.py` 패턴의 모듈을 찾는다. class는 pytest 기본값대로 `Test*` 패턴을, 함수는 설정대로 `test*` 패턴을 찾는다.
 
 ```python
 # 위치: myapp/tests/test_serializers.py
@@ -400,26 +365,21 @@ class TestTokenAuthenticationSerializer:
 
 ### reference
 
-최대한 구현된 테스트 범위로 설명을 국한했습니다.
+설명은 실제로 구현한 테스트 범위로 한정했다. 더 자세한 사용법은 [공식문서](https://docs.pytest.org/en/latest/index.html)를 보면 된다.
 
-더 자세한 사용법은 [공식문서](https://docs.pytest.org/en/latest/index.html) 참고 부탁드립니다.
+## Django와 database 관련
 
-## 🗄️Django와 database관련
+pytest에서 Django 기능을 쓰려고 `pytest-django` 패키지를 쓴다.
 
-django의 기능을 pytest서 사용하여 테스트하기 위해 `pytest-django` 패키지를 사용합니다.
+Django test는 ORM을 쓸 때 기본으로 test database를 따로 만들어 default database와 분리한다.
 
-django ORM을 사용하기 위해서는 django test에서는 기본으로 test database를 생성하여 default database와 분리하게 됩니다.
+![pytest에서 생성된 test_*****_local schema](../images/python_unittest/Untitled.png)
 
-![pytest서 생성된 test_*****_local schema](../images/python_unittest/Untitled.png)
+pytest에서 생성된 test_*****_local schema
 
-pytest서 생성된 test_*****_local schema
+Django database를 쓰는 테스트에는 전부 transaction이 걸린다. test function, class, module 단위로 transaction이 rollback(혹은 truncate)되면서 다른 테스트와 격리된다.
 
-모든 django database관련 테스트는 transaction이 걸리게 됩니다.
-
-test function 혹은 class, module 마다 transaction이 rollback(혹은 trauncate) 되며
-다른 테스트와 isolation을 지원합니다.
-
-django ORM사용 테스트는 아래 mark를 적용해야 동작합니다.
+Django ORM을 쓰는 테스트는 아래 mark를 붙여야 돈다.
 
 ```python
 # 함수에 django_db 적용
@@ -445,7 +405,7 @@ pytestmark = pytest.mark.django_db
 
 ### 기본 실행 설정
 
-아래 처럼 디비관련 기본 실행 옵션은 `—-reuse-db —-nomigrations`입니다.
+DB 관련 기본 실행 옵션은 아래처럼 `—-reuse-db —-nomigrations`다.
 
 ```python
 [pytest]
@@ -455,23 +415,23 @@ python_files = test*.py
 python_functions = test*
 ```
 
-속도 때문에 test디비를 매번 재생성, 마이그레이션 하지 않고 재사용하고 있습니다.
+속도 때문에 test DB를 매번 새로 만들고 migration하지 않고 재사용한다.
 
-혹시 테스트 중 데이터베이스에 남은 데이터가 있어 충돌이 나거나, 마이그레이션에 문제가 있을 경우, 혹은 새로 추가 된 마이그레이션을 적용 하기 위해서는  아래 명령어로 디비 재생성이 필요합니다.
+테스트 중 DB에 남은 데이터 때문에 충돌이 나거나, migration에 문제가 있거나, 새로 추가한 migration을 적용하려면 아래 명령으로 DB를 다시 만들어야 한다.
 
 ```bash
 $ pytest --create-db --migrations
 ```
 
-## 🪨Custom Fixtures
+## Custom Fixtures
 
 ### mem_cache : fixture
 
-pytest(or unittest)는 cache isolation을 지원하지 않습니다. 즉 redis가 동일하게 사용됩니다.
+pytest(or unittest)는 cache isolation을 지원하지 않는다. 모든 테스트가 같은 Redis를 쓴다.
 
-pytest hook으로 테스트 실행 시 모든 redis 케시를 지우긴 하지만 테스트 간에 케시가 자동으로 원복되지 않기 때문에 테스트에서 생성 된 케시로 인해 다른 테스트에서 단독 실행 시 문제없던 코드가 같이 돌릴 시 예상치 못한 이슈를 발생하게 됩니다.
+pytest hook으로 테스트를 시작할 때 Redis cache를 전부 지우긴 하지만, 테스트 사이에 cache가 원래대로 돌아가지는 않는다. 그래서 어떤 테스트가 만든 cache 때문에, 단독으로 돌리면 멀쩡하던 테스트가 같이 돌리면 깨진다.
 
-이를 방지 하기 위해서 in-memory cache를 사용해 isolation을 구축하였습니다.
+이걸 막으려고 in-memory cache로 격리했다.
 
 ```python
 # 위치: myapp/tests/fixtures.py
@@ -504,47 +464,43 @@ class TestMyModel:
 ```
 
 
-위 예제 처럼, 케시를 사용하는 테스트 케이스들은 `mem_cache` fixutre를 사용하는걸 권장합니다.
-
-redis 기능이 꼭 필요하다면 테스트 전 후 로 매번 clear를 해주시길 바랍니다.
+위 예제처럼 cache를 쓰는 테스트는 `mem_cache` fixture를 쓰는 게 좋다. Redis 기능이 꼭 필요하면 테스트 전후로 매번 clear해야 한다.
 
 
-## 👀code coverage
+## code coverage
 
-코드 커버리지란 테스트 코드가 커버하는 코드의 수치화를 말합니다. instrument tool로 테스트 진행 시 실행되는 코드를 기록합니다. 커버리지 방법에 따라 다른 기준으로 코드의 커버된 여부를 결정하게 되고, 보고로 커버된 코드의 줄 수를 수치로 확인 할 수 있습니다.
+code coverage는 테스트 코드가 전체 코드 중 얼마를 실행하는지 수치로 나타낸 것이다. instrument tool이 테스트 중에 실행된 코드를 기록한다. 어떤 기준으로 "실행됐다"고 볼지는 방법마다 다르고, 리포트에서 커버된 줄 수를 숫자로 볼 수 있다.
 
-이로 인해 테스트를 못한 코드가 어디인지 전체 코드 중 얼마나 테스트를 커버 못했는지 확인 할 수 있습니다.
+이걸로 테스트 안 된 코드가 어디인지, 전체 중 얼마나 빠졌는지 알 수 있다.
 
 ![coverage 테스트 출력 예시](../images/python_unittest/Untitled%201.png)
 
 coverage 테스트 출력 예시
 
-코드 커버리지 방법론 중 가장 많이 사용되는 방법은 line coverage입니다. 코드 줄이 실행 될 경우 테스트가 됐다고 가정하는 것입니다.
+가장 많이 쓰는 방법은 line coverage다. 코드 줄이 실행되면 테스트된 것으로 본다.
 
-다른 방법론으로는 branch coverage입니다. condition이 있는 코드 중 모든 true false 조건이 다 실행되어야 해당 code block이 실행됐다고 가정하는 방법입니다.
+branch coverage도 있다. 조건문의 true, false가 모두 실행돼야 그 code block이 실행된 것으로 본다.
 
-저희는 가장 기본으로 line coverage방법론을 사용하고 있습니다(pytest-coverage 기본값).
-
-추 후 커버리지가 충분히 올라오고, 좀 더 엄격한 기준을 적용할 수 있을 때 다른 커버리지 방법을 사용하는것을 권장합니다.
+우리는 가장 기본인 line coverage를 쓴다(pytest-coverage 기본값). 나중에 coverage가 충분히 올라와서 더 엄격한 기준을 걸 수 있을 때 다른 방법으로 바꾸면 된다.
 
 ref: [https://tecoble.techcourse.co.kr/post/2020-10-24-code-coverage/](https://tecoble.techcourse.co.kr/post/2020-10-24-code-coverage/)
 
 
-## 👥테스트 문화 및 정책
+## 테스트 문화 및 정책
 
-테스트 문화를 강화하기 위해 PR에 추가된 코드에 대한 테스트 케이스 작성을 필수화하고자 합니다. PR에 포함된 코드 변경 사항에 대해 테스트 케이스를 작성하거나 기존 테스트를 수정하여 점진적으로 테스트 커버리지를 늘리는 것을 목표로 합니다.
+PR에 추가한 코드에는 테스트 케이스를 필수로 붙이려고 한다. PR의 변경 사항마다 테스트를 새로 쓰거나 기존 테스트를 고쳐서 coverage를 조금씩 올리는 게 목표다.
 
-GitHub Actions를 통해 모든 테스트를 통과한 경우에만 PR 병합을 허용하며, 이를 완전히 적용하기 위한 적응 기간을 정합니다.
+GitHub Actions에서 테스트가 전부 통과해야 PR을 merge할 수 있게 하고, 완전히 적용하기 전에 적응 기간을 둔다.
 
-초기 커버리지 기준을 정하고, 점차 상향하여 전체 테스트 커버리지를 지속적으로 개선합니다.
+처음 coverage 기준을 정하고 점점 올린다.
 
-테스트 코드 작성이 누락된 경우, 코드 커버리지가 낮아져 모든 테스트가 통과하더라도 GitHub Actions에서 실패 처리되므로 자연스럽게 테스트 작성 문화를 장려할 수 있습니다.
+테스트를 빼먹으면 coverage가 떨어지니 테스트가 다 통과해도 GitHub Actions에서 실패한다. 그러면 테스트를 쓰는 게 자연스럽게 습관이 된다.
 
-## 🏃실행방법
+## 실행방법
 
 ### Prerequisite
 
-테스트 디비를 생성하기 때문에 디비 user의 권한설정이 필요합니다.
+test DB를 만들어야 하니 DB user에 권한을 줘야 한다.
 
 ```sql
 > GRANT ALL PRIVILEGES ON *.* TO 'user'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;
@@ -570,14 +526,14 @@ pytest myapp/tests/test_views.py::TestTokenGeneration::test_token_generation_per
 pytest -n auto
 ```
 
-관련 설정파일
+관련 설정 파일
 
 - pytest.ini
 - myapp/settings/pytest.py
 
-기본 설정은 test 데이터베이스를 재사용한다.
+기본 설정은 test DB를 재사용한다.
 
-혹시 테스트 중 데이터베이스 남은데이터가 있어 충돌이 나거나, 마이그레이션에 문제가 있을 경우 혹은 새로 추가된 마이그레이션을 적용 하기 위해서는 아래 명령어로 다시 디비생성이 필요합니다.
+테스트 중 DB에 남은 데이터 때문에 충돌이 나거나, migration에 문제가 있거나, 새로 추가한 migration을 적용하려면 아래 명령으로 DB를 다시 만들어야 한다.
 
 ```sql
 $ pytest --create-db --migrations
@@ -585,8 +541,8 @@ $ pytest --create-db --migrations
 
 ### 커버리지 테스트
 
-line coverage를 기준으로 합니다. 
-[코드 커버리지 관련브로그](https://tecoble.techcourse.co.kr/post/2020-10-24-code-coverage/)
+line coverage를 기준으로 한다.  
+[코드 커버리지 관련 블로그](https://tecoble.techcourse.co.kr/post/2020-10-24-code-coverage/)
 
 ```
 # 전체 범위
@@ -600,9 +556,9 @@ $ pytest --cov=. --cov-fail-under=80
 ```
 
 
-## ⛓️Github Action(CI)
+## GitHub Action(CI)
 
-github action script로 특정 이벤트 트리거로 자동 테스트를 실행 할 수 있습니다.
+GitHub Actions script로 특정 이벤트가 생기면 테스트를 자동으로 돌린다.
 
 ```yaml
 name: Python Tests

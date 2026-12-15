@@ -4,28 +4,28 @@ Modified: 2025-04-07 07:32
 Tags: backend, database, django, migration, unittest, pytest, pytest-django
 Author: 박이삭
 Category: backend
-Summary: pytest-django로 Django 마이그레이션 스크립트를 검증하는 방법을 정리합니다. 스키마·데이터 마이그레이션 테스트 코드 작성 시나리오와 pytest 설정, 그리고 teardown·실행 순서에서 겪은 트러블슈팅과 해결 방안을 다룹니다.
+Summary: pytest-django로 Django 마이그레이션 스크립트를 검증하는 방법을 정리했다. 스키마·데이터 마이그레이션 테스트 코드와 pytest 설정, 그리고 테스트하면서 만난 에러를 소스까지 따라가 해결한 과정을 적었다.
 
 
 ## Introduction
 
-스키마(schema) 및 데이터(data) 마이그레이션은 안정적인 서비스 운영을 위한 필수 요소이다. 마이그레이션 스크립트가 안정적으로 동작하는지 검증하기 위해서는 테스트 코드 작성이 반드시 필요하다. 마이그레이션 스크립트의 테스트 코드 작성을 통해 다음과 같은 장점을 얻을 수 있다.
+스키마·데이터 마이그레이션은 서비스 운영에서 빠질 수 없다. 마이그레이션 스크립트가 제대로 동작하는지 검증하려면 테스트 코드가 있어야 한다. 테스트 코드를 써 두면 이런 점이 좋다.
 
 1. **버그 사전 발견**
-    - 다양한 테스트 케이스를 미리 고민하여 테스트 코드를 작성할 경우, 실제 라이브 서비스에서만 발견될 수 있는 잠재적인 버그들을 사전에 발견하고 수정할 수 있다.
+    - 테스트 케이스를 미리 고민해서 테스트 코드를 쓰면, 라이브 서비스에서야 드러날 버그를 배포 전에 찾아 고칠 수 있다.
 2. **재현성 확보 및 외부 종속성 관리**
-    - 마이그레이션 스크립트가 외부 함수나 라이브러리에 의존하는 경우, 해당 함수나 라이브러리의 변경으로 인해 발생할 수 있는 이슈를 미리 테스트를 통해 발견할 수 있다.
-    - 라이브 서버에서는 마이그레이션 스크립트가 정상적으로 배포된 이후 다시 실행될 일이 없지만, 개발 과정에서 스크립트 수정이나 추가적인 커밋과 같은 형상 변경이 발생하면, 배포 전에 매번 테스트를 수행해야 하는 불편함이 있다. 또한, 다른환경 및 라이브 환경 간 형상 차이가 커질수록 배포 과정에서의 이슈 발생 가능성이 증가한다.
+    - 마이그레이션 스크립트가 외부 함수나 라이브러리에 의존하면, 그쪽이 바뀌어서 생기는 이슈를 테스트로 미리 잡을 수 있다.
+    - 라이브 서버에서는 마이그레이션 스크립트가 한 번 배포되면 다시 돌 일이 없다. 하지만 개발 중에 스크립트를 고치거나 커밋이 더 쌓이면 배포 전에 매번 다시 테스트해야 해서 번거롭다. 다른 환경과 라이브 환경의 형상 차이가 커질수록 배포 때 이슈가 날 가능성도 커진다.
 
 ## pytest-django
 
 [pytest-django documentation](https://pytest-django.readthedocs.io/en/stable/index.html)
 
-본 문서는 django와 pytest로 작업한다는 가정으로 작성됐다.
+이 글은 Django와 pytest를 쓴다고 가정한다.
 
 ### 시나리오
 
-기존 `Person` 모델에 있던 `email` 필드를 별도의 새로운 모델인 `Profile`로 분리하고, 데이터를 이전하는 작업을 진행합니다.
+기존 `Person` 모델에 있던 `email` 필드를 새 모델 `Profile`로 분리하고 데이터를 옮긴다.
 
 ### 초기 모델 (`0001_initial.py`)
 
@@ -108,7 +108,7 @@ class Migration(migrations.Migration):
 
 ### 마이그레이션 테스트 코드 (Pytest 사용)
 
-마이그레이션 테스트는 필수적이며, 데이터 손실 없이 안전하게 이전되었는지 확인할 수 있습니다.
+데이터가 손실 없이 옮겨졌는지, rollback하면 원래대로 돌아오는지 확인한다.
 
 ```python
 import pytest
@@ -211,29 +211,29 @@ python_functions = test*
 
 ```
 
-Django 마이그레이션을 이용하면 모델의 구조가 변경될 때 데이터의 안전한 이전 및 복구가 가능합니다. Pytest를 활용한 마이그레이션 테스트는 이 과정에서 필수적으로 데이터 무결성을 보장합니다.
+Django 마이그레이션으로 모델 구조가 바뀔 때 데이터를 옮기고 되돌릴 수 있고, pytest 테스트로 그 과정에서 데이터가 깨지지 않는지 확인한다.
 
 ## Troubleshooting
 
-위 테스트 코드는 잘 동작할 것 같지만, 아래와 같은 에러를 발생한다.
+위 테스트 코드는 잘 동작할 것 같지만, 아래 에러가 난다.
 
 `MigrationExecutor` 내
 
 ![image.png](../images/pytest_django_migration/image.png)
 
-`MigrationExecutor`의 `self.loader.graph.node_map`이 빈 값이라 발생하는 에러
+`MigrationExecutor`의 `self.loader.graph.node_map`이 비어 있어서 나는 에러다.
 
-`node_map`은 `MigrationLoader`에서 `load_disk`함수에서 빌드가 되고있음
+`node_map`은 `MigrationLoader`의 `load_disk` 함수에서 만들어진다.
 
 (MigrationLoader class 내)
 
 ![image.png](../images/pytest_django_migration/image%201.png)
 
-그 중 `migrations_module`함수내에서 `settings.MIGRATION_MODULES` 설정이 값이 있는거 처럼 보이지만 `None`을 반환하면서 발생하는 이슈로 보임
+그중 `migrations_module` 함수에서 `settings.MIGRATION_MODULES`에 값이 있는 것처럼 보이는데 `None`을 반환한다. 여기서 문제가 생기는 것으로 보인다.
 
 ![image.png](../images/pytest_django_migration/image%202.png)
 
-`settings.MIGRATION_MODULES`를 확인 시 `pytest_django`의 fixture로 mocking되있음을 알 수 있음
+`settings.MIGRATION_MODULES`를 확인해 보면 `pytest_django`의 fixture가 mocking해 두었다.
 
 ![image.png](../images/pytest_django_migration/image%203.png)
 
@@ -245,23 +245,23 @@ Django 마이그레이션을 이용하면 모델의 구조가 변경될 때 데�
 
 [pytest-django fixtures source code (GitHub)](https://github.com/pytest-dev/pytest-django/blob/main/pytest_django/fixtures.py#L340)
 
-이는 `django_db_use_migrations`가 True가 아닐 시 적용하는 설정
+`django_db_use_migrations`가 True가 아닐 때 적용되는 설정이다.
 
 ![image.png](../images/pytest_django_migration/image%205.png)
 
-이는 `—-no-migrations`을 사용 시 발생함
+`—-no-migrations`를 쓰면 이렇게 된다.
 
 ![image.png](../images/pytest_django_migration/image%206.png)
 
 [Disabling migrations with pytest-django](https://pytest-django.readthedocs.io/en/stable/database.html#disable-migrations)
 
-테스트 시 `pytest.ini` 의 설정값, `—-nomigrations` 사용 확인
+테스트 때 쓰던 `pytest.ini`를 보니 `—-nomigrations`가 들어 있었다.
 
 ![스크린샷 2025-04-03 오후 5.30.11.png](../images/pytest_django_migration/image%209.png)
 
 ## Alternatively
 
-로컬에서 테스트 시 매번 `—-migrations` 옵션을 사용하기 힘들기에 대체 방안을 찾았다
+로컬에서 테스트할 때마다 `—-migrations` 옵션을 붙이기는 번거로워서 다른 방법을 찾았다.
 
 ```python
 ...
@@ -293,9 +293,9 @@ def test_profile_rollback():
 
 ```
 
-`pytest_django`가 `settings.MIGRATION_MODULES`를 mocking하는 부분을 활용한 방법이다.
+`pytest_django`가 `settings.MIGRATION_MODULES`를 mocking하는 부분을 거꾸로 이용한 방법이다.
 
-mocking을 기본값으로 돌릴 시 기존 방법으로 동작한다.
+mocking된 값을 기본값으로 돌려놓으면 원래대로 동작한다.
 
 ## Troubleshooting 2
 
@@ -344,23 +344,23 @@ class Migration(migrations.Migration):
 
 ```
 
-아래와 같은 경우 혹은 RunPython migration파일 내 schema migration이 있는 경우 pytest_django는 DDL을 rollback하려고 한다.
+위처럼 RunPython migration 파일 안에 schema migration이 같이 있으면 `pytest_django`는 DDL을 rollback하려고 한다.
 
-그로 인해 아래와 같은 에러가 발생 한다.
+그래서 아래 에러가 난다.
 
 ![image.png](../images/pytest_django_migration/image%207.png)
 
-**에러 메시지:**
+에러 메시지:
 
-**django.db.transaction.TransactionManagementError: Executing DDL statements while in a transaction on databases that can't perform a rollback is prohibited.**
+`django.db.transaction.TransactionManagementError: Executing DDL statements while in a transaction on databases that can't perform a rollback is prohibited.`
 
-MySQL은 DDL rollback을 지원하지 않음
+MySQL은 DDL을 rollback하지 못한다.
 
 [MySQL rollback limitations](https://dev.mysql.com/doc/refman/8.0/en/cannot-roll-back.html)
 
 ### 해결방안
 
-django_db(transaction=True)사용 시 자동 rollback되는 transaction이 아니라 main transaction을 사용하여 transaction 관련 테스트를 할 수 있다. 다만 rollback을 수동으로 관리해야 한다는 이슈가 있다(schema, data 모두)
+`django_db(transaction=True)`를 쓰면 자동으로 rollback되는 transaction 대신 main transaction에서 테스트한다. 대신 rollback을 schema, data 모두 직접 관리해야 한다.
 
 ```python
 import pytest
@@ -438,7 +438,7 @@ def test_profile_rollback(migration_teardown):
 
 ### 해결방안 2
 
-또는 아래 처럼 RunPython과 schema migration을 분리하는 방법이 있다.
+아니면 아래처럼 RunPython과 schema migration을 파일로 나누는 방법이 있다.
 
 ```python
 

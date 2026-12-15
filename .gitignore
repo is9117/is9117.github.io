@@ -7,3 +7,6 @@ __pycache__
 
 # Playwright MCP run artifacts (page snapshots, console logs)
 .playwright-mcp
+
+# local writing research notes
+.docs

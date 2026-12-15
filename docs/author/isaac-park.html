@@ -111,7 +111,7 @@
 						</ul>
 					</span>
 				<p>
-					Firestore는 용량을 미리 잡아둘 수 없어서 런칭 순간의 급증에 429로 응답합니다. split이 부하를 보고 생긴다는 가설을 외부 프로브의 p95로 검증하고, 100K ops/s까지 데운 실측과 그 과정에서 드러난 워밍업의 한계를 정리합니다.
+					Firestore는 용량을 미리 잡아 둘 수 없어서 런칭 순간 스파이크에 429를 돌려준다. split이 부하를 보고 생기는지 외부 프로브 p95로 확인하고, 100K ops/s까지 워밍업하다 쓰기 허용량이 따로 줄어든다는 걸 알게 된 기록이다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/firestore-deep-dive-part-2.html">Continue reading »</a>
 			</article>
@@ -133,7 +133,7 @@
 						</ul>
 					</span>
 				<p>
-					Firestore가 Megastore 위의 Datastore에서 출발해 Spanner 위로 다시 구현되기까지의 역사와, 문서 DB로서의 특성, 그리고 그 아래 Spanner의 키 공간·split·Paxos·TrueTime이 읽기와 쓰기 한 건에 어떻게 관여하는지를 정리합니다.
+					Firestore가 Megastore 위 Datastore에서 출발해 Spanner 위로 다시 구현된 역사와 문서 DB로서의 특성, 그 아래 Spanner의 키 공간·split·Paxos·TrueTime이 읽기와 쓰기 한 건에 어떻게 관여하는지 정리했다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/firestore-deep-dive-part-1.html">Continue reading »</a>
 			</article>
@@ -153,7 +153,7 @@
 						</ul>
 					</span>
 				<p>
-					관리자 목록 조회의 5초짜리 SQL 병목을 프로파일링으로 원인을 분해하고, 불필요한 JOIN·ORM 로딩·N+1 쿼리를 제거해 300ms대로 개선한 최적화 사례
+					5초 넘게 걸리던 관리자 목록 조회를 프로파일링으로 쪼개 보고, 불필요한 JOIN과 ORM 로딩, N+1 쿼리를 걷어내 300ms대로 줄인 기록이다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/mugeoun-sql-kweori-coejeoghwa-5co-300ms-gaeseongwajeong.html">Continue reading »</a>
 			</article>
@@ -173,7 +173,7 @@
 						</ul>
 					</span>
 				<p>
-					MacBook을 잠금 상태로 두면서 Claude Code를 계속 실행하고, 스마트폰으로 원격 제어하는 방법을 caffeinate와 Remote Control로 구성하는 가이드.
+					화면을 잠그고 자리를 비우면 MacBook이 슬립에 들어가 Claude Code도 멈췄다. caffeinate와 SessionStart hook으로 슬립을 막고, Remote Control로 스마트폰에서 세션을 보고 승인하는 구성을 정리했다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/maegbug-hwamyeon-jamgeum-weongyeog-jeeo-claude-code-muin-silhaeng-gaideu.html">Continue reading »</a>
 			</article>
@@ -192,7 +192,7 @@
 						</ul>
 					</span>
 				<p>
-					AWS CLI의 config·credentials 설정 파일 구조와 주요 환경변수를 정리하고, 환경변수와 옵션으로 프로파일을 전환하는 방법, aws configure와 설정 파일 직접 수정으로 프로파일을 추가하는 방법을 다룹니다.
+					AWS CLI의 config·credentials 파일 구조와 profile 관련 환경변수를 정리하고, 환경변수와 옵션으로 profile을 전환하는 법, aws configure와 파일 수정으로 profile을 추가하는 법을 적었다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/aws-cli-profile-gwanri.html">Continue reading »</a>
 			</article>
@@ -215,7 +215,7 @@
 						</ul>
 					</span>
 				<p>
-					Django 프로젝트에 pytest를 도입한 이유와 구성 방법을 정리합니다. fixture와 scope 설계, conftest로 공유하는 패턴, mark·assert·mocker 사용법, 그리고 기존 unittest 코드와의 호환성까지 다룹니다.
+					Django 프로젝트에 pytest를 도입한 이유와 구성을 정리했다. fixture와 scope, conftest로 공유하는 패턴, mark·assert·mocker 사용법, test DB와 cache 격리, coverage와 GitHub Actions CI까지 다룬다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/pytest-in-python.html">Continue reading »</a>
 			</article>
@@ -237,7 +237,7 @@
 						</ul>
 					</span>
 				<p>
-					DRF 소스코드에서 OpenAPI 3.0 스키마를 자동 생성해 API 문서를 관리하는 방법을 정리합니다. drf-spectacular 기본 설정과 스키마 확장 작성법, API 클라이언트 활용, 3rd party 문서 UI 선택지를 다룹니다.
+					DRF 코드에서 OpenAPI 3.0 schema를 자동 생성해 API 문서를 관리하자는 제안 메모다. 자동 생성되는 정보, extension으로 schema를 보강하는 법, drf-spectacular와 3rd party 문서 UI를 정리했다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/drfeseo-openapiaka-swagger-30-hwalyong-api-munseohwa.html">Continue reading »</a>
 			</article>

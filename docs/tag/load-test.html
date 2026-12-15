@@ -111,7 +111,7 @@
 						</ul>
 					</span>
 				<p>
-					Firestore는 용량을 미리 잡아둘 수 없어서 런칭 순간의 급증에 429로 응답합니다. split이 부하를 보고 생긴다는 가설을 외부 프로브의 p95로 검증하고, 100K ops/s까지 데운 실측과 그 과정에서 드러난 워밍업의 한계를 정리합니다.
+					Firestore는 용량을 미리 잡아 둘 수 없어서 런칭 순간 스파이크에 429를 돌려준다. split이 부하를 보고 생기는지 외부 프로브 p95로 확인하고, 100K ops/s까지 워밍업하다 쓰기 허용량이 따로 줄어든다는 걸 알게 된 기록이다.
 				</p>
 				<a class="read-more" href="https://blog.i544c.com/firestore-deep-dive-part-2.html">Continue reading »</a>
 			</article>

@@ -4,21 +4,19 @@ Modified: 2024-01-18 09:12
 Category: infra
 Tags: aws, infra
 Author: Isaac Park
-Summary: AWS CLI의 config·credentials 설정 파일 구조와 주요 환경변수를 정리하고, 환경변수와 옵션으로 프로파일을 전환하는 방법, aws configure와 설정 파일 직접 수정으로 프로파일을 추가하는 방법을 다룹니다.
+Summary: AWS CLI의 config·credentials 파일 구조와 profile 관련 환경변수를 정리하고, 환경변수와 옵션으로 profile을 전환하는 법, aws configure와 파일 수정으로 profile을 추가하는 법을 적었다.
 
 
 
 ## Abstract
 
-local aws cli에서 여러 계정을 switch해야 되는 경우가 있습니다. 예로 dev, stage, prod환경을 대상으로 aws cli를 사용해야 되는 경우가 있습니다.
+로컬 AWS CLI에서 계정을 바꿔 가며 써야 할 때가 있다. dev, stage, prod 환경마다 계정이 다르면 명령 하나 칠 때마다 대상 계정을 신경 써야 한다.
 
-이런 상황에서 env파일로만 아니라, shell에서 바로 계정을 switch하는 방법을 기록하려고 합니다.
+env 파일을 바꿔 끼우는 것 말고, shell에서 바로 계정을 switch하는 방법을 정리해 둔다.
 
 ## AWS 설정파일
 
-여기서 소개할 파일 외 여러 설정파일이 있지만, 가장 기본적인 설정파일에 대한 설명을 하려고 합니다.
-
-두 파일 다 `aws configure` 명령어로 자동 생성되는 파일입니다.
+설정 파일은 여러 개 있지만 여기서는 가장 기본인 두 개만 본다. 둘 다 `aws configure`를 실행하면 자동으로 생긴다.
 
 `~/.aws/config`
 
@@ -33,9 +31,7 @@ region = ap-northeast-2
 region = ap-northeast-2
 ```
 
-region, format 등 설정파일을 저장하는 장소입니다.
-
-`[profile {profile_name}]` 포멧으로 프로파일을 구분할 수 있습니다.
+region, output format 같은 설정이 들어간다. profile은 `[profile {profile_name}]` 형식으로 구분한다.
 
 `~/.aws/credentials`
 
@@ -53,21 +49,19 @@ aws_access_key_id = AK....HF
 aws_secret_access_key = Zs....uS
 ```
 
-access key, access secret key 등 credential정보 저장소 입니다.
-
-`[{profile_name}]` 포멧으로 프로파일을 구분하고 있습니다.
+access key, secret access key 같은 credential 정보가 들어간다. 여기는 `profile` 접두어 없이 `[{profile_name}]` 형식이다.
 
 ## AWS 환경변수
 
-aws cli가 사용되는 환경변수 중 profile switching에 연관 된 내용만 설명합니다.
+AWS CLI가 읽는 환경변수 중 profile switching과 관련된 것만 본다.
 
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
 
 `AWS_PROFILE`
 
-위에서 아래로 우선순위를 가집니다. 즉 명령어 option으로 override하지 않는 이상 위에 환경변수가 우선순위를 가지고 실행됩니다.
+위에 있는 것이 우선한다. 명령어 option으로 override하지 않으면 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`가 `AWS_PROFILE`보다 먼저 적용된다.
 
-`AWS_PROFILE`은 config, credentials 파일의 프로파일명을 사용하는 환경변수입니다.
+`AWS_PROFILE`에는 config, credentials 파일에 적어 둔 profile 이름을 넣는다.
 
 ## Profile switching
 
@@ -83,7 +77,7 @@ aws sts get-caller-identity
 }
 ```
 
-주의 해야 할 부분은 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` 환경변수가 설정 되어있을 경우에는 override되어 AWS_PROFILE을 무시하고 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`기준으로 aws api호출하게 됩니다.
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`가 설정돼 있으면 조심해야 한다. 이 둘이 `AWS_PROFILE`을 override해서, profile을 아무리 바꿔도 이 key 기준으로 AWS API를 호출한다.
 
 ### Option
 
@@ -97,11 +91,11 @@ aws sts get-caller-identity --profile isaac   # override
 }
 ```
 
-`—-profile` 옵션으로 환경변수 설정을 override할 수 있습니다.
+`—-profile` 옵션을 주면 환경변수 설정을 override한다.
 
 ## Profile 추가
 
-### AWS CLI사용
+### AWS CLI 사용
 
 ```bash
 aws configure --profile {new_profile_name}

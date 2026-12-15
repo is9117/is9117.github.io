@@ -4,13 +4,13 @@ Modified: 2025-06-30 13:26
 Tags: mysql, optimization, backend, database
 Author: 박이삭
 Category: backend
-Summary: MySQL 8.0의 EXPLAIN과 EXPLAIN ANALYZE로 실행 계획을 읽는 방법을 정리합니다. type·key·rows·filtered·Extra 컬럼의 의미를 짚고, 풀스캔·filesort·인덱스 미사용·Using temporary를 포함한 6개 최적화 사례를 다룹니다.
+Summary: MySQL 8.0의 EXPLAIN과 EXPLAIN ANALYZE로 실행 계획을 읽는 법을 정리했다. type·key·rows·filtered·Extra 컬럼의 의미를 보고, full scan·filesort·인덱스 미사용·Using temporary 등 사례 6개를 직접 돌려 봤다.
 
 
 
-MySQL에서 쿼리 성능 문제를 해결하려면, 내부적으로 쿼리가 어떻게 실행되는지 정확히 이해하는 것이 중요합니다. 이를 위해 MySQL이 제공하는 대표적인 도구가 `EXPLAIN`과 `EXPLAIN ANALYZE`입니다. 특히 MySQL 8.0 이상부터는 `EXPLAIN ANALYZE`를 통해 실제 실행 계획과 실행 시간까지 확인할 수 있어 더욱 정밀한 튜닝이 가능합니다.
+MySQL에서 느린 쿼리를 잡으려면 쿼리가 안에서 어떻게 실행되는지부터 봐야 한다. 그때 쓰는 도구가 `EXPLAIN`과 `EXPLAIN ANALYZE`다. MySQL 8.0부터는 `EXPLAIN ANALYZE`로 실제 실행 계획과 실행 시간까지 볼 수 있다.
 
-이 글에서는 `EXPLAIN`과 `EXPLAIN ANALYZE`의 기본 개념부터 주요 컬럼 해석, 그리고 실전 최적화 케이스까지 단계적으로 살펴보겠습니다.
+두 명령의 차이와 주요 컬럼을 읽는 법을 정리하고, 케이스 6개를 테스트 데이터로 직접 돌려 봤다.
 
 ---
 
@@ -18,13 +18,11 @@ MySQL에서 쿼리 성능 문제를 해결하려면, 내부적으로 쿼리가 �
 
 ### `EXPLAIN`
 
-- 주어진 SQL 쿼리에 대해 MySQL이 **어떻게 실행할 예정인지**를 보여주는 실행 계획입니다.
-- 테이블 접근 순서, 인덱스 사용 여부, 조인 방식 등을 분석할 수 있습니다.
+SQL 쿼리를 MySQL이 어떻게 실행할 예정인지 실행 계획을 보여준다. 테이블 접근 순서, 인덱스를 쓰는지, 조인 방식 등을 볼 수 있다.
 
 ### `EXPLAIN ANALYZE`
 
-- `EXPLAIN`과 달리 실제 쿼리를 실행하고 **실제 시간과 행 수**를 보여줍니다.
-- 계획과 현실 사이의 차이를 파악할 수 있어 통계 불일치 문제 확인에 유용합니다.
+`EXPLAIN`과 달리 쿼리를 실제로 실행하고 걸린 시간과 row 수를 보여준다. 계획과 실제가 얼마나 다른지 보이니, 통계가 어긋났는지 확인할 때 쓸모 있다.
 
 ```sql
 EXPLAIN SELECT * FROM users WHERE email = 'example@example.com';
@@ -43,7 +41,7 @@ EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'example@example.com';
 | `select_type` | SELECT 유형 (SIMPLE, PRIMARY, SUBQUERY 등) |
 | `table` | 해당 단계에서 접근하는 테이블 |
 | `partitions` | 파티션 테이블 사용 시 관련 정보 |
-| `type` | **접근 방식 (중요)** |
+| `type` | 접근 방식 (중요) |
 | `possible_keys` | 사용 가능한 인덱스 목록 |
 | `key` | 실제 사용된 인덱스 |
 | `key_len` | 인덱스 사용 길이 |
@@ -56,7 +54,7 @@ EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'example@example.com';
 
 ### `type` 컬럼 상세
 
-- 접근 방식 (조인 방식 포함)을 나타내며, 성능과 직결됩니다. (from best to worst)
+접근 방식(조인 방식 포함)을 나타내고, 성능과 바로 이어진다. 아래 표는 위가 가장 좋고 아래로 갈수록 나쁘다.
 
 | type | 의미 및 설명 |
 | --- | --- |
@@ -66,26 +64,23 @@ EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'example@example.com';
 | `ref` | 조인 시 non-unique index lookup |
 | `range` | 인덱스 범위 조회 (ex: BETWEEN, >, <) |
 | `index` | 전체 인덱스 스캔 |
-| `ALL` | 테이블 전체 스캔 (**비효율적**) |
+| `ALL` | 테이블 전체 스캔 (비효율적) |
 
 ### `key` 컬럼 상세
 
-- 실제로 사용된 인덱스를 나타냅니다.
-- `NULL`이면 인덱스를 사용하지 않은 것이며, 주의가 필요합니다.
+실제로 쓴 인덱스다. `NULL`이면 인덱스를 안 탄 것이니 살펴봐야 한다.
 
 ### `rows` 컬럼 상세
 
-- 해당 단계에서 MySQL이 **스캔할 것으로 예상하는 row 수**입니다.
-- 값이 클수록 성능에 부정적인 영향을 줍니다.
+그 단계에서 MySQL이 스캔할 것으로 예상하는 row 수다. 클수록 느리다.
 
 ### `filtered` 컬럼 상세
 
-- `WHERE` 조건을 통과할 것으로 예측되는 row의 비율입니다.
-- 예: `filtered=10` 이고 `rows=10000`이면, 약 1,000 row가 조건을 만족할 것으로 판단한 것
+`WHERE` 조건을 통과할 것으로 예상하는 row 비율이다. `filtered=10`이고 `rows=10000`이면 1,000 row쯤이 조건을 만족한다고 본 것이다.
 
 ### `Extra` 컬럼 상세
 
-- 추가적인 동작 설명으로 성능 저하 원인을 많이 포함합니다.
+추가 동작 설명이다. 성능이 떨어지는 원인이 여기 많이 드러난다.
 
 | Extra 내용 | 의미 |
 | --- | --- |
@@ -99,7 +94,7 @@ EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'example@example.com';
 
 ## 최적화 전략 및 예시
 
-### ✅ Case 1: 인덱스가 없어 전체 스캔 발생
+### Case 1: 인덱스가 없어 전체 스캔 발생
 
 ```sql
 -- DDL
@@ -1148,7 +1143,7 @@ EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'user@example.com';
 
 ---
 
-### ✅ Case 2: ORDER BY 정렬 시 filesort 발생
+### Case 2: ORDER BY 정렬 시 filesort 발생
 
 ```sql
 -- DDL
@@ -3198,7 +3193,7 @@ EXPLAIN ANALYZE SELECT * FROM posts WHERE user_id = 123 ORDER BY created_at DESC
 
 ---
 
-### ✅ Case 3: 함수 사용으로 인덱스 사용 불가
+### Case 3: 함수 사용으로 인덱스 사용 불가
 
 ```sql
 -- DDL
@@ -4246,7 +4241,7 @@ EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'pending' AND created_year =
 
 ---
 
-### ✅ Case 4: WHERE, ORDER BY에서 where, filesort 사용
+### Case 4: WHERE, ORDER BY에서 where, filesort 사용
 
 ```sql
 -- DDL
@@ -4337,7 +4332,7 @@ ORDER BY effective_datetime DESC;
 
 ---
 
-### ✅ Case 5: 여러 Column 조건부
+### Case 5: 여러 Column 조건부
 
 ```sql
 -- DDL
@@ -6382,7 +6377,7 @@ EXPLAIN SELECT * FROM products WHERE category_id = 10 OR status = 'active';
 
 ---
 
-### ✅ Case 6:  GROUP BY, Using temporary
+### Case 6:  GROUP BY, Using temporary
 
 ```sql
 -- DDL
@@ -6491,6 +6486,4 @@ ORDER BY last_order DESC;
 
 ## 마무리
 
-MySQL에서 `EXPLAIN`과 `EXPLAIN ANALYZE`를 적극 활용하면 쿼리 튜닝의 방향성을 명확하게 잡을 수 있습니다. 특히 `type`, `key`, `rows`, `filtered`, `Extra` 항목을 정밀하게 분석하면 대부분의 성능 이슈를 사전에 발견하고 개선할 수 있습니다.
-
-궁극적으로는 **비즈니스 로직을 고려한 쿼리 구조 변경**까지 고민해야 하지만, `EXPLAIN`으로 시작하면 그 과정이 훨씬 명확해질 것입니다.
+쿼리 튜닝은 `EXPLAIN`과 `EXPLAIN ANALYZE`에서 시작하면 방향을 잡기 쉽다. `type`, `key`, `rows`, `filtered`, `Extra`만 꼼꼼히 봐도 성능 이슈 대부분은 미리 찾아서 고칠 수 있다. 그래도 안 되면 비즈니스 로직까지 놓고 쿼리 구조를 바꿔야 한다.

@@ -4,80 +4,82 @@ Modified: 2024-12-16 14:47
 Tags: backend, performance
 Author: 박이삭
 Category: performance
-Summary: 유저 모드와 커널 모드가 나뉘는 이유와 user-kernel 경계를 넘을 때 드는 비용을 Win32 syscall 기준으로 정리하고, 호출 빈도·호출당 작업량 관점의 완화 전략과 IPC·공유 메모리 벤치마크 결과를 함께 다룹니다.
+Summary: user mode와 kernel mode를 나누는 이유와 user-kernel 경계를 넘을 때 드는 비용을 Win32 syscall 기준으로 정리하고, 호출 빈도와 호출당 작업량으로 본 완화 방법, macOS에서 IPC와 shared memory를 비교한 결과를 적었다.
 
 
-## **Kernel space explained (Win32 kernel as example)**
+## Kernel space explained (Win32 kernel as example)
 
-- **OS 계층(유저, 권한 등):** 현대 시스템은 프로세스를 사용자 모드(ring 3)와 커널 모드(ring 0)로 분리합니다. 사용자 모드는 하드웨어 접근에 제한이 있으며, 특권 명령은 커널 모드를 통해 수행됩니다. 이런 구조는 장애 격리와 보안을 강화합니다.
+- **OS 계층(user, 권한 등)**: 현대 OS는 프로세스 실행을 user mode(ring 3)와 kernel mode(ring 0)로 나눈다. user mode에서는 하드웨어에 직접 접근할 수 없고, 특권 명령은 kernel mode를 거쳐야 한다. 이렇게 나눠 두면 장애가 격리되고 보안이 강해진다.
     
     ![image.png](../images/os_api/image.png)
     
-- **Syscall 함수 테이블(IDT 또는 SSDT):** Windows에서는 시스템 호출이 SSDT(System Service Descriptor Table)를 통해 라우팅됩니다. CPU는 `syscall` 같은 특수 명령 또는 인터럽트 게이트를 사용하여 커널로 제어를 전환하고, 각각의 syscall은 고유한 인덱스를 갖습니다.
+- **Syscall 함수 테이블(IDT 또는 SSDT)**: Windows에서는 syscall이 SSDT(System Service Descriptor Table)를 거쳐 라우팅된다. CPU는 `syscall` 같은 특수 명령이나 interrupt gate로 제어를 커널에 넘기고, syscall마다 고유한 인덱스가 있다.
     
     ![image.png](../images/os_api/image%201.png)
     
     ![image.png](../images/os_api/image%202.png)
     
-- **커널 객체(Win32):** 프로세스, 스레드, 이벤트, 파일 등은 Windows에서 ‘객체’로 관리됩니다. 각 객체는 커널이 참조 카운트와 권한을 추적해 안전한 액세스와 해제를 보장합니다.
+- **커널 객체(Win32)**: Windows는 프로세스, 스레드, 이벤트, 파일 등을 객체로 관리한다. 커널이 객체마다 참조 카운트와 권한을 추적해서 안전하게 접근하고 해제한다.
     
     ![image.png](../images/os_api/image%203.png)
     
-- **드라이버(IRP 등):** 디바이스 드라이버는 커널 모드에서 동작하며 I/O 요청을 IRP(I/O Request Packet)로 처리합니다. IRP는 읽기·쓰기·제어 요청을 표준화해 다양한 드라이버가 동일한 방식으로 I/O를 다루도록 해줍니다.
+- **드라이버(IRP 등)**: 디바이스 드라이버는 kernel mode에서 돌고, I/O 요청을 IRP(I/O Request Packet)로 처리한다. IRP는 읽기·쓰기·제어 요청을 표준화한 것이라 드라이버가 달라도 I/O를 같은 방식으로 다룬다.
     
     ![image.png](../images/os_api/image%204.png)
     
 
-## **User-Kernel Boundary Crossing**
+## User-Kernel Boundary Crossing
 
-- **모드 스위치:** 사용자 모드에서 커널 모드로의 전환은 레지스터 저장, CPU 상태 업데이트 전환 등 추가 비용이 소요됩니다.
-    - 레지스터 저장
-    - CPU 상태 업데이트(privilege)
-    - 함수 테이블 조회
-    - (optional) Driver access
-- **CPU 명령어(syscall 등):** 현대 CPU는 `syscall` / `sysenter` 같은 명령어로 사용자→커널 전환을 최적화하지만, 여전히 사용자 함수 호출보다는 비용이 높습니다.
-    
-    ![image.png](../images/os_api/image%205.png)
-    
+user mode에서 kernel mode로 넘어가는 mode switch에는 추가 비용이 든다. 넘어갈 때마다 하는 일은 이렇다.
 
-## **Frequency of Calls and Work Done Per Call**
+- 레지스터 저장
+- CPU 상태(privilege) 업데이트
+- 함수 테이블 조회
+- (optional) driver access
 
-- **호출 빈도(Call Frequency):** tight loop에서 반복적으로 syscall을 호출하면, 경계 전환 비용이 누적되어 성능이 저하됩니다.
-- **배칭과 버퍼링(Batching/Buffering):** 여러 작은 I/O 호출 대신 큰 덩어리로 읽거나 쓰면 syscall 횟수를 줄여 오버헤드를 감소시킬 수 있습니다.
-- **호출 당 작업(Work Per Call):** 디스크에서 데이터를 많이 가져오는 syscall은 모드 스위치 비용이 상대적으로 작을 수 있지만, 아주 작은 작업을 자주 부르는 경우 오버헤드가 크게 느껴질 수 있습니다.
+현대 CPU는 `syscall`, `sysenter` 같은 명령어로 user에서 kernel로 넘어가는 전환을 빠르게 하지만, 그래도 일반 함수 호출보다는 비싸다.
 
-## **Mitigations and Best Practices**
+![image.png](../images/os_api/image%205.png)
 
-- **Syscall 횟수 최소화:** 메모리 맵핑(file mapping)이나 대용량 일괄 읽기/쓰기로 경계 전환 횟수를 줄이는 전략이 중요합니다.
+
+## Frequency of Calls and Work Done Per Call
+
+tight loop에서 syscall을 반복해서 부르면 경계를 넘는 비용이 쌓여서 느려진다. 작은 I/O를 여러 번 부르는 대신 큰 덩어리로 읽고 쓰면(batching, buffering) syscall 횟수가 줄어 overhead도 준다.
+
+호출 한 번에 하는 일의 양도 따져야 한다. 디스크에서 데이터를 많이 가져오는 syscall이라면 mode switch 비용은 상대적으로 작다. 아주 작은 일을 자주 부르면 overhead가 크게 느껴진다.
+
+## Mitigations and Best Practices
+
+- **Syscall 횟수 줄이기**: memory mapping이나 대용량 일괄 읽기·쓰기로 경계를 넘는 횟수를 줄인다.
     
     ![image.png](../images/os_api/image%206.png)
     
-- **사용자 공간 대안:** 공유 메모리, 유저 모드 버퍼링, zero-copy 기법 등을 사용해 커널 호출을 피할 수 있는지 고려하세요.
+- **사용자 공간 대안**: shared memory, user mode buffering, zero-copy 같은 기법으로 커널 호출을 피할 수 있는지 본다.
     
     ![image.png](../images/os_api/image%207.png)
     
-- **프로파일링 및 측정:** `perf`, `strace`, Windows Performance Analyzer 등을 이용해 syscall 비중과 시간을 측정하면, 개선 지점을 정확히 파악할 수 있습니다.
-- **커널 기능을 현명하게 활용:** 비동기 I/O(예: 윈도우 I/O 컴플리션 포트, 리눅스 io_uring), 이벤트·epoll 등은 동시에 많은 요청을 처리하는 데 유리합니다.
+- **Profiling과 측정**: `perf`, `strace`, Windows Performance Analyzer로 syscall 비중과 시간을 재면 어디를 고칠지 보인다.
+- **커널 기능 활용**: 비동기 I/O(Windows I/O Completion Port, Linux io_uring)나 event·epoll은 동시에 많은 요청을 처리할 때 유리하다.
     
     ![image.png](../images/os_api/image%208.png)
     
 
-## **syscall (Win32) frequently used**
+## syscall (Win32) frequently used
 
-- **프로세스 & 스레드 관리:** `CreateProcess`, `CreateThread`, `TerminateProcess` 등은 커널 스케줄러 및 객체 관리자와 직접 상호 작용하기 때문에 너무 자주 생성·소멸하면 비용이 커집니다.
-- **메모리:** `VirtualAlloc`, `VirtualFree`, `VirtualProtect`는 메모리 맵핑을 변경하고 페이지 속성을 수정합니다. 자주 호출보다 큰 단위로 묶어 사용하는 편이 유리합니다.
-- **파일 I/O:** `CreateFile`, `ReadFile`, `WriteFile`, `CloseHandle` 등을 빈번히 호출하면 커널 전환이 누적됩니다. 비동기나 버퍼링 I/O로 최적화할 수 있습니다.
-- **네트워크 I/O:** WinSock(`socket`, `connect`, `recv`, `send`)은 커널 레벨 드라이버를 거칩니다. Overlapped I/O나 비동기 방식으로 병목을 줄일 수 있습니다.
-- **IPC:** Named pipe, mailslot, event, semaphore 같은 IPC 메커니즘도 모두 커널 객체에 접근합니다. 짧은 간격으로 반복되면 오버헤드가 늘어납니다.
-- **디바이스:** `DeviceIoControl`은 드라이버에 제어 코드를 보내며, 하드웨어와 직접 상호 작용하므로 호출 비용이 클 수 있습니다.
+- **프로세스와 스레드 관리**: `CreateProcess`, `CreateThread`, `TerminateProcess` 등은 커널 scheduler, 객체 관리자와 직접 주고받기 때문에 너무 자주 만들고 없애면 비용이 커진다.
+- **메모리**: `VirtualAlloc`, `VirtualFree`, `VirtualProtect`는 memory mapping과 page 속성을 바꾼다. 자주 부르기보다 큰 단위로 묶어 쓰는 편이 낫다.
+- **파일 I/O**: `CreateFile`, `ReadFile`, `WriteFile`, `CloseHandle` 등을 자주 부르면 커널 전환이 쌓인다. 비동기 I/O나 buffering으로 줄일 수 있다.
+- **네트워크 I/O**: WinSock(`socket`, `connect`, `recv`, `send`)은 커널 드라이버를 거친다. Overlapped I/O나 비동기 방식으로 병목을 줄일 수 있다.
+- **IPC**: named pipe, mailslot, event, semaphore 같은 IPC도 모두 커널 객체에 접근한다. 짧은 간격으로 반복하면 overhead가 커진다.
+- **디바이스**: `DeviceIoControl`은 드라이버에 제어 코드를 보내고 하드웨어와 직접 주고받아서 호출 비용이 클 수 있다.
 
-## **Relative Cost and Performance Considerations**
+## Relative Cost and Performance Considerations
 
-- **Nanosecond to Microsecond Scale:** 시계열 함수 호출(`gettimeofday()`) 정도는 비교적 가볍지만, 여전히 순수 사용자 함수보다는 비쌉니다.
-- **Microseconds to Milliseconds:** 파일 I/O나 IPC처럼 대기가 필요한 작업은 여러 하드웨어 레이턴시가 더해져 밀리초 단위까지 갈 수 있습니다.
-- **Batching and Buffering:** syscall 호출을 한 번 줄일 때마다 경계 전환에 따르는 고정 비용을 절약하므로, 빈도를 크게 낮추는 것이 핵심 전략입니다.
+- **Nanosecond to Microsecond Scale**: `gettimeofday()` 같은 시간 함수 호출은 비교적 가볍지만, 순수 사용자 함수보다는 비싸다.
+- **Microseconds to Milliseconds**: 파일 I/O나 IPC처럼 기다려야 하는 작업은 하드웨어 latency가 더해져 밀리초 단위까지 간다.
+- **Batching and Buffering**: syscall을 한 번 줄일 때마다 경계를 넘는 고정 비용이 빠지니, 호출 빈도를 크게 낮추는 게 가장 효과가 크다.
 
-| **Operation** | **Time Scale** |
+| Operation | Time Scale |
 | --- | --- |
 | Single CPU instruction execution | 0.1 to 1 nanosecond (ns) |
 | Level 1 (L1) cache access | 0.5 to 1 ns |
@@ -94,22 +96,25 @@ Summary: 유저 모드와 커널 모드가 나뉘는 이유와 user-kernel 경�
 | Round-Trip Time (RTT) on the Internet (global/international) | 100 to 300 ms |
 | Disk read (CD-ROM, older media) | 100 to 300 ms |
 
-## **Why Knowing API Overhead Is Important for Python Developers**
+## Why Knowing API Overhead Is Important for Python Developers
 
-- **주요 병목:** Python의 고수준 함수(`open()`, `read()`, `os.fork()` 등) 내부에서 syscall이 여러 번 발생할 수 있습니다. 이를 모르면 성능 저하 원인을 찾기 어려울 수 있습니다.
-- **피해야 할 점:** 파일을 한 줄씩 읽는 식의 반복 접근은 syscall 빈도가 높아질 수 있습니다. 버퍼링이나 대량 읽기가 효율적입니다. 다만 python 라이브러리나 OS에서 IO를 기본으로 케싱 및 버퍼링을 하는 경우가 있으니 알고 최적화가 필요합니다.
-- **주의 할 점**: 버퍼링과 대량읽기는 API의 빈도를 낮춰 syscall빈도는 최적화 할 수 있지만, 너무 큰 버퍼는 메모리 overhead가 발생할 수 있습니다. 두 최적 방법의 최적점을 찾는 것 이 중요합니다.
-- **실무적 영향:** 라이브러리나 프레임워크에서도 syscall이 잦으면 성능이 떨어집니다. 어디서 syscall이 발생하는지 파악하고 줄이는 전략이 중요합니다.
+Python의 고수준 함수(`open()`, `read()`, `os.fork()` 등) 안에서도 syscall이 여러 번 일어날 수 있다. 이걸 모르면 느려진 원인을 찾기 어렵다.
 
-## **API 최적화 실험**
+파일을 한 줄씩 읽는 식으로 반복 접근하면 syscall 빈도가 높아질 수 있다. buffering이나 대량 읽기가 낫다. 다만 Python 라이브러리나 OS가 I/O를 기본으로 caching하고 buffering하는 경우가 있으니, 그걸 알고 최적화해야 한다.
 
-API콜을 최소화 하는 방법을 테스트 해보려고 합니다. server와 client 프로세스가 동일 host에서 통신을 하여 그 시간을 재는 실험입니다. 언어는 C, macos에서 테스트 했습니다.
+buffering과 대량 읽기로 API 호출 빈도를 낮추면 syscall 빈도는 줄지만, 버퍼가 너무 크면 메모리 overhead가 생긴다. 둘 사이의 적정점을 찾아야 한다.
 
-한 쪽은 System V message queue (`msgsnd`, `msgrcv`) IPC로 통신을 하고 매 통신마다 syscall이 발생하게 됩니다.
+라이브러리나 프레임워크도 마찬가지라서, 어디서 syscall이 일어나는지 알아야 줄일 수 있다.
 
-다른 한 쪽은 shared memory로 메모리 생성 및 연결 시 에만 syscall이 발생하고 공유된 메모리 상 서로의 동기화 방법으로 메시지를 통신합니다.
+## API 최적화 실험
 
-각 client, server는 increment되는 sequence 번호를 통신 정보로 합니다.
+API 호출을 줄이면 얼마나 빨라지는지 테스트해봤다. 같은 host에서 server와 client 프로세스가 통신하는 시간을 잰다. 언어는 C이고 macOS에서 돌렸다.
+
+한쪽은 System V message queue(`msgsnd`, `msgrcv`) IPC로 통신해서 메시지마다 syscall이 일어난다.
+
+다른 쪽은 shared memory를 쓴다. 메모리를 만들고 연결할 때만 syscall이 일어나고, 그 뒤로는 공유된 메모리 위에서 서로 동기화하며 메시지를 주고받는다.
+
+client와 server는 1씩 증가하는 sequence 번호를 주고받는다.
 
 - shared_mem_client.c
 
@@ -470,8 +475,8 @@ make
 
 ![image.png](../images/os_api/image%209.png)
 
-단적인 케이스이지만 shared memory사용 시 System V Message queue보다 약 85배 속도 개선이 있었습니다.
+단적인 케이스이긴 하지만 shared memory를 쓴 쪽이 System V message queue보다 약 85배 빨랐다.
 
-## **Summary**
+## Summary
 
-OS API 호출은 모드 스위치와 기타 비용 때문에 상대적으로 무겁습니다. 호출 횟수를 줄이거나 일괄 처리, 비동기 I/O 등을 활용하면 성능을 높일 수 있습니다. Python처럼 고수준 언어에서도 제대로 프로파일링하여 syscall 오버헤드를 줄이는 방법을 익혀둬야 합니다.
+OS API 호출은 mode switch와 그 밖의 비용 때문에 상대적으로 무겁다. 호출 횟수를 줄이거나 일괄 처리, 비동기 I/O를 쓰면 빨라진다. Python 같은 고수준 언어를 쓰더라도 profiling으로 syscall overhead가 어디서 나는지 찾으면 줄일 수 있다.
