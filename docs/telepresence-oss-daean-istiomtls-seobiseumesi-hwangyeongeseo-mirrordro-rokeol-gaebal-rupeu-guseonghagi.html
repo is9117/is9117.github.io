@@ -129,7 +129,7 @@
 <p>이전 글에서 <a href="https://blog.i544c.com/telepresence-oss-rokeol-gaebalhwangyeong-kubernetes-cluster-networke-butineun-bangbeob.html">Telepresence OSS: 로컬 개발환경 Kubernetes Cluster Network에 “붙이는” 방법</a>을 정리했다. 그런데 Istio(mTLS) 서비스메시 환경에서는 Telepresence OSS의 intercept가 제대로 동작하지 않는 일을 여러 번 겪었다. 그 원인을 구조 쪽에서 따져 보고, 같은 환경에서 mirrord로 옮긴 이유와 실제로 쓰는 설정을 적는다.</p>
 <hr>
 <h2>0. 목표(개발 시나리오)</h2>
-<p>목표는 단순하다. 로컬에서 FastAPI/uvicorn(또는 uv run)으로 애플리케이션을 띄우고, 클러스터 내부 DNS와 내부 서비스, mesh 정책이 그대로 걸린 조건에서 실제 트래픽을 로컬로 받아(또는 복제해) 디버깅하면서 빠르게 반복하고 싶었다.</p>
+<p>목표는 단순하다. 로컬에서 FastAPI/uvicorn(또는 uv run)으로 애플리케이션을 띄우고, 클러스터 내부 DNS와 내부 서비스, mesh 정책이 그대로 걸린 조건에서 실제 트래픽을 로컬로 받아(또는 복제해) 디버깅하면서 코드를 고치고 바로 확인하고 싶었다.</p>
 <hr>
 <h2>1. Istio(mTLS)에서 Telepresence intercept가 깨지는 원인 분석</h2>
 <h3>1.1 Telepresence intercept의 핵심 동작</h3>
@@ -257,7 +257,7 @@ mirrord<span class="w"> </span>--version
 <hr>
 <h2>7. 정리: mirrord로 전환하는 이유(telepresence 대비)</h2>
 <p>Telepresence intercept는 설계상 대상 포트 트래픽을 워크스테이션으로 보낸다(<a href="https://telepresence.io/docs/reference/engagements/sidecar?utm_source=chatgpt.com">Telepresence</a>). Istio mTLS, 특히 STRICT는 sidecar 기반 mTLS 경로를 강하게 전제한다(<a href="https://tetrate.io/blog/how-istios-mtls-traffic-encryption-works-as-part-of-a-zero-trust-security-posture?utm_source=chatgpt.com">tetrate.io</a>). 둘이 만나면 mesh 안에서 로컬(mesh 밖)로 빠지는 구간에서 인증·정책·암호화 전제가 어긋나기 쉽고, 실제로 Istio 환경에서 intercept 문제가 보고돼 왔다(<a href="https://github.com/telepresenceio/telepresence/issues/3558?utm_source=chatgpt.com">GitHub</a>). mirrord는 agent가 타깃 Pod와 같은 컨텍스트에서 돌면서 outgoing 트래픽을 타깃 Pod에서 나가는 것처럼 내보낸다(<a href="https://metalbear.com/mirrord/docs/reference/architecture?utm_source=chatgpt.com">MetalBear</a>).</p>
-<p>Istio(mTLS) 환경에서 로컬 디버깅과 빠른 반복을 하기에는 내 환경에서는 mirrord 쪽이 더 일관되게 동작했다.</p>
+<p>Istio(mTLS) 환경에서 로컬로 디버깅하면서 고치고 바로 확인하기에는, 내 환경에서는 mirrord 쪽이 더 일관되게 동작했다.</p>
 
 		<span class="post-tags">
 			Tags:

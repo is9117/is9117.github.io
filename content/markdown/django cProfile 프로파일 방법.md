@@ -67,7 +67,7 @@ $ python -m cProfile -o out.prof test_script.py <args1> <args2>
 
 서버를 띄워서 재도 되지만, 시작과 끝이 매번 같아서 반복해 돌릴 수 있는 스크립트로 분석해야 할 때가 있다. 여기서는 Django 기능(ORM 등)을 쓰는 Python 스크립트를 프로파일링한다.
 
-django-extensions의 RunScript를 쓴다. Django를 쓰는 Python 스크립트를 간편하게 만들고 실행하게 해 주는 툴이다.
+django-extensions의 RunScript를 쓴다. Django를 쓰는 Python 스크립트를 간편하게 만들고 실행하는 툴이다.
 
 ```python
 memo_care_backend/

@@ -153,7 +153,7 @@
 <p><img alt="2-bit saturating counter" src="../images/Branchless_Programming/image%206.png"></p>
 <p>2-bit saturating counter</p>
 <p>global history, local history를 보는 predictor도 있다.</p>
-<p>예측이 맞으면 pipeline은 멈추지 않는다. 틀리면 그만큼 성능을 잃는다.</p>
+<p>예측이 맞으면 pipeline은 멈추지 않는다. 틀리면 그만큼 성능이 떨어진다.</p>
 <h3>3. Branch misprediction penalty</h3>
 <p>예측이 틀리면 CPU는 예측을 믿고 미리 실행해 둔 명령어를 전부 버린다. 이게 pipeline flush다. 버린 만큼 사이클이 날아가는데, 현대 CPU는 misprediction 한 번에 15~20 사이클을 잃기도 한다. misprediction이 잦은 코드라면 이 손실이 애플리케이션 전체 성능에 그대로 쌓인다.</p>
 <h3>4. Branchless programming</h3>
@@ -576,7 +576,7 @@ void zero_negative(int* data, size_t size) {
 <li><strong>Intrinsic, 저수준 프로그래밍</strong>: CPU별 명령어를 직접 써서 최적화한다.</li>
 <li><strong>정적 분석</strong>: 코드 경로를 분석해서 branch가 생길 만한 곳을 찾는다.</li>
 </ul>
-<h3>9. 잠재적인 단점</h3>
+<h3>9. 단점</h3>
 <p>branchless 코드는 읽기 어렵다. 예제 1의 <code>(x + mask) ^ mask</code>를 보고 바로 절대값이라고 알아보기는 쉽지 않고, 그만큼 유지보수도 힘들다.</p>
 <p>항상 빠른 것도 아니다. 모든 코드가 branchless로 이득을 보지는 않고, branch가 있는 쪽이 더 빠를 때도 있다. CPU 아키텍처에 따라 효과가 달라지고, 코드 경로가 복잡해지면 디버깅도 어려워진다.</p>
 <h3>10. 모범 사례</h3>

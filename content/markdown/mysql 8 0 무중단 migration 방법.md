@@ -46,8 +46,8 @@ https://dev.mysql.com/doc/refman/8.0/en/innodb-online-ddl.html
 
 공식 문서는 Online DDL의 장점을 이렇게 적고 있다.
 
-- table을 몇 분, 몇 시간씩 못 쓰게 둘 수 없는 바쁜 production 환경에서 응답성과 가용성이 좋아진다.
-- in-place 작업이면 LOCK 절로 DDL 중의 성능과 동시성 사이 균형을 조절할 수 있다. 자세한 내용은 문서의 LOCK 절 설명에 있다.
+- table을 몇 분, 몇 시간씩 못 쓰게 둘 수 없는 트래픽 많은 production 환경에서 응답성과 가용성이 좋아진다.
+- in-place 작업이면 LOCK 절로 DDL 중에 동시성을 얼마나 허용할지 정해 성능과 맞바꿀 수 있다. 자세한 내용은 문서의 LOCK 절 설명에 있다.
 - copy-table 방식보다 디스크 공간과 I/O overhead가 적다.
 
 ### DDL Algorithm
@@ -269,7 +269,7 @@ DDL 실행 중 DML 스크립트 로그
 
 https://medium.com/daangn/mysql-online-ddl-faf47439084c 에서도 말하듯, 간단한 DDL은 Online DDL로 되지만 foreign key, index, primary key처럼 변경이 큰 DDL은 안 될 때가 있다. 이럴 때는 Percona의 migration 툴인 `pt-online-schema-change`를 쓰는 방법이 있다.
 
-`pt-online-schema-change`는 Percona Toolkit에 들어 있는 도구로, table을 막지 않고 스키마를 바꾼다. 변경을 적용한 새 table을 만들고, 원본 table의 데이터를 chunk 단위로 복사한 뒤 table을 바꿔 끼운다. chunk 크기를 부하에 맞춰 조절하고, 동시 접근과 부하를 관리하는 옵션도 있다. downtime을 줄이면서 스키마를 바꿀 수 있다.
+`pt-online-schema-change`는 Percona Toolkit에 들어 있는 도구로, table을 막지 않고 스키마를 바꾼다. 변경을 적용한 새 table을 만들고, 원본 table의 데이터를 chunk 단위로 복사한 뒤 table 이름을 바꿔 원본과 교체한다. chunk 크기를 부하에 맞춰 조절하고, 동시 접근과 부하를 관리하는 옵션도 있다. downtime을 줄이면서 스키마를 바꿀 수 있다.
 
 ## Reference
 

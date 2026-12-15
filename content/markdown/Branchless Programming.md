@@ -45,7 +45,7 @@ Control hazard를 피하려고 CPU는 조건 branch의 결과를 미리 추측�
 
 global history, local history를 보는 predictor도 있다.
 
-예측이 맞으면 pipeline은 멈추지 않는다. 틀리면 그만큼 성능을 잃는다.
+예측이 맞으면 pipeline은 멈추지 않는다. 틀리면 그만큼 성능이 떨어진다.
 
 ### 3. Branch misprediction penalty
 
@@ -436,7 +436,7 @@ SIMD에서는 mask와 blend 명령어로 branch 없이 조건 로직을 처리�
 - **Intrinsic, 저수준 프로그래밍**: CPU별 명령어를 직접 써서 최적화한다.
 - **정적 분석**: 코드 경로를 분석해서 branch가 생길 만한 곳을 찾는다.
 
-### 9. 잠재적인 단점
+### 9. 단점
 
 branchless 코드는 읽기 어렵다. 예제 1의 `(x + mask) ^ mask`를 보고 바로 절대값이라고 알아보기는 쉽지 않고, 그만큼 유지보수도 힘들다.
 

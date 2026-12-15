@@ -209,7 +209,7 @@
 <hr>
 <h2>프로세스, 스레드, lightweight thread</h2>
 <h3>프로세스</h3>
-<p>프로세스는 실행 중인 독립 프로그램이고, 코드·데이터·heap·stack segment로 된 자기 메모리 공간을 가진다. 프로세스끼리는 격리돼 있어서 보안과 안정성이 좋다. 대신 서로 통신하려면 IPC가 필요하고, 이게 복잡할 수 있다. context switch 때는 MMU를 업데이트하고 메모리 공간을 바꿔야 해서 overhead가 크다.</p>
+<p>프로세스는 실행 중인 독립 프로그램이고, 프로세스마다 코드·데이터·heap·stack segment로 된 메모리 공간이 따로 있다. 프로세스끼리는 격리돼 있어서 보안과 안정성이 좋다. 대신 서로 통신하려면 IPC가 필요하고, 이게 복잡할 수 있다. context switch 때는 MMU를 업데이트하고 메모리 공간을 바꿔야 해서 overhead가 크다.</p>
 <p><img alt="image.png" src="../images/context_switch/image%208.png"></p>
 <h3>스레드</h3>
 <p>스레드는 scheduler가 독립적으로 관리할 수 있는 가장 작은 명령어 흐름이다. 같은 프로세스 안의 스레드는 코드·데이터·heap segment를 공유하고 stack만 따로 가진다. 그래서 프로세스보다 context switch overhead가 작고, 주소 공간이 같으니 스레드끼리 통신하기도 쉽다. 대신 data race와 데이터 불일치를 막으려면 동기화를 신경 써야 한다.</p>
@@ -225,7 +225,7 @@
 <p>스레드끼리는 CPU 레지스터와 stack pointer만 저장하고 복원하면 된다. 메모리 주소 공간을 바꿀 필요가 없어서 프로세스보다 빠르다.</p>
 <h3>Lightweight thread</h3>
 <p>사용자 공간에서 포인터와 레지스터만 바꾸면 되고, 커널이 끼지 않는다. overhead가 가장 작고 context switch도 가장 빠르다. 다만 커널 수준 scheduling이 없어서 멀티코어의 이점을 다 누리지 못할 수 있다.</p>
-<h3>시각적 비교</h3>
+<h3>비교 표</h3>
 <table>
 <thead>
 <tr>
@@ -269,7 +269,7 @@
 </tbody>
 </table>
 <hr>
-<h2>애플리케이션 설계를 위한 시사점</h2>
+<h2>애플리케이션 설계에서 고르는 기준</h2>
 <p>overhead 차이를 놓고 보면 어떤 걸 쓸지는 이렇게 고른다.</p>
 <ul>
 <li><strong>프로세스</strong>: 격리와 보안이 가장 중요하고 context switch overhead가 크게 문제되지 않으면 프로세스를 쓴다.</li>
@@ -346,7 +346,7 @@
 </code></pre></div>
 <p>주의할 점도 있다.</p>
 <ul>
-<li>multiprocessing과 같이 쓸 때는 프로세스마다 다른 코어를 할당해서 병렬 처리를 맞춘다.</li>
+<li>multiprocessing과 같이 쓸 때는 프로세스마다 다른 코어를 할당해야 병렬 처리가 제대로 된다.</li>
 <li>코어 수보다 프로세스를 많이 만들면 오히려 느려질 수 있다.</li>
 <li>CPU affinity 설정은 Linux 같은 일부 OS에서만 지원될 수 있다.</li>
 </ul>

@@ -143,7 +143,7 @@
 <p>테스트를 설계하다 보면 라이브러리 위에 서비스 전용 테스트 framework를 올리는 경우가 꽤 있다. Win32 API 위에 MFC를 올리듯, pytest 위에 서비스에 맞는 framework를 만들어 재사용과 추상화로 생산성을 올리는 식이다.</p>
 <p>이 방식은 한계가 있다. 우선 framework를 만들면 framework 자체도 테스트해야 하고, 그 과정에서 테스트 코드에 버그가 숨어 있어도 찾기 어렵다. 문서도 문제다. 문서가 부족한 framework는 처음 보는 개발자에게 큰 장벽인데, 사내 테스트 framework가 대개 그렇다.</p>
 <p>그래서 pytest 기본 기능을 최대한 쓰고, 반복되는 boilerplate만 helper로 빼는 vanilla approach로 갔다. 따로 배울 것 없이 pytest 공식 문서만 보고 테스트를 읽고 쓸 수 있다.</p>
-<p>테스트가 복잡해지고 양이 늘어서 생기는 문제는 나중에 다른 방법으로 풀면 된다. MSA(Microservices Architecture)로 도메인을 나누면 테스트 범위가 줄고 서로 독립적이 된다. 프로젝트가 커지면 그때 더 맞는 도구나 설계를 들이면 된다.</p>
+<p>테스트가 복잡해지고 양이 늘어서 생기는 문제는 나중에 다른 방법으로 풀면 된다. MSA(Microservices Architecture)로 도메인을 나누면 테스트 범위가 줄고 서로 독립적이 된다. 프로젝트가 커지면 그때 더 맞는 도구나 설계를 도입하면 된다.</p>
 <h3>fixture and scope</h3>
 <p>pytest fixture는 테스트끼리 공유하는 setup이라고 보면 된다. constructor와 destructor가 있어서, 시작할 때 만들고 끝날 때 치우는 코드를 정의할 수 있다.</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>

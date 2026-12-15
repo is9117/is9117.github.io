@@ -198,7 +198,7 @@
 </code></pre></div>
 <p><code>"info"</code>가 들어간 로그 라인을 뺀다.</p>
 <h3>3. 메트릭 쿼리</h3>
-<p>metric query는 로그 라인으로 metric을 계산한다. <code>rate</code> 같은 함수로 log query를 감싼다.</p>
+<p>metric query는 로그 라인으로 metric을 계산한다. log query 결과에 <code>rate</code> 같은 함수를 적용한다.</p>
 <p><strong>카운트 메트릭</strong></p>
 <p>로그 라인 수를 센다.</p>
 <div class="highlight"><pre><span></span><code>count_over_time({container_name=&quot;gunicorn&quot;}[5m])
@@ -209,7 +209,7 @@
 <div class="highlight"><pre><span></span><code>rate({container_name=&quot;gunicorn&quot;}[1m])
 </code></pre></div>
 <p><code>gunicorn</code> 스트림의 로그 생성 속도를 1분 구간으로 계산한다.</p>
-<h3>4. 파싱 로그 라인</h3>
+<h3>4. 로그 라인 파싱</h3>
 <p><code>| json</code>이나 <code>| logfmt</code> 같은 parser로 로그 라인을 파싱해서 필드를 뽑을 수 있다.</p>
 <p><strong>JSON 파서</strong></p>
 <div class="highlight"><pre><span></span><code>{container_name=&quot;gunicorn&quot;} | json
@@ -227,7 +227,7 @@
 <li>https://sbcode.net/grafana/logql/</li>
 </ul>
 <h2>Bloom filters 사용법</h2>
-<p>Bloom filter는 어떤 값이 집합에 들어 있는지 확인하는 hash 기반 확률적 자료구조다. 값을 hash해서 나온 위치를 bit 배열(bitmask)에 1로 기록하는 식으로 인덱싱한다.</p>
+<p>Bloom filter는 어떤 값이 집합에 들어 있는지 확인하는 hash 기반 확률적 자료구조다. 값을 hash해서 나온 위치의 bit를 bit 배열(bitmask)에서 1로 바꿔 두고, 이 배열을 인덱스로 쓴다.</p>
 <p>특징은 세 가지다.</p>
 <ol>
 <li>False Negative가 없다: Bloom filter가 없다고 하면 그 값은 실제로도 집합에 없다.</li>

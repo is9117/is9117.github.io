@@ -12,7 +12,7 @@ Summary: AWS CLI의 config·credentials 파일 구조와 profile 관련 환경�
 
 로컬 AWS CLI에서 계정을 바꿔 가며 써야 할 때가 있다. dev, stage, prod 환경마다 계정이 다르면 명령 하나 칠 때마다 대상 계정을 신경 써야 한다.
 
-env 파일을 바꿔 끼우는 것 말고, shell에서 바로 계정을 switch하는 방법을 정리해 둔다.
+env 파일을 교체하는 대신 shell에서 바로 계정을 switch하는 방법을 정리해 둔다.
 
 ## AWS 설정파일
 

@@ -14,7 +14,7 @@ Summary: Istio(mTLS) 서비스메시에서 Telepresence OSS의 intercept가 자�
 
 ## 0. 목표(개발 시나리오)
 
-목표는 단순하다. 로컬에서 FastAPI/uvicorn(또는 uv run)으로 애플리케이션을 띄우고, 클러스터 내부 DNS와 내부 서비스, mesh 정책이 그대로 걸린 조건에서 실제 트래픽을 로컬로 받아(또는 복제해) 디버깅하면서 빠르게 반복하고 싶었다.
+목표는 단순하다. 로컬에서 FastAPI/uvicorn(또는 uv run)으로 애플리케이션을 띄우고, 클러스터 내부 DNS와 내부 서비스, mesh 정책이 그대로 걸린 조건에서 실제 트래픽을 로컬로 받아(또는 복제해) 디버깅하면서 코드를 고치고 바로 확인하고 싶었다.
 
 ---
 
@@ -184,4 +184,4 @@ make mirrord
 
 Telepresence intercept는 설계상 대상 포트 트래픽을 워크스테이션으로 보낸다([Telepresence](https://telepresence.io/docs/reference/engagements/sidecar?utm_source=chatgpt.com)). Istio mTLS, 특히 STRICT는 sidecar 기반 mTLS 경로를 강하게 전제한다([tetrate.io](https://tetrate.io/blog/how-istios-mtls-traffic-encryption-works-as-part-of-a-zero-trust-security-posture?utm_source=chatgpt.com)). 둘이 만나면 mesh 안에서 로컬(mesh 밖)로 빠지는 구간에서 인증·정책·암호화 전제가 어긋나기 쉽고, 실제로 Istio 환경에서 intercept 문제가 보고돼 왔다([GitHub](https://github.com/telepresenceio/telepresence/issues/3558?utm_source=chatgpt.com)). mirrord는 agent가 타깃 Pod와 같은 컨텍스트에서 돌면서 outgoing 트래픽을 타깃 Pod에서 나가는 것처럼 내보낸다([MetalBear](https://metalbear.com/mirrord/docs/reference/architecture?utm_source=chatgpt.com)).
 
-Istio(mTLS) 환경에서 로컬 디버깅과 빠른 반복을 하기에는 내 환경에서는 mirrord 쪽이 더 일관되게 동작했다.
+Istio(mTLS) 환경에서 로컬로 디버깅하면서 고치고 바로 확인하기에는, 내 환경에서는 mirrord 쪽이 더 일관되게 동작했다.

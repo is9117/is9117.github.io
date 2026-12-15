@@ -4,13 +4,13 @@ Modified: 2026-01-19 11:25
 Tags: kubernetes, k8s, dns, tunnel, remote access, vpn
 Author: 박이삭
 Category: devops
-Summary: VPN으로 Kubernetes API에 닿는 macOS 개발 머신을 클러스터 네트워크에 붙이는 방법을 정리했다. Telepresence OSS의 DNS resolution, ClusterIP 접근, intercept 동작과 아키텍처, 설치부터 검증까지 따라 할 수 있게 적었다.
+Summary: VPN으로 Kubernetes API에 접근하는 macOS 개발 머신을 클러스터 네트워크에 붙이는 방법을 정리했다. Telepresence OSS의 DNS resolution, ClusterIP 접근, intercept 동작과 아키텍처, 설치부터 검증까지 따라 할 수 있게 적었다.
 
 ---
 
 ## 전제 조건과 환경 가정
 
-이 글은 Telepresence OSS 기준이다. 개발 머신(macOS)은 VPN으로 IDC 내부망에 들어갈 수 있고, 그래서 Kubernetes API server endpoint(kubeconfig context)에도 닿는다고 가정한다. Telepresence는 node에 SSH로 붙지 않고 기본적으로 Kubernetes API의 port-forward로 클러스터와 데이터를 터널링한다. 네트워크 쪽에서는 API에 닿을 수 있는지만 보면 된다. ([telepresence.io](https://telepresence.io/docs/reference/cluster-config))
+이 글은 Telepresence OSS 기준이다. 개발 머신(macOS)은 VPN으로 IDC 내부망에 들어갈 수 있고, 그래서 Kubernetes API server endpoint(kubeconfig context)에도 접근할 수 있다고 가정한다. Telepresence는 node에 SSH로 붙지 않고 기본적으로 Kubernetes API의 port-forward로 클러스터와 데이터를 터널링한다. 네트워크 쪽에서는 API에 접근만 되면 된다. ([telepresence.io](https://telepresence.io/docs/reference/cluster-config))
 
 ---
 
@@ -47,7 +47,7 @@ connect하면 VIF(virtual network interface)를 만들고 cluster의 service sub
 
 ### Remote pod traffic intercept → reroute to local machine
 
-주요 기능 하나가 intercept다. 특정 workload(deploy, replicaset, daemonset 등)의 트래픽을 로컬로 돌려서, 클러스터로 들어오는 요청을 로컬 프로세스가 받게 한다. 그 서비스로 바인딩되는 트래픽 전체가 대상이라 Ingress로 들어오는 트래픽도 포함될 수 있다. production에서는 막거나 강하게 격리하라고 권장한다. ([telepresence.io](https://telepresence.io/docs/2.19/reference/intercepts/cli?utm_source=chatgpt.com))
+주요 기능 하나가 intercept다. 특정 workload(deploy, replicaset, daemonset 등)의 트래픽을 로컬로 돌려서, 클러스터로 들어오는 요청을 로컬 프로세스가 받게 한다. 그 서비스로 향하는 트래픽 전체가 대상이라 Ingress로 들어오는 트래픽도 포함될 수 있다. production에서는 막거나 강하게 격리하라고 권장한다. ([telepresence.io](https://telepresence.io/docs/2.19/reference/intercepts/cli?utm_source=chatgpt.com))
 
 ---
 
@@ -134,15 +134,15 @@ telepresence intercept web-app --port 8080:80
 
 ```
 
-주의할 점이 있다. 그 서비스로 바인딩되는 트래픽 전체가 intercept 대상이라 Ingress로 들어오는 트래픽도 로컬로 올 수 있다. production에서는 막거나 강하게 격리하라고 권장한다. ([telepresence.io](https://telepresence.io/docs/2.19/reference/intercepts/cli?utm_source=chatgpt.com))
+주의할 점이 있다. 그 서비스로 향하는 트래픽 전체가 intercept 대상이라 Ingress로 들어오는 트래픽도 로컬로 올 수 있다. production에서는 막거나 강하게 격리하라고 권장한다. ([telepresence.io](https://telepresence.io/docs/2.19/reference/intercepts/cli?utm_source=chatgpt.com))
 
 **Note: Intercept는 여러 명이 한 대상을 동시에 공유하기 어렵다**
 
-Connect가 터널을 하나 더 여는 정도라면, intercept는 특정 workload의 트래픽 경로(data plane)를 통째로 로컬로 돌린다. 여러 개발자가 같은 대상을 intercept하려면 traffic-agent가 이 트래픽을 개발자마다 복제해 보내야 한다. 그러면 요청과 응답의 주인이 모호해져서 일반적인 proxy나 디버깅 도구에서도 자연스럽지 않다. Telepresence OSS에서는 한 번에 연결 하나(개발자 한 명의 세션)만 활성화되는 것으로 확인된다. 그래서 팀에서는 Connect는 공유해도 되고 Intercept는 선점·경합이 생긴다는 전제로 운영 정책을 잡는 편이 안전하다.
+Connect가 터널을 하나 더 여는 정도라면, intercept는 특정 workload의 트래픽 경로(data plane)를 통째로 로컬로 돌린다. 여러 개발자가 같은 대상을 intercept하려면 traffic-agent가 이 트래픽을 개발자마다 복제해 보내야 한다. 그러면 요청과 응답을 누가 처리하는지 모호해져서 일반적인 proxy나 디버깅 도구에서도 자연스럽지 않다. Telepresence OSS에서는 한 번에 연결 하나(개발자 한 명의 세션)만 활성화되는 것으로 확인된다. 그래서 팀에서는 Connect는 공유해도 되고 Intercept는 선점·경합이 생긴다는 전제로 운영 정책을 잡는 편이 안전하다.
 
 ---
 
-## 5) 어떻게 하는지? (Under the hood)
+## 5) 내부 동작 (Under the hood)
 
 ### 5.1 Client daemon: VIF(TUN) 데이터 플레인
 
@@ -174,10 +174,10 @@ Telepresence 문서는 클러스터로 들어가고 나오는 모든 트래픽�
 
 ### Traffic Agent의 역할 (intercept 관점)
 
-Traffic Agent는 intercept 대상으로 지정한 workload의 Pod에만 sidecar로 들어간다. 클러스터의 모든 Pod에 깔리지는 않는다. 첫 intercept 때 Telepresence가 workload를 수정해서 그 Pod들에 agent 컨테이너를 넣는다. 그 Pod들은 원래대로 Service의 endpoint로 선택되니, Service로 들어오는 트래픽을 Pod 단에서 받을 수 있다. Intercept가 켜지면 Service로 들어온 트래픽이 닿는 Pod에서 traffic-agent가 그 트래픽을 받아 gRPC stream으로 traffic-manager에 넘기고, traffic-manager가 워크스테이션 쪽으로 proxy한다. 서비스로 바인딩되는 트래픽에는 ingress-controller를 거쳐 들어오는 트래픽도 섞일 수 있어서, production에서는 막거나 격리하는 정책을 두는 편이 안전하다.
+Traffic Agent는 intercept 대상으로 지정한 workload의 Pod에만 sidecar로 들어간다. 클러스터의 모든 Pod에 깔리지는 않는다. 첫 intercept 때 Telepresence가 workload를 수정해서 그 Pod들에 agent 컨테이너를 넣는다. 그 Pod들은 원래대로 Service의 endpoint로 선택되니, Service로 들어오는 트래픽을 Pod 단에서 받을 수 있다. Intercept가 켜지면 Service로 들어온 트래픽을 받는 Pod에서 traffic-agent가 그 트래픽을 받아 gRPC stream으로 traffic-manager에 넘기고, traffic-manager가 워크스테이션 쪽으로 proxy한다. 서비스로 향하는 트래픽에는 ingress-controller를 거쳐 들어오는 트래픽도 섞일 수 있어서, production에서는 막거나 격리하는 정책을 두는 편이 안전하다.
 
 ---
 
-## 6) 결말: Who and why you should use this
+## 6) 정리: Who and why you should use this
 
 Telepresence는 로컬에서 빠르게 고치면서 원격 클러스터의 DNS, service discovery, 네트워크 정책 아래에서 실제에 가까운 통합 동작을 확인하려는 팀에 맞다. 서비스가 여럿인 환경에서 한 서비스만 로컬로 띄우고 나머지는 클러스터에 둔 채 end-to-end 경로를 유지하려면 VIF 라우팅과 DNS resolution이 특히 편하다. 반대로 intercept는 blast radius가 크다. production에서는 명시적으로 막고, 격리된 dev/stage 환경에서만 허용하는 운영 정책이 필요하다. ([telepresence.io](https://telepresence.io/docs/2.19/reference/intercepts/cli?utm_source=chatgpt.com))

@@ -80,7 +80,7 @@ traceparent: 00-{trace_id 32hex}-{span_id 16hex}-{flags 2hex}
 
 #### tracestate
 
-vendor 고유 메타데이터를 key-value로 실어 나르는 헤더다. 여러 백엔드(Jaeger, Datadog 등)를 거치는 환경에서 각자의 컨텍스트를 잃지 않게 해 준다.
+vendor 고유 메타데이터를 key-value로 담아 전달하는 헤더다. 여러 백엔드(Jaeger, Datadog 등)를 거치는 환경에서도 vendor마다 자기 컨텍스트가 유지된다.
 
 ```
 tracestate: vendor1=value1,vendor2=value2
@@ -88,7 +88,7 @@ tracestate: vendor1=value1,vendor2=value2
 
 ### 1.4 W3C Baggage
 
-`traceparent`는 trace 위상만 넘기고 비즈니스 컨텍스트는 담지 못한다. 그 자리를 Baggage가 채운다.
+`traceparent`는 trace 구조(부모-자식 관계)만 넘기고 비즈니스 컨텍스트는 담지 못한다. 비즈니스 컨텍스트는 Baggage로 넘긴다.
 
 ```
 baggage: userId=u123,sessionId=s456,tenant=acme
@@ -252,7 +252,7 @@ RequestsInstrumentor().instrument()
 
 #### Manual instrumentation
 
-auto-instrumentation이 닿지 않는 곳(Python step 함수, RabbitMQ consumer 등)은 span을 직접 만든다.
+auto-instrumentation이 적용되지 않는 곳(Python step 함수, RabbitMQ consumer 등)은 span을 직접 만든다.
 
 ```python
 tracer = trace.get_tracer("my.module")
@@ -322,7 +322,7 @@ OTel 이전부터 있었고 지금도 함께 쓰이는 도구다.
 
 ### 3.1 왜 LLM 전용 backend가 필요한가
 
-Jaeger, Tempo 같은 일반 trace 백엔드는 span tree·duration·error 분석에 맞춰져 있어서, LLM 서비스에 필요한 아래 기능은 잘 받아 주지 못한다.
+Jaeger, Tempo 같은 일반 trace 백엔드는 span tree·duration·error 분석에 맞춰져 있어서, LLM 서비스에 필요한 아래 기능은 제대로 지원하지 못한다.
 
 - 모델별 input/output 토큰 합산·비용 산출
 - 프롬프트 버전 추적·A/B 테스트
@@ -440,7 +440,7 @@ langfuse-worker
 
 ### 3.8 first-class 메타데이터 vs catch-all (indexable)
 
-Langfuse는 attribute prefix에 따라 ClickHouse에 저장하는 위치가 다르고, 이 위치가 검색·필터 가능 여부를 정한다.
+Langfuse는 attribute prefix에 따라 ClickHouse에 저장하는 위치가 다르고, 저장 위치에 따라 검색·필터 가능 여부가 갈린다.
 
 | Attribute prefix | ClickHouse 매핑 | 필터링 |
 |---|---|---|
@@ -504,7 +504,7 @@ span.set_attribute("langfuse.observation.output", json.dumps(response_body))
 Langfuse를 셋업해 두면 평소에는 ClickHouse가 보이지 않는다. 그런데 아래 상황에서는 ClickHouse 자체를 알아야 한다.
 
 - **vendor-independent 쿼리**: Langfuse Web API/UI를 거치지 않고 ClickHouse를 직접 쿼리하면, 서비스 로직(어드민 대시보드의 토큰 합산, CSV 다운로드 등)을 Langfuse에 묶지 않고 OTel 표준에만 묶어 둘 수 있다. Langfuse를 Tempo나 Jaeger로 바꿔도 쿼리 코드는 SQL 그대로다.
-- **고성능 쿼리**: 시계열·집계 쿼리는 ClickHouse columnar 엔진이 가장 잘하는 일이다.
+- **고성능 쿼리**: 시계열·집계 쿼리는 ClickHouse columnar 엔진이 가장 강한 분야다.
 - **트러블슈팅**: 데이터 누락, 중복, schema 마이그레이션을 디버깅할 때는 SQL로 직접 보는 게 빠르다.
 
 ### 4.2 ClickHouse 특성
@@ -645,7 +645,7 @@ SELECT sum(total_cost) FROM selected_observations
 
 대신 `FINAL`을 쓰지 않으니 ClickHouse가 `WHERE`의 skip index(bloom/minmax)를 제대로 쓰고, 읽는 파트가 줄어든다. 머지가 끝났든 아니든 dedup은 `LIMIT 1 BY`가 해 주니 eventual consistency 문제도 없다.
 
-Langfuse는 여기서 한 단계 더 간다. OTel 프로젝트는 dedup 자체를 건너뛴다.
+OTel 프로젝트에서는 Langfuse가 dedup을 아예 건너뛴다.
 
 ```ts
 // shouldSkipObservationsFinal(projectId)
@@ -1055,4 +1055,4 @@ def get_session_chat_log(project_id: str, session_id: str) -> list[dict]:
 - ClickHouse는 Langfuse의 OLAP 엔진이면서 직접 쿼리할 수 있는 standard 인터페이스다. 쿼리 성능의 절반은 `FINAL`, `project_id`, partition pruning, Map 컬럼 bloom filter에서 갈린다. hot path에서는 `FINAL`을 CTE + `LIMIT 1 BY id`로 우회해 skip index를 살리고, OTel immutable span은 dedup 자체를 건너뛴다.
 - 통합 설계는 OTel SDK만 코드에 두고, Langfuse는 backend로, 서비스 로직은 ClickHouse 직접 쿼리로 가져가면 vendor lock-in이 가장 적다.
 
-LLM 서비스가 모놀리식 API에서 워크플로우, 에이전트, 툴 호출 그래프로 커질수록 분산 추적 없이는 운영이 어렵다. 표준에 묶고 백엔드는 갈아 끼울 수 있게 두는 설계가, 결국 1~2년 단위로 바뀌는 LLM 생태계를 가장 안전하게 추적하는 방법이라고 본다.
+LLM 서비스가 모놀리식 API에서 워크플로우, 에이전트, 툴 호출 그래프로 커질수록 분산 추적 없이는 운영이 어렵다. 표준에 묶고 백엔드는 갈아 끼울 수 있게 두는 설계가, 결국 1~2년 단위로 바뀌는 LLM 생태계를 가장 안전하게 따라가는 방법이라고 본다.

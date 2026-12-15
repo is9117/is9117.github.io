@@ -4,7 +4,7 @@ Modified: 2024-12-16 14:47
 Tags: backend, performance
 Author: 박이삭
 Category: performance
-Summary: user mode와 kernel mode를 나누는 이유와 user-kernel 경계를 넘을 때 드는 비용을 Win32 syscall 기준으로 정리하고, 호출 빈도와 호출당 작업량으로 본 완화 방법, macOS에서 IPC와 shared memory를 비교한 결과를 적었다.
+Summary: user mode와 kernel mode를 나누는 이유와 kernel mode로 전환할 때 드는 비용을 Win32 syscall 기준으로 정리하고, 호출 빈도와 호출당 작업량으로 본 완화 방법, macOS에서 IPC와 shared memory를 비교한 결과를 적었다.
 
 
 ## Kernel space explained (Win32 kernel as example)
@@ -44,13 +44,13 @@ user mode에서 kernel mode로 넘어가는 mode switch에는 추가 비용이 �
 
 ## Frequency of Calls and Work Done Per Call
 
-tight loop에서 syscall을 반복해서 부르면 경계를 넘는 비용이 쌓여서 느려진다. 작은 I/O를 여러 번 부르는 대신 큰 덩어리로 읽고 쓰면(batching, buffering) syscall 횟수가 줄어 overhead도 준다.
+tight loop에서 syscall을 반복해서 부르면 커널 모드로 전환하는 비용이 쌓여서 느려진다. 작은 I/O를 여러 번 부르는 대신 큰 덩어리로 읽고 쓰면(batching, buffering) syscall 횟수가 줄어 overhead도 준다.
 
 호출 한 번에 하는 일의 양도 따져야 한다. 디스크에서 데이터를 많이 가져오는 syscall이라면 mode switch 비용은 상대적으로 작다. 아주 작은 일을 자주 부르면 overhead가 크게 느껴진다.
 
 ## Mitigations and Best Practices
 
-- **Syscall 횟수 줄이기**: memory mapping이나 대용량 일괄 읽기·쓰기로 경계를 넘는 횟수를 줄인다.
+- **Syscall 횟수 줄이기**: memory mapping이나 대용량 일괄 읽기·쓰기로 커널 전환 횟수를 줄인다.
     
     ![image.png](../images/os_api/image%206.png)
     
@@ -66,18 +66,18 @@ tight loop에서 syscall을 반복해서 부르면 경계를 넘는 비용이 �
 
 ## syscall (Win32) frequently used
 
-- **프로세스와 스레드 관리**: `CreateProcess`, `CreateThread`, `TerminateProcess` 등은 커널 scheduler, 객체 관리자와 직접 주고받기 때문에 너무 자주 만들고 없애면 비용이 커진다.
+- **프로세스와 스레드 관리**: `CreateProcess`, `CreateThread`, `TerminateProcess` 등은 커널 scheduler와 Object Manager를 직접 거치기 때문에 너무 자주 만들고 없애면 비용이 커진다.
 - **메모리**: `VirtualAlloc`, `VirtualFree`, `VirtualProtect`는 memory mapping과 page 속성을 바꾼다. 자주 부르기보다 큰 단위로 묶어 쓰는 편이 낫다.
 - **파일 I/O**: `CreateFile`, `ReadFile`, `WriteFile`, `CloseHandle` 등을 자주 부르면 커널 전환이 쌓인다. 비동기 I/O나 buffering으로 줄일 수 있다.
 - **네트워크 I/O**: WinSock(`socket`, `connect`, `recv`, `send`)은 커널 드라이버를 거친다. Overlapped I/O나 비동기 방식으로 병목을 줄일 수 있다.
 - **IPC**: named pipe, mailslot, event, semaphore 같은 IPC도 모두 커널 객체에 접근한다. 짧은 간격으로 반복하면 overhead가 커진다.
-- **디바이스**: `DeviceIoControl`은 드라이버에 제어 코드를 보내고 하드웨어와 직접 주고받아서 호출 비용이 클 수 있다.
+- **디바이스**: `DeviceIoControl`은 드라이버에 제어 코드를 보내 하드웨어를 직접 제어하므로 호출 비용이 클 수 있다.
 
 ## Relative Cost and Performance Considerations
 
 - **Nanosecond to Microsecond Scale**: `gettimeofday()` 같은 시간 함수 호출은 비교적 가볍지만, 순수 사용자 함수보다는 비싸다.
 - **Microseconds to Milliseconds**: 파일 I/O나 IPC처럼 기다려야 하는 작업은 하드웨어 latency가 더해져 밀리초 단위까지 간다.
-- **Batching and Buffering**: syscall을 한 번 줄일 때마다 경계를 넘는 고정 비용이 빠지니, 호출 빈도를 크게 낮추는 게 가장 효과가 크다.
+- **Batching and Buffering**: syscall을 한 번 줄일 때마다 커널 전환의 고정 비용이 빠지니, 호출 빈도를 크게 낮추는 게 가장 효과가 크다.
 
 | Operation | Time Scale |
 | --- | --- |

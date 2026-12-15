@@ -4332,7 +4332,7 @@ ORDER BY effective_datetime DESC;
 
 ---
 
-### Case 5: 여러 Column 조건부
+### Case 5: 여러 Column에 걸친 OR 조건
 
 ```sql
 -- DDL

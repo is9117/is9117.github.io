@@ -35,7 +35,7 @@ MCP는 AI 모델과 외부 세계를 잇는 범용 연결 프로토콜이다. �
 
 MCP는 client-server 아키텍처를 따른다. 구성 요소는 셋이다.
 
-- **Host**: MCP를 쓰는 AI 애플리케이션이다. Claude Desktop이나 IDE의 AI 비서가 host다. AI 모델과 사용자 인터페이스를 갖고 있고, 외부 MCP server와 연결해 데이터를 주고받는다.
+- **Host**: MCP를 쓰는 AI 애플리케이션이다. Claude Desktop이나 IDE의 AI 비서가 host다. AI 모델과 사용자 인터페이스를 포함하고, 외부 MCP server와 연결해 데이터를 주고받는다.
 - **Client**: host 안에서 도는 MCP 프로토콜 client다. host와 MCP server 하나 사이의 1:1 연결을 맡는다. host는 server 여러 개에 붙을 수 있으니 server마다 client 인스턴스가 하나씩 생긴다.
 - **Server**: 외부 데이터 소스나 기능을 노출한다. 파일 시스템 접근, 데이터베이스 조회, Slack 같은 서비스 연결, 커스텀 비즈니스 로직 실행용 server를 만들 수 있다. 각 server는 표준 MCP 인터페이스로 자기 데이터와 기능(capabilities)을 내놓는다.
 
@@ -49,7 +49,7 @@ MCP는 기능을 몇 가지 primitive로 나눈다. server 쪽에 셋, client �
 
 - **Prompt**: server가 AI 모델에 줄 prompt 템플릿이나 지침을 제공한다. 코드 리뷰 봇이라면 "이 프로젝트의 코딩 컨벤션을 설명하고 코드에 적용하라" 같은 템플릿을 MCP server가 prompt로 줄 수 있다. prompt는 AI에 주입되는 맥락이 되고, 잘 설계한 prompt는 API를 미리 정의해 두는 것과 비슷한 역할을 한다.
 - **Resource**: AI 모델이 참고할 정적·동적 데이터다. 파일 내용, 데이터베이스 레코드, 문서, 이미지, 로그를 형식에 관계없이 resource로 노출할 수 있다. 읽기 전용이고, 모델의 prompt 맥락에 들어갈 수 있는 자료를 말한다. "매뉴얼 PDF 내용"이나 "최근 고객 문의 로그"를 resource로 주면 모델이 답변할 때 근거 자료로 쓴다.
-- **Tool**: AI 모델이 호출할 수 있는 실행 함수나 액션이다. 모델이 텍스트로 답하는 것 말고 외부 연산도 하게 해 주는 인터페이스로, 계산기, 웹 검색, DB 질의, 이메일 전송 같은 기능을 MCP tool로 구현한다. LLM은 tool로 자기가 직접 못 하는 작업을 외부 시스템에 맡기고 결과를 받는다.
+- **Tool**: AI 모델이 호출할 수 있는 실행 함수나 액션이다. 모델이 텍스트로 답하는 것 말고 외부 연산도 할 수 있는 인터페이스로, 계산기, 웹 검색, DB 질의, 이메일 전송 같은 기능을 MCP tool로 구현한다. LLM은 tool로 자기가 직접 못 하는 작업을 외부 시스템에 맡기고 결과를 받는다.
 - **Root**: (client 쪽) server가 접근할 수 있는 파일 시스템 같은 자원의 root 경로다. host 애플리케이션이 `/project` 폴더를 root로 공유하면, server는 그 아래 파일을 resource로 노출한다. client(host) 쪽 자원의 entry point를 server에 알려주는 개념이다.
 - **Sampling**: (client 쪽) 거꾸로 server가 client의 LLM에 prompt를 보내 답을 받아오는 작업이다. MCP server 쪽에서 LLM 응답 생성이 더 필요할 때 client에 요청을 보낸다. 이걸 쓰면 agent가 작업 중에 모델에게 다시 질문을 던져 추론을 이어가는 (이른바 self-ask) 동작도 할 수 있다. 다만 Anthropic은 sampling을 남용하면 모델이 스스로 루프에 빠질 수 있으니, 사람 승인을 거치게 하는 식의 안전장치를 두라고 권고한다.
 
@@ -61,7 +61,7 @@ MCP에서 오가는 데이터는 JSON-RPC 메시지에 담긴다. server가 reso
 
 resource는 MCP에서 컨텍스트 데이터를 다루는 기본 단위이고, 각 resource는 고유한 URI로 식별한다. 파일 resource는 `file://` 스킴으로 경로를 표시하고, 데이터베이스 항목은 `postgres://`나 `db://` 같은 커스텀 스킴을 쓸 수 있다. URI는 자원의 위치나 종류를 나타내고, 실제 내용은 텍스트나 바이너리(blob)로 온다. client(host 애플리케이션)는 resource URI 목록을 보고 어떤 것을 모델의 맥락에 넣을지 고르거나 자동으로 고른다. Claude Desktop에서는 사용자가 UI에서 resource를 골라야 모델이 그 내용을 읽는다. 앞으로 일부 client는 휴리스틱이나 AI 판단으로 resource를 자동 선택하게 할 수도 있다고 한다. resource 사용을 client 앱이 제어하니, 모델이 어떤 자료를 참고하는지 투명하게 관리된다.
 
-tool의 실행 결과는 전달 방식이 따로 있다. tool은 함수 호출이니 반환값이 있다. MCP server는 이걸 모델 답변에 바로 섞지 않고 `content` 필드에 담아 모델에게만 전달되는 숨겨진 응답으로 보낸다. `get_weather` tool을 호출한 결과(현재 날씨 JSON)는 사용자에게 바로 보이지 않고, 모델만 참고하도록 `audience: ["assistant"]` annotation과 함께 컨텍스트로 들어간다. 모델은 이 정보로 최종 답변을 만든다. 사용자에게는 자연어 답변만 보이고, MCP로 주고받은 데이터는 안쪽에서만 쓰인다.
+tool의 실행 결과는 전달 방식이 따로 있다. tool은 함수 호출이니 반환값이 있다. MCP server는 이걸 모델 답변에 바로 섞지 않고 `content` 필드에 담아 모델에게만 전달되는 숨겨진 응답으로 보낸다. `get_weather` tool을 호출한 결과(현재 날씨 JSON)는 사용자에게 바로 보이지 않고, 모델만 참고하도록 `audience: ["assistant"]` annotation과 함께 컨텍스트로 들어간다. 모델은 이 정보로 최종 답변을 만든다. 사용자에게는 자연어 답변만 보이고, MCP로 주고받은 데이터는 내부에서만 쓰인다.
 
 ### 요청/응답 예시: 날씨 정보를 가져오는 MCP 활용
 
@@ -129,13 +129,13 @@ AI 비서가 "현재 뉴욕의 날씨가 어떤지 알려줘"라는 질문을 �
 }
 ```
 
-client가 먼저 `tools/list`를 호출해 server의 tool 목록을 받는다. 여기서는 `get_weather`가 있고, 필요한 입력(latitude, longitude)이 스키마로 적혀 있다. AI 모델이 이 tool을 쓰려고 하면 사용자 승인("사용해도 될까요?")을 거쳐 `tools/call` 요청을 server에 보낸다. server는 안에서 실제 날씨 API를 호출하고, 결과(기온 12도, 흐림)를 `content`로 client에 돌려준다. 이 `content`는 모델만 볼 수 있는 컨텍스트로 전달되고, AI 모델은 이를 참고해 "현재 뉴욕은 기온 12도에 흐린 날씨이며, 습도는 85%입니다"처럼 답한다. 사용자는 AI가 외부 정보를 썼다는 걸 모를 수도 있다. Anthropic도 Python으로 MCP server를 간단히 구현해 날씨 정보를 가져오는 quickstart 데모를 보여준다.
+client가 먼저 `tools/list`를 호출해 server의 tool 목록을 받는다. 여기서는 `get_weather`가 있고, 필요한 입력(latitude, longitude)이 스키마로 적혀 있다. AI 모델이 이 tool을 쓰려고 하면 사용자 승인("사용해도 될까요?")을 거쳐 `tools/call` 요청을 server에 보낸다. server는 내부에서 실제 날씨 API를 호출하고, 결과(기온 12도, 흐림)를 `content`로 client에 돌려준다. 이 `content`는 모델만 볼 수 있는 컨텍스트로 전달되고, AI 모델은 이를 참고해 "현재 뉴욕은 기온 12도에 흐린 날씨이며, 습도는 85%입니다"처럼 답한다. 사용자는 AI가 외부 정보를 썼다는 걸 모를 수도 있다. Anthropic도 Python으로 MCP server를 간단히 구현해 날씨 정보를 가져오는 quickstart 데모를 보여준다.
 
 ---
 
 ## 실제 및 잠재적인 활용 사례
 
-MCP는 AI가 쓸 수 있는 맥락을 넓혀서 여러 활용 사례를 만든다. 지금 쓰이고 있거나 앞으로 기대되는 것을 몇 가지 꼽으면 이렇다.
+MCP로 AI가 쓸 수 있는 맥락이 넓어지면서 활용할 곳도 많아진다. 지금 쓰이고 있거나 앞으로 기대되는 것을 몇 가지 꼽으면 이렇다.
 
 - **IDE 코딩 비서와 개발 도구 통합**: 여러 개발 도구 회사가 MCP를 채택하고 있다. Sourcegraph Cody, Replit, Zed 에디터는 MCP로 프로젝트 코드, git 이력, 문서 같은 개발 맥락을 AI에 넘긴다. AI 코딩 비서는 MCP server로 저장소의 관련 코드를 검색하고, 에러 로그를 읽고, CI 결과를 가져와 참고하면서 코드를 만들고 문제를 푼다. 개발자가 문서를 일일이 찾지 않아도 AI가 지금 편집 중인 코드와 관련된 정보를 찾아온다.
 - **엔터프라이즈 데이터 접근과 업무 자동화**: 사내 지식 저장소, 업무 도구, 협업 툴에 AI를 붙이는 데 MCP를 쓸 수 있다. Anthropic은 Google Drive, Slack, GitHub, Git, Postgres용 MCP server 예시를 공개했다. 이걸 응용하면 사내 문서 요약, Slack 대화 모니터링과 요약, 고객 티켓 분류 같은 작업을 AI agent에게 맡길 수 있다. "우리 팀 Slack 채널에서 지난주 중요한 이슈 요약해줘"라고 하면 AI가 Slack MCP server로 채널 메시지를 읽어 요약하고, "이 보고서를 내 드라이브에 저장해줘"라고 하면 Drive MCP server로 파일을 올린다. 읽기와 쓰기가 둘 다 되니 반복 업무를 AI에게 넘길 수 있다.
@@ -146,9 +146,9 @@ MCP는 AI가 쓸 수 있는 맥락을 넓혀서 여러 활용 사례를 만든�
 
 MCP가 하필 최근에 주목받는 데는 몇 가지 배경이 있다.
 
-- **Anthropic의 공개와 Claude 통합**: 가장 직접적인 계기는 Anthropic의 공식 발표와 오픈소스화다. 2024년 말 Claude 3 모델 패밀리를 발표한 Anthropic은 곧이어 MCP를 공개하고 Claude Desktop 앱에 MCP client를 넣었다. 사용자는 Claude Desktop에서 코딩 없이 설정만으로 MCP server에 연결해 쓸 수 있게 됐다. 앞의 날씨 예시도 Claude Desktop과 간단한 Python MCP server로 금방 만들 수 있다. Anthropic은 Claude 3.5 Sonnet이 MCP server 구현을 잘 돕는다며, Google Drive, Slack 같은 레퍼런스 MCP server를 직접 작성해 공개하기도 했다. Block, Apollo 같은 초기 도입 사례도 나왔다. Claude와 개방형 MCP가 같이 나오면서 누구나 쉽게 실험해 볼 수 있게 됐고, 관심이 빠르게 늘었다.
-- **기존 접근법의 한계 극복**: OpenAI의 function calling이나 ChatGPT 플러그인은 특정 모델에 묶이고 포맷도 제각각이다. MCP는 특정 벤더에 묶이지 않은 오픈 표준이라 Claude 말고 다른 모델이나 애플리케이션도 채택할 수 있고, 한 번 만든 MCP server를 여러 곳에서 재사용한다. API 키 발급이나 프롬프트 엔지니어링처럼 개발자만 하던 설정을 줄이고, 일반 사용자가 "이 파일 읽어봐"라고 말하면 뒤의 연결은 MCP와 AI가 처리하게 할 수도 있다. 예전에는 엑셀 데이터를 AI에 쓰려면 매크로나 API로 코딩해야 했는데, "엑셀 파일 내용을 요약해줘"라고 하면 AI가 MCP로 데이터를 가져와 처리하는 데모도 공유되고 있다.
-- **agent·멀티턴 AI 흐름과의 접목**: 2023년 이후 AI 비서는 한 번 답하고 끝나는 데서 연속 대화와 작업(멀티턴), 자동화 agent로 옮겨 가고 있다. 이메일을 써서 보내거나 일정을 조율하는 일을 챗봇에게 맡기는 시나리오가 현실이 되면서, AI가 맥락을 유지하고 필요한 액션을 실행하는 능력이 중요해졌다. MCP는 컨텍스트 공유와 tool 사용을 하나의 표준 프레임워크로 묶는다. 멀티턴 시나리오에서 AI가 이전 턴에서 얻은 정보를 다음 턴에 이어 쓰고, 외부 도구와도 끊김 없이 상호작용한다. 첫 대화에서 웹에서 정보를 찾고, 두 번째에서 그 결과를 요약하고, 세 번째에서 보고서로 정리해 드라이브에 저장하는 흐름을 MCP 기반 agent로 구현할 수 있다.
+- **Anthropic의 공개와 Claude 통합**: 가장 직접적인 계기는 Anthropic의 공식 발표와 오픈소스화다. 2024년 말 Claude 3 모델 패밀리를 발표한 Anthropic은 곧이어 MCP를 공개하고 Claude Desktop 앱에 MCP client를 넣었다. 사용자는 Claude Desktop에서 코딩 없이 설정만으로 MCP server에 연결해 쓸 수 있게 됐다. 앞의 날씨 예시도 Claude Desktop과 간단한 Python MCP server로 금방 만들 수 있다. Anthropic은 Claude 3.5 Sonnet으로 MCP server를 빠르게 구현할 수 있다며, Google Drive, Slack 같은 레퍼런스 MCP server를 직접 작성해 공개하기도 했다. Block, Apollo 같은 초기 도입 사례도 나왔다. Claude와 개방형 MCP가 같이 나오면서 누구나 쉽게 실험해 볼 수 있게 됐고, 관심이 빠르게 늘었다.
+- **기존 접근법의 한계 극복**: OpenAI의 function calling이나 ChatGPT 플러그인은 특정 모델에 묶이고 포맷도 제각각이다. MCP는 특정 벤더에 묶이지 않은 오픈 표준이라 Claude 말고 다른 모델이나 애플리케이션도 채택할 수 있고, 한 번 만든 MCP server를 여러 곳에서 재사용한다. API 키 발급이나 프롬프트 엔지니어링처럼 개발자만 하던 설정을 줄이고, 일반 사용자가 "이 파일 읽어봐"라고 말하면 실제 연결은 MCP와 AI가 알아서 처리하게 할 수도 있다. 예전에는 엑셀 데이터를 AI에 쓰려면 매크로나 API로 코딩해야 했는데, "엑셀 파일 내용을 요약해줘"라고 하면 AI가 MCP로 데이터를 가져와 처리하는 데모도 공유되고 있다.
+- **agent·멀티턴 AI 흐름과의 접목**: 2023년 이후 AI 비서는 한 번 답하고 끝나는 데서 연속 대화와 작업(멀티턴), 자동화 agent로 옮겨 가고 있다. 이메일을 써서 보내거나 일정을 조율하는 일을 챗봇에게 맡기는 시나리오가 현실이 되면서, AI가 맥락을 유지하고 필요한 액션을 실행하는 능력이 중요해졌다. MCP는 컨텍스트 공유와 tool 사용을 하나의 표준 프레임워크로 묶는다. 멀티턴 시나리오에서 AI가 이전 턴에서 얻은 정보를 다음 턴에 이어 쓰고, 외부 도구도 자연스럽게 이어서 쓴다. 첫 대화에서 웹에서 정보를 찾고, 두 번째에서 그 결과를 요약하고, 세 번째에서 보고서로 정리해 드라이브에 저장하는 흐름을 MCP 기반 agent로 구현할 수 있다.
 - **커뮤니티와 생태계의 성장**: MCP가 오픈소스라는 점도 생태계를 키우고 있다. 누구나 MCP에 기여하거나 자기 서비스에 맞게 고칠 수 있어서, 한두 기업에 기대지 않고 여러 아이디어가 빠르게 시도된다. GitHub에는 벌써 커뮤니티가 만든 MCP server(Notion 연동, Jira 연동 등)가 올라와 있고, 개발 블로그와 유튜브에도 MCP 튜토리얼과 후기가 많다. 오픈 표준의 네트워크 효과가 붙으면 MCP가 업계 표준으로 자리 잡을 가능성도 커진다.
 
 ### 마치며: MCP가 가져올 변화

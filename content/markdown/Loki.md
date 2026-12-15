@@ -122,7 +122,7 @@ label selector는 중괄호 `{}` 안에 key-value 쌍으로 쓴다.
 
 ### 3. 메트릭 쿼리
 
-metric query는 로그 라인으로 metric을 계산한다. `rate` 같은 함수로 log query를 감싼다.
+metric query는 로그 라인으로 metric을 계산한다. log query 결과에 `rate` 같은 함수를 적용한다.
 
 **카운트 메트릭**
 
@@ -144,7 +144,7 @@ rate({container_name="gunicorn"}[1m])
 
 `gunicorn` 스트림의 로그 생성 속도를 1분 구간으로 계산한다.
 
-### 4. 파싱 로그 라인
+### 4. 로그 라인 파싱
 
 `| json`이나 `| logfmt` 같은 parser로 로그 라인을 파싱해서 필드를 뽑을 수 있다.
 
@@ -175,7 +175,7 @@ label selector로 스트림을 고르고, filter와 parser로 좁히고, 필요�
 
 ## Bloom filters 사용법
 
-Bloom filter는 어떤 값이 집합에 들어 있는지 확인하는 hash 기반 확률적 자료구조다. 값을 hash해서 나온 위치를 bit 배열(bitmask)에 1로 기록하는 식으로 인덱싱한다.
+Bloom filter는 어떤 값이 집합에 들어 있는지 확인하는 hash 기반 확률적 자료구조다. 값을 hash해서 나온 위치의 bit를 bit 배열(bitmask)에서 1로 바꿔 두고, 이 배열을 인덱스로 쓴다.
 
 특징은 세 가지다.
 

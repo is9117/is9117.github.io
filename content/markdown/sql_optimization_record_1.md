@@ -152,7 +152,7 @@ def mysql_sql_no_cache(engine):
 1. Phase 1, 2가 비정상적으로 무겁다.
 2. Phase 3 뒤로 ORM 추가 쿼리가 132개나 나간다.
 
-### 3가지 병목 식별
+### 병목 3가지
 
 **병목 1**: Phase 1, 2의 `target_meta_tb` BNL join
 

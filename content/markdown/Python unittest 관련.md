@@ -36,7 +36,7 @@ pytest는 3rd-party 라이브러리고 기능이 많으며 요즘 IDE와 잘 붙
 
 그래서 pytest 기본 기능을 최대한 쓰고, 반복되는 boilerplate만 helper로 빼는 vanilla approach로 갔다. 따로 배울 것 없이 pytest 공식 문서만 보고 테스트를 읽고 쓸 수 있다.
 
-테스트가 복잡해지고 양이 늘어서 생기는 문제는 나중에 다른 방법으로 풀면 된다. MSA(Microservices Architecture)로 도메인을 나누면 테스트 범위가 줄고 서로 독립적이 된다. 프로젝트가 커지면 그때 더 맞는 도구나 설계를 들이면 된다.
+테스트가 복잡해지고 양이 늘어서 생기는 문제는 나중에 다른 방법으로 풀면 된다. MSA(Microservices Architecture)로 도메인을 나누면 테스트 범위가 줄고 서로 독립적이 된다. 프로젝트가 커지면 그때 더 맞는 도구나 설계를 도입하면 된다.
 
 ### fixture and scope
 

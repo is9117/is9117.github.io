@@ -312,7 +312,7 @@ Parent  ──→ TargetMeta ──→ ProjectSpace
 <li>Phase 1, 2가 비정상적으로 무겁다.</li>
 <li>Phase 3 뒤로 ORM 추가 쿼리가 132개나 나간다.</li>
 </ol>
-<h3>3가지 병목 식별</h3>
+<h3>병목 3가지</h3>
 <p><strong>병목 1</strong>: Phase 1, 2의 <code>target_meta_tb</code> BNL join</p>
 <p><code>base_query</code>에 <code>target_meta_tb</code>가 6-arm OR 조건으로 outer join돼 있었다.</p>
 <div class="highlight"><pre><span></span><code><span class="n">base_query</span> <span class="o">=</span> <span class="p">(</span>

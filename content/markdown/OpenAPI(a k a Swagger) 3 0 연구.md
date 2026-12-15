@@ -148,7 +148,7 @@ Postman처럼 API를 호출해 볼 수 있는 client도 있다.
 
 ### Library
 
-Python, Django, django-rest-framework용 swagger 라이브러리는 몇 개 있는데, 아직 지원이 이어지고 가장 많이 쓰는 것은 `drf-spectacular`다.
+Python, Django, django-rest-framework용 swagger 라이브러리는 몇 개 있는데, 지금도 유지보수되고 있고 가장 많이 쓰는 것은 `drf-spectacular`다.
 
 ![Untitled](../images/openapi/Untitled%205.png)
 

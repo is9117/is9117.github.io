@@ -14,7 +14,7 @@ Summary: UTF-8·UTF-16·UTF-32 파일 앞에 붙는 BOM이 무엇이고 왜 있�
 
 BOM은 Unicode 텍스트 파일 맨 앞에 들어가는 특수한 바이트 시퀀스로, 파일의 인코딩 형식(UTF-8, UTF-16, UTF-32)과 endianness를 나타낸다. Unicode 표준에서는 U+FEFF(Zero Width No-Break Space) 문자로 정의돼 있고, 파일의 signature 역할을 한다.
 
-BOM은 1990년대 Unicode가 도입될 때부터 쓰였고, 텍스트 에디터나 프로그램이 파일을 제대로 해석하게 돕는다. UTF-16 파일에서는 big endian과 little endian을 구분하는 데 꼭 필요하다.
+BOM은 1990년대 Unicode가 도입될 때부터 쓰였고, 텍스트 에디터나 프로그램은 BOM을 보고 파일을 제대로 해석한다. UTF-16 파일에서는 big endian과 little endian을 구분하는 데 꼭 필요하다.
 
 ## 목적
 

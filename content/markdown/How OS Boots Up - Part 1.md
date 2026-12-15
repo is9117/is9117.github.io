@@ -116,12 +116,12 @@ INT 2e로 kernel API를 호출하는 방법
 | --- | --- |
 | BIOS ROM | 초기 코드와 IVT 제공, POST와 부팅 장치 로드. |
 | MBR | 파티션 테이블 스캔, PBR 로드. |
-| PBR | NTLDR 로드, 파일 시스템 특정. |
+| PBR | 파일 시스템별 boot code, NTLDR 로드. |
 | NTLDR | BOOT.INI 파싱, protected mode 전환, [NTDETECT.COM](http://ntdetect.com/) 실행. |
 | Real Mode | 16비트, 1MB 메모리, IVT 기반 interrupt. |
 | Protected Mode | 32비트, 4GB 메모리, IDT와 메모리 보호. |
 | IVT | Real mode interrupt 테이블, BIOS 서비스 제공. |
-| IDT | Protected mode interrupt 테이블, 보호된 처리. |
+| IDT | Protected mode interrupt 테이블, privilege level 검사를 거치는 처리. |
 
 ## Considerations
 
