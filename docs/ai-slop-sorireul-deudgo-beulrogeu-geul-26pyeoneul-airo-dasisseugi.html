@@ -1,0 +1,764 @@
+
+
+
+<!DOCTYPE html>
+<html lang="ko" prefix="og: https://ogp.me/ns#">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<!-- Enable responsiveness on mobile devices. No maximum-scale: it blocks pinch-zoom. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		<title>AI slop 소리를 듣고 블로그 글 26편을 AI로 다시쓰기 · Isaac's Tech Blog</title>
+
+		<link rel="canonical" href="https://blog.i544c.com/ai-slop-sorireul-deudgo-beulrogeu-geul-26pyeoneul-airo-dasisseugi.html" />
+		<meta name="robots" content="index,follow,max-image-preview:large" />
+
+		<!-- Metadata -->
+		<meta name="description" content="GeekNews에서 AI slop 같다는 피드백을 받고 블로그 글 26편을 AI로 다시 다듬었다. 한국어 기술 블로그와 글쓰기 문헌에서 뽑은 사람 글의 특징, 이를 정리한 Claude Code skill, 전후 비교를 정리했다." />
+		<meta property="og:site_name" content="Isaac&#39;s Tech Blog" />
+		<meta property="og:locale" content="ko_KR" />
+		<meta property="og:title" content="AI slop 소리를 듣고 블로그 글 26편을 AI로 다시쓰기" />
+		<meta property="og:description" content="GeekNews에서 AI slop 같다는 피드백을 받고 블로그 글 26편을 AI로 다시 다듬었다. 한국어 기술 블로그와 글쓰기 문헌에서 뽑은 사람 글의 특징, 이를 정리한 Claude Code skill, 전후 비교를 정리했다." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://blog.i544c.com/ai-slop-sorireul-deudgo-beulrogeu-geul-26pyeoneul-airo-dasisseugi.html" />
+		<meta property="article:published_time" content="2026-12-15T18:00:00+09:00" />
+		<meta property="article:modified_time" content="2026-12-15T18:00:00+09:00" />
+		<meta property="article:author" content="Isaac Park" />
+		<meta property="article:section" content="ai" />
+		<meta property="article:tag" content="ai" />
+		<meta property="article:tag" content="writing" />
+		<meta property="article:tag" content="claude code" />
+		<meta property="og:image" content="https://blog.i544c.com/images/profile.jpeg" />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content="AI slop 소리를 듣고 블로그 글 26편을 AI로 다시쓰기" />
+		<meta name="twitter:description" content="GeekNews에서 AI slop 같다는 피드백을 받고 블로그 글 26편을 AI로 다시 다듬었다. 한국어 기술 블로그와 글쓰기 문헌에서 뽑은 사람 글의 특징, 이를 정리한 Claude Code skill, 전후 비교를 정리했다." />
+		<meta name="twitter:image" content="https://blog.i544c.com/images/profile.jpeg" />
+		<meta name="twitter:site" content="@i544c_park" />
+		<meta name="twitter:creator" content="@i544c_park" />
+
+		<!-- CSS -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic|Abril+Fatface|PT+Sans:400,400italic,700&amp;subset=latin,latin-ext&amp;display=swap" rel="stylesheet">
+
+		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/poole.css" />
+		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/hyde.css" />
+		<link rel="stylesheet" href="https://blog.i544c.com/theme/css/syntax.css" />
+			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.1.7/css/fork-awesome.min.css" crossorigin="anonymous">
+
+		<!-- Feeds -->
+<link href="https://blog.i544c.com/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Full Atom Feed" />
+<link href="https://blog.i544c.com/feeds/all.rss.xml" type="application/rss+xml" rel="alternate" title="Isaac's Tech Blog Full RSS Feed" />
+<link href="https://blog.i544c.com/feeds/ai.atom.xml" type="application/atom+xml" rel="alternate" title="Isaac's Tech Blog Categories Atom Feed" />
+
+		<!-- Structured data -->
+		<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			"mainEntityOfPage": {"@type": "WebPage", "@id": "https://blog.i544c.com/ai-slop-sorireul-deudgo-beulrogeu-geul-26pyeoneul-airo-dasisseugi.html"},
+			"url": "https://blog.i544c.com/ai-slop-sorireul-deudgo-beulrogeu-geul-26pyeoneul-airo-dasisseugi.html",
+			"headline": "AI slop \uc18c\ub9ac\ub97c \ub4e3\uace0 \ube14\ub85c\uadf8 \uae00 26\ud3b8\uc744 AI\ub85c \ub2e4\uc2dc\uc4f0\uae30",
+			"description": "GeekNews\uc5d0\uc11c AI slop \uac19\ub2e4\ub294 \ud53c\ub4dc\ubc31\uc744 \ubc1b\uace0 \ube14\ub85c\uadf8 \uae00 26\ud3b8\uc744 AI\ub85c \ub2e4\uc2dc \ub2e4\ub4ec\uc5c8\ub2e4. \ud55c\uad6d\uc5b4 \uae30\uc220 \ube14\ub85c\uadf8\uc640 \uae00\uc4f0\uae30 \ubb38\ud5cc\uc5d0\uc11c \ubf51\uc740 \uc0ac\ub78c \uae00\uc758 \ud2b9\uc9d5, \uc774\ub97c \uc815\ub9ac\ud55c Claude Code skill, \uc804\ud6c4 \ube44\uad50\ub97c \uc815\ub9ac\ud588\ub2e4.",
+			"image": "https://blog.i544c.com/images/profile.jpeg",
+			"datePublished": "2026-12-15T18:00:00+09:00",
+			"dateModified": "2026-12-15T18:00:00+09:00",
+			"inLanguage": "ko",
+			"author": {"@type": "Person", "name": "Isaac Park"},
+			"publisher": {"@type": "Person", "name": "Isaac Park"},
+			"articleSection": "ai",
+			"keywords": "ai, writing, claude code"		}
+		</script>
+
+		<!-- Analytics -->
+
+		<!-- Theme tweaks -->
+		<style>
+			.mermaid { margin: 1.6rem 0; overflow-x: auto; text-align: center; }
+			.mermaid svg { max-width: 100%; height: auto; }
+			/* Listing entries use <h2> so each page keeps a single <h1>.
+			   Restore the h1 size so the index looks unchanged. */
+			h2.post-title { font-size: 2rem; margin-top: 0; }
+		</style>
+	</head>
+
+	<body class="theme-base-0d">
+<div class="sidebar">
+	<div class="container sidebar-sticky">
+		<div class="sidebar-about">
+
+			<h1>
+				<a href="https://blog.i544c.com/">
+					<img class="profile-picture" src="https://blog.i544c.com/images/profile.jpeg">
+					Isaac's Tech Blog
+				</a>
+			</h1>
+			<p class="lead"></p>
+			<p class="lead">백엔드·인프라·데이터베이스와 성능 최적화에 대한 기록. MySQL, Firestore, Kubernetes, 관측 가능성, 그리고 실무에서 마주친 문제들. </p>
+			<p></p>
+		</div>
+			<ul class="sidebar-nav">
+			</ul>
+		<nav class="sidebar-social">
+					<a class="sidebar-social-item" href="mailto:is9117@me.com">
+						<i class="fa fa-envelope"></i>
+					</a>
+					<a class="sidebar-social-item" href="https://x.com/i544c_park" target="_blank">
+						<i class="fa fa-twitter"></i>
+					</a>
+					<a class="sidebar-social-item" href="https://solved.ac/profile/is9117" target="_blank">
+						<i class="fa fa-trophy"></i>
+					</a>
+			<a class="sidebar-social-item" href="https://blog.i544c.com/feeds/all.atom.xml">
+				<i class="fa fa-rss"></i>
+			</a>
+		</nav>
+	</div>
+</div>		<div class="content container">
+<article class="post">
+	<header>
+		<h1 class="post-title">AI slop 소리를 듣고 블로그 글 26편을 AI로 다시쓰기</h1>
+		<span class="post-date">
+			<time datetime="2026-12-15T18:00:00+09:00">Tue 15 December 2026</time>
+				· <a href="https://blog.i544c.com/category/ai.html" rel="category">ai</a>
+		</span>
+	</header>
+
+	<hr>
+<h2>시작</h2>
+<p>이 블로그는 사내 데브타운(기술 공유 세션) 발표 자료에서 시작했다. 관심 있던 주제, 프로젝트에서 지향하는 개발 방향, 소소한 팁 같은 것들이다. Notion에 내가 알아볼 수 있을 정도로만 간결하게 적어 두고, 나머지는 발표하면서 말로 풀었다.</p>
+<p>그 메모에 AI로 내용을 조금 더 붙여서 공개한 게 지금 글 대부분이다. 그런데 최근 주위에서 피드백을 듣고, 좀 더 다듬고 신경을 써야 사람들이 읽겠다는 생각이 들었다.</p>
+<h2>GeekNews에 올려 봤다</h2>
+<p>자주 보던 <a href="https://news.hada.io/topic?id=37325">GeekNews</a>에 Branchless Programming 글을 올려 봤다. 이런 주제에 관심 있는 사람이 얼마나 될지 궁금했다.</p>
+<p>반응은 주로 주위에서 왔다. 주제가 트렌드와 거리가 있는 것도 있겠지만, 내용이 너무 축약돼 있고 설명이 친절하지 않으며, AI가 쓴 "AI slop" 느낌이 난다는 피드백이었다. 기술 기초 개념은 실용성이 없다는 코멘트를 남긴 사람도 있었다.</p>
+<p>실제로 Branchless 글은 이렇게 시작했다.</p>
+<div class="highlight"><pre><span></span><code>- **CPU 파이프라이닝의 기초**
+    - CPU가 명령어를 단계별로 처리하여 처리량을 향상시키는 방법 설명.
+- **파이프라인 단계**
+    - Fetch(인출), Decode(해독), Execute(실행), Memory Access(메모리 접근), Write Back(쓰기 반환).
+- **파이프라이닝의 이점**
+    - 명령어 처리량 및 CPU 효율성 증가.
+</code></pre></div>
+<p>발표 때는 이 bullet 하나하나를 말로 풀었으니 문제가 없었다. 글로만 읽으면 목차에 가깝다.</p>
+<h2>사람이 다 다시 쓸 것인가</h2>
+<p>고민했다. 26편을 사람이 하나씩 손보고 다시 쓰는 건 리소스가 너무 많이 든다. 요즘 같은 AI 시대에 맞는 방법도 아닌 것 같았다. 그래서 AI가 더 자연스러운 글을 쓰게 만드는 방법을 찾고, 그걸로 블로그 전체를 revamp하기로 했다.</p>
+<p>작업은 Claude Code로 했다. 순서는 이렇다.</p>
+<ol>
+<li>한국어 기술 블로그와 글쓰기 문헌을 조사해서 "사람이 쓴 글"의 특징을 뽑았다.</li>
+<li>내 글 26편을 진단해서 AI 같은 패턴이 어디에 얼마나 있는지 셌다.</li>
+<li>둘을 합쳐 편집 규칙(style guide)을 만들고, 3편(AWS CLI, Branchless, SQL 최적화)으로 pilot을 돌렸다.</li>
+<li>pilot 결과가 내 글보다 낫다고 판단해서, 나머지 23편을 agent 8개에 나눠 고쳤다.</li>
+<li>고친 글을 읽고 어색한 표현을 짚으면, 그 자리를 고치고 규칙에 추가했다. 이걸 몇 번 반복했다.</li>
+<li>마지막에 규칙을 Claude Code skill로 만들었다.</li>
+</ol>
+<p>편집에서 주제, 구조, 코드, 사실관계는 건드리지 않았다. 사실 오류나 개인정보 노출처럼 내용을 고쳐야 할 것은 따로 TODO로 모아 두고 나중에 직접 보기로 했다. 그래서 이번 작업은 문체만 바꾼 것이고, "기초 개념은 실용성이 없다"는 지적에 대한 답은 아니다.</p>
+<p>이 블로그는 git으로 관리해서 변경 내용은 커밋에서 그대로 볼 수 있다. 하다체 전환은 <a href="https://github.com/is9117/is9117.github.io/commit/175aaa3">175aaa3</a>, 영어 직역 표현 정리는 <a href="https://github.com/is9117/is9117.github.io/commit/eb610f5">eb610f5</a>다.</p>
+<h2>참고한 기술 블로그</h2>
+<p>더 자연스러운 기술 블로그 문체를 참고하려고 여러 블로그를 조사했다.</p>
+<ul>
+<li>Outsider: <a href="https://blog.outsider.ne.kr/1818">https://blog.outsider.ne.kr/1818</a>, <a href="https://blog.outsider.ne.kr/1815">https://blog.outsider.ne.kr/1815</a></li>
+<li>박성범(parksb): <a href="https://parksb.github.io/article/29.html">https://parksb.github.io/article/29.html</a>, <a href="https://parksb.github.io/article/41.html">https://parksb.github.io/article/41.html</a></li>
+<li>문동욱(Evan Moon): <a href="https://evan-moon.github.io/2026/08/02/why-identity-is-hard-in-programming/">https://evan-moon.github.io/2026/08/02/why-identity-is-hard-in-programming/</a></li>
+<li>이종립(기계인간 johngrib): <a href="https://johngrib.github.io/wiki/my-book-reading/">https://johngrib.github.io/wiki/my-book-reading/</a>, <a href="https://johngrib.github.io/wiki/git/rerere/">https://johngrib.github.io/wiki/git/rerere/</a></li>
+<li>이동욱(jojoldu): <a href="https://jojoldu.tistory.com/891">https://jojoldu.tistory.com/891</a>, <a href="https://jojoldu.tistory.com/882">https://jojoldu.tistory.com/882</a></li>
+<li>토스 기술 블로그: <a href="https://toss.tech/article/nfs-open-close-timeout">https://toss.tech/article/nfs-open-close-timeout</a></li>
+<li>우아한형제들 기술블로그: <a href="https://techblog.woowahan.com/28843/">https://techblog.woowahan.com/28843/</a></li>
+<li>테오(velog): <a href="https://velog.io/@teo/frontend">https://velog.io/@teo/frontend</a></li>
+</ul>
+<p>목표 문체인 하다체에 가장 가까운 건 Outsider, parksb, Evan Moon, johngrib이었다. 토스와 우아한형제들은 합니다체·해요체라 어미는 다르지만 글 구조를 참고했다.</p>
+<h2>참고한 글쓰기 문헌과 가이드</h2>
+<p>technical writing 가이드와 한국어 문장론, AI 글 판별에 관한 글도 같이 봤다.</p>
+<ul>
+<li>토스 테크니컬 라이팅 가이드: <a href="https://technical-writing.dev/sentence/natural-kor-expression.html">자연스러운 한국어 표현</a>, <a href="https://technical-writing.dev/sentence/compactness.html">필요한 정보만 남기기</a>, <a href="https://technical-writing.dev/sentence/consistency.html">일관되게 쓰기</a>, <a href="https://technical-writing.dev/tutorial/review-prompt.html">AI와 함께 쓰기</a></li>
+<li>김정선, 『내 문장이 그렇게 이상한가요?』 (독서 노트): <a href="https://brunch.co.kr/@elizabeth99/417">https://brunch.co.kr/@elizabeth99/417</a></li>
+<li>강원국, 깔끔하게 문장을 쓰는 10가지 방법: <a href="https://mediahub.seoul.go.kr/archives/953744">https://mediahub.seoul.go.kr/archives/953744</a></li>
+<li>『대통령의 글쓰기』 노무현 글쓰기 지침 발췌: <a href="http://www.ppss.kr/news/articleView.html?idxno=105508">http://www.ppss.kr/news/articleView.html?idxno=105508</a></li>
+<li>이수열 관련 보도(1996): <a href="https://www.seoul.co.kr/news/1996/11/04/19961104023005">https://www.seoul.co.kr/news/1996/11/04/19961104023005</a></li>
+<li>이오덕 『우리글 바로쓰기』 관련 보도(1992): <a href="https://www.seoul.co.kr/news/1992/04/13/19920413010001">https://www.seoul.co.kr/news/1992/04/13/19920413010001</a></li>
+<li>AI가 쓴 글, 한국인은 왜 몇 줄 만에 알아챌까: <a href="https://brunch.co.kr/@ainote/147">https://brunch.co.kr/@ainote/147</a></li>
+<li>AI가 쓴 문장엔 이런 특징이 있다: <a href="https://brunch.co.kr/@webtutor/1155">https://brunch.co.kr/@webtutor/1155</a></li>
+<li>Wikipedia, Signs of AI writing: <a href="https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing">https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing</a></li>
+<li>Paul Graham, Write Simply: <a href="https://paulgraham.com/simply.html">https://paulgraham.com/simply.html</a></li>
+<li>Julia Evans: <a href="https://jvns.ca/blog/2023/08/07/tactics-for-writing-in-public/">tactics for writing in public</a>, <a href="https://jvns.ca/blog/2021/05/24/blog-about-what-you-ve-struggled-with/">blog about what you've struggled with</a></li>
+<li>Dan Luu, writing non-advice: <a href="https://danluu.com/writing-non-advice/">https://danluu.com/writing-non-advice/</a></li>
+</ul>
+<p>책 원문은 읽지 못했고 독서 노트와 기사로만 봤다. 인용한 문장은 원문 페이지와 대조해서 확인했다.</p>
+<h2>내 글이 AI 같았던 이유</h2>
+<p>조사에 앞서 내 글부터 진단했다. 시기별로 모습이 달랐다.</p>
+<table>
+<thead>
+<tr>
+<th>시기</th>
+<th>모습</th>
+<th>문제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023-12 ~ 2024-08</td>
+<td>Notion 메모를 거의 그대로 올림</td>
+<td>AI 티는 적다. 오타, 띄어쓰기, <code>~시</code>, <code>서</code>(=에서) 축약, 끊기는 문장</td>
+</tr>
+<tr>
+<td>2024-10 ~ 2025-09</td>
+<td>AI가 만든 outline에 가까움</td>
+<td>동기 문장이 없다. 명사로 끝나는 bullet, 번역 용어(인출/해독), <code>이 글에서는 ~알아보겠습니다</code></td>
+</tr>
+<tr>
+<td>2026</td>
+<td>내가 실측한 내용 위에 AI 문장과 서식이 덮임</td>
+<td>bold, 줄표, 이모지 폭증. <code>A가 아니라 B</code>, <code>~한 것입니다</code> 반전, 자기 글 해설</td>
+</tr>
+</tbody>
+</table>
+<p>코드 블록을 뺀 산문만 세어 보면, 편집 전 26편에 bold가 829개, 줄표(—)가 95개, <code>A가 아니라 B</code> 꼴이 48개 있었다. 편집 후에는 bold 414개(정의형 라벨, 표 헤더 등 남겨 둔 것), 줄표 8개, <code>아니라</code> 18개다.</p>
+<p>원인을 줄이면 둘이다. 문장이 독자를 믿지 않는다. 주장 하나에 증명, 강조, 요약, 해설을 같이 붙인다. 그리고 글쓴이가 안 보인다. 왜 이걸 봤는지, 어디서 막혔는지, 무엇이 의외였는지 없이 교과서 요약만 있다.</p>
+<p>반대로 내 글 중에도 사람 같은 문장은 있었다. 대부분 내가 직접 실험한 firestore 글과 오래된 메모에 있었다.</p>
+<ul>
+<li><code>맞는 말인데, 이 문장만으로는 아무것도 할 수 없었습니다.</code></li>
+<li><code>부하 생성기는 처음에 Locust를 썼다가 48,275 ops/s에서 막혔습니다.</code></li>
+<li><code>여기서 실수를 두 번 했습니다.</code></li>
+<li><code>비용최적화 위해 ingester replica count를 1개 사용</code></li>
+<li><code>위 테스트 코드는 잘 동작할 것 같지만, 아래와 같은 에러를 발생한다.</code></li>
+</ul>
+<p>공통점이 있다. 실패를 먼저 말하고, 숫자와 고유명사로 말하고, 판단 근거가 비용이고, 문장이 짧다. 목표는 2025년 django migration 글의 하다체 메모 리듬에 firestore 글의 실측 밀도를 얹는 것으로 잡았다.</p>
+<h2>좋은 사람 글의 특징</h2>
+<p>참고한 블로그에서 뽑은 특징이다. 예문은 모두 원문 그대로다.</p>
+<h3>왜 쓰는지를 1인칭으로, 짧게 밝힌다</h3>
+<p>거창한 배경 대신 "내가 왜 이걸 건드렸나"를 한두 문장으로 쓴다. 관심이 크지 않다는 고백까지 한다.</p>
+<blockquote>
+<p>로컬 LLM을 띄울 장비도 없고 사실 관심도 크진 않지만, 인프라 입장에서도 GPU 운영이 점점 중요해지고 있다.
+(<a href="https://blog.outsider.ne.kr/1818">Outsider</a>)</p>
+<p>그러다 10여 년이 흐른 2023년, 갑자기 그 넷북이 떠올랐다.
+(<a href="https://parksb.github.io/article/41.html">parksb</a>)</p>
+</blockquote>
+<p>Julia Evans도 같은 말을 한다. "So often I'll mention a little context about why I'm writing this particular blog post."</p>
+<h3>삽질과 실수를 숨기지 않는다</h3>
+<blockquote>
+<p>여기서 나는 두 가지 실수를 했는데, 하나는 BIOS에는 GPT를 사용할 방법이 없다는 착각으로 MBR을 선택한 것이고, ...
+(<a href="https://parksb.github.io/article/41.html">parksb</a>)</p>
+<p>2년 넘게 NAS를 의심했지만, 원인은 클라이언트 커널과 서버가 열림 상태를 맞추는 방식에 있었습니다.
+(<a href="https://toss.tech/article/nfs-open-close-timeout">토스</a>)</p>
+</blockquote>
+<p>다만 글의 중심은 고생담보다 거기서 배운 것에 있다. Julia Evans의 말로는 "the blog posts aren't about the struggle, exactly."</p>
+<h3>의외인 곳에서만 "그런데"로 꺾는다</h3>
+<blockquote>
+<p>그런데 넷북의 인텔 아톰 N280 프로세서가 지원하는 램 최대 용량은 2GB에 불과했다.
+(<a href="https://parksb.github.io/article/41.html">parksb</a>)</p>
+<p>그런데 막상 <code>Set</code>을 사용해서 <code>NaN</code>을 넣고 조회해보면 의외의 결과가 나온다.
+(<a href="https://evan-moon.github.io/2026/08/02/why-identity-is-hard-in-programming/">Evan Moon</a>)</p>
+</blockquote>
+<p>사람 글의 "그런데"는 흐름이 실제로 꺾일 때 나온다. AI 글은 "또한, 따라서, 이처럼, 한편"을 문단마다 넣는다.</p>
+<h3>문장 길이에 리듬이 있다</h3>
+<p>긴 설명 뒤에 아주 짧은 문장을 하나 둔다.</p>
+<blockquote>
+<p>5에게는 어제의 5가 없다.
+(<a href="https://evan-moon.github.io/2026/08/02/why-identity-is-hard-in-programming/">Evan Moon</a>)</p>
+<p>넷북이 버거워한다.
+(<a href="https://parksb.github.io/article/41.html">parksb</a>)</p>
+<p>그럼 나는 어떡해야 할까?
+(<a href="https://jojoldu.tistory.com/891">jojoldu</a>)</p>
+</blockquote>
+<p>AI 글은 같은 길이, 같은 구조의 문장이 긴장 없이 이어진다.</p>
+<h3>단정과 유보를 섞고, 유보에는 이유를 붙인다</h3>
+<blockquote>
+<p>이 부분은 직접 테스트한 건 아니고 개념만 간단히 찾아본 것이다.
+(<a href="https://blog.outsider.ne.kr/1818">Outsider</a>)</p>
+<p>L2 캐시 위에 있는 구역이 L1 캐시로 보이는데, 확실하지 않아서 따로 표시하지 않았다.
+(<a href="https://parksb.github.io/article/29.html">parksb</a>)</p>
+</blockquote>
+<p>사실은 그냥 단정한다. 확인한 사실에 "~같다"를 붙이면 자신 없어 보이고, 남발하면 AI의 hedging처럼 읽힌다. 노무현 지침의 "'~같다'는 표현은 삼가게"와 같은 지적이다.</p>
+<h3>독자를 데리고 간다</h3>
+<blockquote>
+<p>간단하게 2-way set associative 캐시의 동작을 살펴보자
+(<a href="https://parksb.github.io/article/29.html">parksb</a>)</p>
+<p>이제 <code>aa</code>브랜치로 가서 <code>bb</code> 브랜치를 <code>merge</code>해보자.
+(<a href="https://johngrib.github.io/wiki/git/rerere/">johngrib</a>)</p>
+</blockquote>
+<p>하다체에서 독자에게 말을 거는 기본 장치는 청유형 "~해보자"다. 명령형 "~하라"는 거의 안 쓴다.</p>
+<h3>숫자와 실물 이름으로 말한다</h3>
+<blockquote>
+<p>요즘도 DDR2 램을 팔긴 하는지 의심하며 6900원짜리 2GB 램을 주문했다.
+(<a href="https://parksb.github.io/article/41.html">parksb</a>)</p>
+<p>첫 번째 요청에서는 토큰 69개를 처리하는 데 75ms가 걸렸지만, 두 번째부터는 캐시가 적용되어 토큰 1개만 처리한 걸 볼 수 있다.
+(<a href="https://blog.outsider.ne.kr/1818">Outsider</a>)</p>
+</blockquote>
+<p>노무현 지침에도 "일반론은 싫네. 누구나 하는 얘기 말고 내 얘기를 하고 싶네"라는 말이 있다. AI 글은 "상당한 성능 향상", "다양한 환경" 같은 추상어로 채운다.</p>
+<h3>마무리가 담백하다</h3>
+<blockquote>
+<p>그래도 정말 많이 배웠고, 이런 방식으로도 스터디가 잘 진행될 수 있다는 걸 알게 됐다.
+(<a href="https://blog.outsider.ne.kr/1815">Outsider</a>)</p>
+</blockquote>
+<p>"시사하는 바가 크다", "~를 고민해야 할 시점이다", "~가 중요하다" 같은 교훈형 결말이 없다.</p>
+<h3>문단 첫 문장이 구체적이다</h3>
+<p>문단을 명제로 열든 사건으로 열든, 첫 문장이 구체적이다. "캐시는 매우 중요하다."는 AI 글이고, "메모리는 CPU를 따라가지 못했다."는 사람 글이다.</p>
+<h2>하다체 기술 글에서 주의할 점</h2>
+<p>하다체는 존대 표시가 없어서 잘못 쓰면 교과서나 훈계처럼 들린다. 참고한 블로그들이 딱딱하지 않은 이유를 정리하면 이렇다.</p>
+<ol>
+<li><code>~했다</code>, <code>~됐다</code>를 쓴다. <code>~하였다</code>, <code>~되었다</code>는 공문서 냄새가 난다.</li>
+<li><code>~것이다</code>로 끝내지 않는다. 김정선의 말대로 "'~하는 것이다'를 '~한다'로" 바꾼다.</li>
+<li><code>~인 것 같다</code>는 근거가 있을 때만 쓴다.</li>
+<li>명령형 <code>~하라</code>, <code>~해야 한다</code>를 줄이고 <code>~해보자</code>, <code>~하면 된다</code>를 쓴다. 하다체의 거만함은 대부분 명령형에서 나온다.</li>
+<li>1인칭 "나는"을 피하지 않는다. 다만 문장마다 반복하지는 않는다. 개인 블로그에서 "필자"는 거리감이 있다.</li>
+<li>"사실", "좀", "막상", "분명" 같은 구어 표지를 조금 섞는다. 문장 안에서 태도를 드러내는 부사는 살리고, "결론적으로", "앞서 설명했듯이"처럼 글을 해설하는 말은 뺀다.</li>
+<li><code>~이다</code>만 연달아 쓰지 않는다. 사전처럼 읽힌다.</li>
+<li><code>~하게 된다</code>를 남발하지 않는다. "처리하게 된다"는 "처리한다"로.</li>
+<li>이모티콘, 느낌표, "ㅠㅠ"를 넣지 않는다. 온기는 어휘와 고백에서 나오지 기호에서 나오지 않는다.</li>
+</ol>
+<h2>번역투, AI투 체크리스트</h2>
+<table>
+<thead>
+<tr>
+<th>패턴</th>
+<th>예</th>
+<th>고침</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>불필요한 한자어 동사</td>
+<td>로그 파일을 삭제하는 작업을 수행합니다</td>
+<td>로그 파일을 삭제한다</td>
+</tr>
+<tr>
+<td>명사 나열</td>
+<td>시스템 모니터링 수행을 통해 서버 성능 측정 작업을 실시</td>
+<td>시스템을 모니터링해서 서버 성능을 잰다</td>
+</tr>
+<tr>
+<td><code>~를 통해</code></td>
+<td>이 API를 통해 데이터를 가져온다</td>
+<td>이 API로 데이터를 가져온다</td>
+</tr>
+<tr>
+<td><code>~에 있어서</code></td>
+<td>이에 있어서 중요한 점은</td>
+<td>여기서 중요한 건</td>
+</tr>
+<tr>
+<td><code>~에 대한</code> 남발</td>
+<td>성능에 대한 분석</td>
+<td>성능 분석, 성능을 분석한다</td>
+</tr>
+<tr>
+<td><code>-적</code></td>
+<td>사회적 현상</td>
+<td>사회 현상 (빼도 말이 되면 뺀다)</td>
+</tr>
+<tr>
+<td><code>-의</code> 연쇄</td>
+<td>음악 취향의 형성 시기</td>
+<td>음악 취향이 형성되는 시기</td>
+</tr>
+<tr>
+<td><code>~것이다</code></td>
+<td>살아 있다는 것에 대한 증거</td>
+<td>살아 있다는 증거</td>
+</tr>
+<tr>
+<td>복수 <code>들</code> 중복</td>
+<td>모든 아이들이 꽃들을 들고</td>
+<td>모든 아이가 꽃을 들고</td>
+</tr>
+<tr>
+<td>이중 피동</td>
+<td>생각되어집니다, 보여집니다</td>
+<td>생각한다, 보인다</td>
+</tr>
+<tr>
+<td>피동으로 주어 숨기기</td>
+<td>다시 검토될 필요가 있습니다</td>
+<td>업데이트한 뒤 다시 검토한다</td>
+</tr>
+<tr>
+<td>불필요한 사동</td>
+<td>개선시켰다</td>
+<td>개선했다</td>
+</tr>
+<tr>
+<td>영어식 동사</td>
+<td>~를 가졌다, ~로부터</td>
+<td>~를 했다, ~에서</td>
+</tr>
+<tr>
+<td><code>~었었다</code></td>
+<td>그때 확인했었다</td>
+<td>그때 확인했다</td>
+</tr>
+<tr>
+<td>메타담화</td>
+<td>앞서 설명했듯이, 결론적으로</td>
+<td>뺀다</td>
+</tr>
+<tr>
+<td>대구 강박</td>
+<td>기술이 아니라 방식이다</td>
+<td>대조가 진짜 필요할 때 한 번만</td>
+</tr>
+<tr>
+<td>셋씩 묶어 나열</td>
+<td>확장성, 안정성, 그리고 유지보수성</td>
+<td>실제로 다룬 항목만</td>
+</tr>
+<tr>
+<td>접속부사 기계적 배치</td>
+<td>문단마다 또한, 따라서, 이처럼</td>
+<td>흐름이 꺾일 때만 그런데, 그래서</td>
+</tr>
+<tr>
+<td>교훈·전망형 마무리</td>
+<td>~를 고민해야 할 시점이다</td>
+<td>마지막 사실이나 배운 것 한 문장</td>
+</tr>
+<tr>
+<td>과장</td>
+<td>혁신적, 패러다임, 핵심적인 역할</td>
+<td>평범한 말이나 숫자</td>
+</tr>
+<tr>
+<td>AI 빈출어</td>
+<td>다양한, 중요한, 고려, 제공, 기반, 효과적</td>
+<td>빼거나 구체어로</td>
+</tr>
+<tr>
+<td>같은 대상을 계속 다른 말로</td>
+<td>context switch, 문맥 전환, 컨텍스트 교체</td>
+<td>한 가지 표기로 통일</td>
+</tr>
+<tr>
+<td>근거 없는 <code>~같다</code></td>
+<td>실측했는데 "더 빠른 것 같다"</td>
+<td>더 빠르다</td>
+</tr>
+<tr>
+<td>모호한 권위</td>
+<td>많은 전문가들은 ~라고 말한다</td>
+<td>출처를 대거나 뺀다</td>
+</tr>
+<tr>
+<td>서식 과잉</td>
+<td>bold, 이모지, bullet 남발</td>
+<td>강조는 한 문단에 한 번 이하</td>
+</tr>
+<tr>
+<td>꼬리 해석</td>
+<td>~를 보여주며, ~를 시사한다</td>
+<td>뺀다</td>
+</tr>
+<tr>
+<td>한 문장에 여러 생각</td>
+<td>변경한 후 저장하고, 확인한 다음, 다시 시작해야</td>
+<td>문장을 나눈다</td>
+</tr>
+</tbody>
+</table>
+<p>출처는 주로 토스 가이드, 김정선, 이오덕, 이수열, 노무현 지침, brunch의 두 글, Wikipedia다. Wikipedia도 "These patterns are signals, not proof"라고 쓴다. 사람도 이렇게 쓰니 기계적 치환 규칙이 아니라 고칠 후보를 찾는 용도다.</p>
+<h2>영어 용어 섞어 쓰기</h2>
+<p>나는 CS 용어를 영어 그대로 쓰는 편이라 이 부분을 따로 봤다. 블로그마다 기준이 달랐다.</p>
+<table>
+<thead>
+<tr>
+<th>방식</th>
+<th>예</th>
+<th>어디서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>영어 원문 그대로</td>
+<td>Pod에 바로 요청을 보냈지만</td>
+<td>Outsider</td>
+</tr>
+<tr>
+<td>영어 소문자 일반 명사</td>
+<td>conflict를 해결했던 방법을 캐시로 남겨서</td>
+<td>johngrib</td>
+</tr>
+<tr>
+<td>한글 + 괄호 영어</td>
+<td>캐시(Cache), 캐시 히트(Hit)</td>
+<td>parksb</td>
+</tr>
+<tr>
+<td>한글 음차만</td>
+<td>커밋, 인덱스, 파드, 커널</td>
+<td>Evan Moon, 토스</td>
+</tr>
+</tbody>
+</table>
+<p>내 습관에 가장 가까운 건 Outsider와 johngrib 방식이었다. 그래서 이렇게 정했다.</p>
+<ul>
+<li>CS 개념어는 영어 그대로 쓰고, 한국어 번역을 괄호로 달지 않는다. <code>Fetch(인출)</code>은 <code>Fetch</code>로.</li>
+<li>캐시, 서버, 쿼리, 로그처럼 한국어 문장에 이미 들어온 말은 한글로 둔다. 기준은 "현업이 회의에서 어떻게 말하나"다.</li>
+<li>조사는 영어 발음 기준으로 붙인다. <code>Kubernetes로</code>, <code>commit을</code>, <code>Redis가</code>.</li>
+<li>영어 + <code>하다</code>는 붙인다. <code>switch해야</code>, <code>merge했다</code>.</li>
+<li>약어는 처음 나올 때만 괄호로 푼다. <code>TLB(Translation Lookaside Buffer)</code>.</li>
+<li>한 글 안에서 같은 개념은 한 가지 표기로만.</li>
+</ul>
+<h2>영어권 자료에서 가져온 것</h2>
+<ul>
+<li>평범한 단어, 짧은 문장. Paul Graham: "I try to write using ordinary words and simple sentences."</li>
+<li>사실과 경험을 쓴다. 모르면 모른다고 쓴다. Julia Evans: "I mostly talk about facts".</li>
+<li>큰 생각은 디테일과 같이. Dan Luu: "I'm not interested in writing about big ideas that are disconnected from low-level details."</li>
+<li>남의 문체 표면을 베끼지 않는다. Dan Luu: "Copying what's worked for someone else is unlikely to work for you." 그래서 참고 블로그의 말투를 흉내 내지 않고, 규칙의 근거로만 썼다.</li>
+</ul>
+<h2>피드백 루프: AI가 고친 문장에서 생긴 직역</h2>
+<p>pilot 3편을 보고 나서 내 글보다 낫다고 판단했고, 나머지를 다 고쳤다. 그런데 결과를 읽다 보니 걸리는 표현이 있었다.</p>
+<p>첫 번째는 OTel 글의 "Langfuse는 두 입구를 모두 받는다"였다. entry point를 "입구"로 옮긴 말이다. 한국 개발자는 "입구"라고 하지 않는다. 두 번째는 "쿼리를 CTE로 감싸 <code>FINAL</code>을 떼고"였다. 원래 코드 주석이 "Wrapping the query in a CTE allows us to skip FINAL"이었다. wrap을 "감싸다"로 그대로 옮겼다. 둘 다 원래 글에도 있던 표현인데, 하다체로 다듬는 과정에서 그대로 살아남았다.</p>
+<p>이런 표현이 더 있는지 26편 전체를 다시 훑게 했다. 확신이 높은 것만 96건이 나왔다. 원본과 비교해 보니 그중 어림잡아 70건 안팎은 원래 글이 아니라 이번 편집에서 새로 생긴 것이었다. 합니다체 번역투를 걷어내면서 "부하를 더 밀어야 허용량이 열린다", "임베딩 위에서 돈다", "서비스로 바인딩되는 트래픽" 같은 다른 종류의 직역을 끌어들였다. AI가 AI 티를 지우면서 다른 AI 티를 만든 셈이다.</p>
+<p>이건 규칙을 읽는다고 막히지 않았다. 내가 어색하다고 짚은 표현을 규칙에 추가하고, 같은 꼴을 다른 글에서도 찾게 하는 수밖에 없었다. 직역 표가 skill에서 제일 긴 표가 된 이유다.</p>
+<h2>Skill로 만들기</h2>
+<p>이런 특징들을 기준으로 Claude Code skill을 만들었다. 앞으로 새 글을 쓰거나 기존 글을 고칠 때 이 skill을 쓴다. 파일은 저장소의 <code>.claude/skills/blog-writing-ko/SKILL.md</code>에 있다.</p>
+<details>
+<summary>SKILL.md 전문 (펼치기)</summary>
+<div class="highlight"><pre><span></span><code>---
+name: blog-writing-ko
+<span class="gu">description: blog.i544c.com 글(content/markdown/*.md)을 저자 목소리로 쓰거나 고친다. 하다체, CS 용어는 영어 그대로, AI 티(번역투·과잉 서식·자기 해설)와 영어 직역 표현을 걷어낸 사람 냄새 나는 기술 글. 새 글 초안을 쓸 때, 기존 글을 다듬을 때, &quot;AI 같아&quot;, &quot;어색해&quot;, &quot;직역 같아&quot;, &quot;글 다듬어줘&quot;, &quot;톤 맞춰줘&quot;, &quot;새 post 써줘&quot;라고 할 때 쓴다. 이 저장소의 블로그 글 작업이면 항상 쓴다.</span>
+<span class="gu">---</span>
+
+<span class="gh"># blog.i544c.com 문체</span>
+
+<span class="gs">**아는 사람이 자기가 해 본 것을 동료에게 담담하게 설명하는 글.**</span> 하다체로 쓰고, 용어는 영어 그대로 두고, 왜 이걸 봤는지를 짧게 밝히고, 숫자와 이름으로 말하고, 서식으로 목소리를 대신하지 않는다.
+
+기준이 흔들리면 이렇게 묻는다: <span class="gs">**&quot;한국 개발자가 회의에서 실제로 이렇게 말하나?&quot;**</span> 아니면 고친다.
+
+이 규칙은 2026-12 26편 전체 편집과 저자 피드백 여러 차례로 정했다. 저자가 새 표현을 짚으면 그 자리만 고치지 말고, 같은 꼴을 다른 글에서도 찾고, 이 파일에 규칙으로 추가한다.
+
+<span class="gu">## 두 가지 모드</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**기존 글 다듬기**</span>: 주제·구조·코드·사실은 그대로 두고 문장만 고친다. 내용 문제는 고치지 않고 보고한다 (아래 &quot;손대지 않는 것&quot;).
+<span class="k">-</span><span class="w"> </span><span class="gs">**새 글 쓰기**</span>: 저자가 준 메모·실측·코드에서 출발한다. 없는 경험을 지어내지 않는다. 계기·숫자를 모르면 저자에게 묻는다.
+
+<span class="gu">## 1. 어미: 하다체</span>
+
+<span class="k">-</span><span class="w"> </span><span class="sb">`~다`</span>, <span class="sb">`~이다`</span>, <span class="sb">`~한다`</span>, <span class="sb">`~했다`</span>. 합니다·해요·음슴체(`~함`, <span class="sb">`~임`</span>)는 쓰지 않는다. 남는 경어는 진짜 감사 인사와 인용 원문뿐이다.
+<span class="k">-</span><span class="w"> </span><span class="sb">`~하였다/~되었다`</span> → <span class="sb">`~했다/~됐다`</span>. <span class="sb">`~하게 된다`</span> → <span class="sb">`~한다`</span>.
+<span class="k">-</span><span class="w"> </span><span class="sb">`~것이다`</span>로 끝내지 않는다. <span class="sb">`~하는 것이다`</span> → <span class="sb">`~한다`</span>. 예측일 때만 <span class="sb">`~할 것이다`</span>.
+<span class="k">-</span><span class="w"> </span><span class="sb">`~이다`</span>만 연달아 쓰지 않는다. <span class="sb">`~한다`</span>, <span class="sb">`~있다`</span>, 짧은 질문 <span class="sb">`~일까?`</span>를 섞는다.
+<span class="k">-</span><span class="w"> </span>명령형 <span class="sb">`~하라`</span> 대신 <span class="sb">`~해보자`</span>, <span class="sb">`~하면 된다`</span>.
+<span class="k">-</span><span class="w"> </span><span class="sb">`~같다`</span>는 근거가 약할 때만. 실측했거나 문서로 확인한 사실에는 붙이지 않는다. 유보할 때는 이유를 같이: <span class="sb">`직접 재보진 않았다`</span>.
+<span class="k">-</span><span class="w"> </span>1인칭은 <span class="sb">`나`</span>. <span class="sb">`저/필자`</span>는 쓰지 않는다. 문장마다 반복하지 않는다.
+<span class="k">-</span><span class="w"> </span>태도 부사(`사실`, <span class="sb">`좀`</span>, <span class="sb">`막상`</span>, <span class="sb">`생각보다`</span>)는 조금 섞어도 된다. 글을 해설하는 말(`결론적으로`, <span class="sb">`앞서 설명했듯이`</span>, <span class="sb">`정리하면`</span>)은 뺀다.
+<span class="k">-</span><span class="w"> </span>느낌표·이모티콘·`ㅠㅠ`는 쓰지 않는다.
+
+bullet은 글마다 판단한다. 한 생각을 잘게 쪼갠 bullet이면 문단으로 풀고, 서로 독립인 항목이면 둔다. 한 목록 안에서는 명사구로 끝내든 하다체 문장으로 끝내든 한 가지로 맞춘다. <span class="sb">`~제공.`</span>, <span class="sb">`~증가.`</span>처럼 명사로 끊고 마침표 찍지 않는다.
+
+<span class="gu">## 2. 용어와 표기</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**CS·기술 용어는 영어 그대로.**</span> 한국어 번역을 괄호로 달지 않는다 (<span class="sb">`Fetch(인출)`</span> → <span class="sb">`Fetch`</span>). 설명이 필요하면 다음 문장에서 푼다.
+<span class="k">-</span><span class="w"> </span>이미 한국어 문장에 들어온 말은 한글: 캐시, 쿼리, 테이블, 서버, 로그, 임베딩, 벡터, 컨텍스트, 클러스터링, 워밍업, 터널.
+<span class="k">-</span><span class="w"> </span>영어로 쓰는 예: context switch, cache line, locality, syscall, interrupt, stale read, strong read, index fanout, hump, backpressure, admission control, split, first-class, cosine similarity, fine-tuning, sharding, Pod, sidecar, workload, namespace, hook, wrapper, primitive, trade-off, task, plane, event.
+<span class="k">-</span><span class="w"> </span>한 글 안에서는 같은 개념을 한 가지 표기로. 시리즈 글끼리도 맞춘다.
+<span class="k">-</span><span class="w"> </span>고유명사는 공식 표기: <span class="sb">`MySQL`</span>, <span class="sb">`Kafka`</span>, <span class="sb">`Loki`</span>, <span class="sb">`Django`</span>, <span class="sb">`AWS CLI`</span>.
+<span class="k">-</span><span class="w"> </span>조사는 영어 <span class="gs">**발음**</span> 기준으로 붙인다: <span class="sb">`Kubernetes로`</span>, <span class="sb">`commit을`</span>, <span class="sb">`Redis가`</span>. 백틱 뒤에도 바로 붙인다.
+<span class="k">-</span><span class="w"> </span>영어 + <span class="sb">`하다`</span>는 붙인다: <span class="sb">`switch해야`</span>, <span class="sb">`merge했다`</span> (저자 습관).
+<span class="k">-</span><span class="w"> </span>영어 뒤 한국어 명사는 띄운다: <span class="sb">`prod 환경`</span>, <span class="sb">`credential 정보`</span>.
+<span class="k">-</span><span class="w"> </span><span class="sb">`서`</span>(=에서) 축약, <span class="sb">`~시`</span>(=할 때)는 풀어 쓴다: <span class="sb">`Kafka에서`</span>, <span class="sb">`쓸 때`</span>.
+<span class="k">-</span><span class="w"> </span>약어는 처음 한 번만 괄호로: <span class="sb">`TLB(Translation Lookaside Buffer)`</span>.
+
+<span class="gu">## 3. 사람 냄새: 더할 것</span>
+
+글에 <span class="gs">**이미 있는 사실**</span>로만 한다.
+
+<span class="k">1.</span> <span class="gs">**동기를 첫머리에 1인칭으로 한두 문장.**</span> <span class="sb">`이 글에서는 X를 알아보겠습니다`</span> 대신 무엇을 하다가 막혔는지, 무엇이 궁금했는지. 계기를 모르면 지어내지 말고 저자에게 알린다.
+<span class="k">2.</span> <span class="gs">**실패·오판을 먼저.**</span> <span class="sb">`처음엔 X라고 생각했다`</span>. 원문에 있으면 앞으로 끌어온다.
+<span class="k">3.</span> <span class="gs">**숫자와 이름.**</span> <span class="sb">`상당한 개선`</span>, <span class="sb">`다양한 환경`</span> → 숫자·버전·제품명. 없으면 수식어를 지운다.
+<span class="k">4.</span> <span class="gs">**`그런데`는 의외인 곳에서만.**</span> 문단마다 <span class="sb">`또한/따라서/이처럼/한편`</span>을 넣지 않는다.
+<span class="k">5.</span> <span class="gs">**리듬.**</span> 긴 설명 뒤에 짧은 문장. 같은 골격 문장이 셋 이상 이어지면 흐트러뜨린다.
+<span class="k">6.</span> <span class="gs">**모르면 짧게.**</span> <span class="sb">`출처를 확인하지 못했다`</span>. <span class="sb">`정직하게 적는다`</span>처럼 정직함을 선언하지 않는다.
+<span class="k">7.</span> <span class="gs">**담백한 마무리.**</span> <span class="sb">`~가 중요하다`</span>, <span class="sb">`시사하는 바가 크다`</span> 대신 마지막 사실이나 배운 것 한 문장.
+
+예 (AWS CLI 글, 편집 전 → 후):
+
+<span class="k">&gt; </span><span class="ge">✗ local aws cli에서 여러 계정을 switch해야 되는 경우가 있습니다. 예로 dev, stage, prod환경을 대상으로 aws cli를 사용해야 되는 경우가 있습니다.</span>
+<span class="k">&gt; </span><span class="ge">✓ 로컬 AWS CLI에서 계정을 바꿔 가며 써야 할 때가 있다. dev, stage, prod 환경마다 계정이 다르면 명령 하나 칠 때마다 대상 계정을 신경 써야 한다.</span>
+
+<span class="gu">## 4. AI 티: 뺄 것</span>
+
+<span class="gu">### 문장</span>
+
+| 패턴 | 고침 |
+|---|---|
+| <span class="sb">`A가 아니라 B`</span> 대립 | 긍정만. 독자가 실제로 A라고 믿는 자리에서만 남긴다 |
+| 반전 종결 <span class="sb">`거절한 것은 정책이었다`</span> | 주어를 먼저, 이름으로, 평서형으로 |
+| 괄호 증명·부연 <span class="sb">`(정확히는, ~)`</span> | 지우거나 다음 문장으로 |
+| 요약 꼬리표 <span class="sb">`즉`</span>, <span class="sb">`핵심:`</span>, <span class="sb">`요컨대`</span> | 요약이나 원문 중 하나만. 비유를 붙이는 <span class="sb">`즉`</span>은 둔다 |
+| 이유 꼬리 <span class="sb">`~때문이다`</span> 반복 | 사실을 나란히. 앞 문장이 &quot;왜&quot;를 물었을 때만 |
+| 자기 문서 해설 <span class="sb">`이 표가 실험 설계를 지배한다`</span> | 삭제 |
+| 삼단 나열 <span class="sb">`무엇인지, 왜, 그리고 어떻게`</span> | 있는 만큼만 |
+| 평가 수식 <span class="sb">`효율적으로`</span>, <span class="sb">`강력한`</span>, <span class="sb">`원활하게`</span> | 지우거나 숫자로 |
+| 추상어 <span class="sb">`저장 계층`</span>, <span class="sb">`정책이 거절`</span> | 실물 이름 <span class="sb">`Firestore 쓰기 쿼터`</span> |
+| 동작을 뭉뚱그린 꼬리 <span class="sb">`~하는 식으로 이걸 피한다`</span> | 무엇을 빼고 무엇을 하는지 동사로 |
+
+<span class="gu">### 번역투 어휘</span>
+
+<span class="sb">`~를 통해`</span> → <span class="sb">`~로`</span>. <span class="sb">`제공하다/수행하다/진행하다/존재하다`</span> → <span class="sb">`있다`</span>, <span class="sb">`한다`</span>. <span class="sb">`~에 대한`</span> → 빼거나 동사로. <span class="sb">`~적`</span>은 빼도 되면 뺀다. <span class="sb">`~의`</span> 연쇄는 푼다. 복수 <span class="sb">`~들`</span>은 대개 뺀다. <span class="sb">`되어지다/보여지다`</span> → <span class="sb">`된다/보인다`</span>. <span class="sb">`~시키다`</span> → <span class="sb">`~하다`</span>. <span class="sb">`~하는 것이 중요하다`</span> → 지우거나 구체로. 무생물 주어 + 사람 동사(`이 설정이 ~를 허락한다`)는 사람이나 시스템을 주어로.
+
+<span class="gu">### 영어 직역 표현</span>
+
+저자가 가장 많이 짚은 항목이다. 영어의 쉬운 비유어·구동사·코드 묘사 동사를 한국어 일상어로 옮기면 번역문이 된다. <span class="gs">**합니다체 번역투를 걷어내면서 새로 생기기 쉬우니, 내가 쓴 문장도 다시 본다.**</span> 출처(코드 주석, 영문 문서)에 영어가 그대로 있으면 거의 확실히 직역이다.
+
+| 영어 | 직역 ✗ | 대신 |
+|---|---|---|
+| entry point | <span class="sb">`두 입구`</span> | <span class="sb">`진입점`</span>, 또는 문장으로: <span class="sb">`OTel SDK로 보내든 Langfuse SDK로 보내든 다 받는다`</span> |
+| knob / fleet / warm up | <span class="sb">`손잡이`</span>, <span class="sb">`함대`</span>, <span class="sb">`데우다`</span> | 설정값 이름, <span class="sb">`워커`</span>, <span class="sb">`워밍업`</span> |
+| wrap (in) | <span class="sb">`CTE로 감싸`</span>, <span class="sb">`함수로 감싼다`</span> | 하는 일을 쓴다: <span class="sb">`FINAL을 빼고 중복은 CTE 안에서 LIMIT 1 BY로 거른다`</span>, <span class="sb">`서브쿼리로 두고 바깥에서 count(*)`</span> |
+| under the hood / leverage | <span class="sb">`내부적으로`</span>, <span class="sb">`활용하다`</span> | <span class="sb">`내부 동작`</span>, 그냥 동사 |
+| push (load) / open up (limit) | <span class="sb">`더 밀어야 열린다`</span>, <span class="sb">`허용량을 열어 주자`</span> | <span class="sb">`부하를 더 걸어야 허용량이 늘어난다`</span> |
+| sit / build on top of | <span class="sb">`위에 서 있다`</span>, <span class="sb">`위에서 돈다`</span> | <span class="sb">`~를 기반으로 한다`</span>, <span class="sb">`~를 저장 엔진으로 쓴다`</span> |
+| underlying | <span class="sb">`밑에 깔린 의미`</span> | <span class="sb">`의미 자체`</span>, 또는 뺀다 |
+| reach | <span class="sb">`~에 닿다`</span> | <span class="sb">`~에 접근하다`</span>, <span class="sb">`~까지 간다`</span>, <span class="sb">`~를 받는`</span> |
+| bound for | <span class="sb">`~로 바인딩되는 트래픽`</span> | <span class="sb">`~로 향하는 트래픽`</span> |
+| busy (system) | <span class="sb">`바쁜 production`</span> | <span class="sb">`트래픽 많은 production`</span> |
+| swap (out) | <span class="sb">`바꿔 끼우다`</span> | <span class="sb">`바꾸다`</span>, <span class="sb">`교체하다`</span> |
+| allows / lets | <span class="sb">`~하게 해 준다`</span> | 주어가 직접: <span class="sb">`~하는 툴이다`</span>, <span class="sb">`~할 수 있다`</span> |
+| have | <span class="sb">`~를 가진다`</span> | <span class="sb">`~가 있다`</span> |
+| run into | <span class="sb">`~를 만나다`</span> | <span class="sb">`~에 걸리다`</span>, <span class="sb">`~가 생기다`</span> |
+| roll back / long-lived | <span class="sb">`되감긴다`</span>, <span class="sb">`장수명`</span> | <span class="sb">`줄어든다`</span>, <span class="sb">`오래 유지되는`</span> |
+| trade / published / task / plane / behavior / event / conclusion | <span class="sb">`거래`</span>, <span class="sb">`공표`</span>, <span class="sb">`과제`</span>, <span class="sb">`평면`</span>, <span class="sb">`행동`</span>, <span class="sb">`사건`</span>, <span class="sb">`결말`</span> | trade-off, <span class="sb">`공개`</span>, <span class="sb">`작업`</span>, plane(또는 뺀다), <span class="sb">`동작`</span>, event, <span class="sb">`정리`</span> |
+| 영어 어순 heading | <span class="sb">`파싱 로그 라인`</span>, <span class="sb">`3가지 병목 식별`</span> | <span class="sb">`로그 라인 파싱`</span>, <span class="sb">`병목 3가지`</span> |
+
+이미 개발자 말로 굳은 표현은 둔다: <span class="sb">`쿼리를 날리다`</span>, <span class="sb">`서버를 띄운다`</span>, <span class="sb">`값을 돌려준다`</span>, <span class="sb">`백엔드는 갈아 끼울 수 있게`</span>. 판단이 서지 않으면 저자에게 묻는다.
+
+<span class="gu">### 서식</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**볼드**</span>: 산문에서는 걷어낸다 (문장 중간, 문단 전체, heading 안, 표 셀 강조). 둔다: 정의형 bullet 라벨 <span class="sb">`- **Trace**: ...`</span>, heading 대용 독립 라벨 줄, 표 헤더·첫 열.
+<span class="k">-</span><span class="w"> </span><span class="gs">**줄표 `—`**</span>: 하던 일에 맞는 부호로 (heading 라벨 → <span class="sb">`:`</span>, 부연 → 마침표로 끊기, 삽입 → 쉼표·괄호, 범위 → <span class="sb">`~`</span>). 그냥 지우지 않는다.
+<span class="k">-</span><span class="w"> </span><span class="gs">**이모지**</span>: 장식은 뺀다. 표의 ✅ ❌ ⚠️ 같은 값은 데이터라 둔다. firestore 글의 근거 마커(📘📄📐🧩)는 근거가 바뀌는 자리에만.
+<span class="k">-</span><span class="w"> </span><span class="gs">**화살표 `→`**</span>: 도식·표에서는 둔다. 산문의 접속사 자리면 풀어 쓴다.
+<span class="k">-</span><span class="w"> </span><span class="gs">**인용 블록 `&gt;`**</span>: 진짜 인용(문서 원문·출력)에만. <span class="sb">`&gt; **주의:**`</span> 같은 callout은 문단으로 푼다.
+<span class="k">-</span><span class="w"> </span><span class="gs">**heading**</span>: 구조(개수·순서·계층)는 그대로. 문구는 어미·번역투·용어 표기만 바꾼다. 이중 언어 heading <span class="sb">`서론 (Introduction)`</span>은 한 언어만. heading을 바꾸면 같은 글의 <span class="sb">`](#...)`</span> 앵커 링크를 확인한다.
+
+<span class="gu">## 5. 손대지 않는 것 (기존 글 다듬기)</span>
+
+<span class="k">-</span><span class="w"> </span>주제, 구조, 코드 블록, 명령어 출력, 로그, 표의 데이터, 이미지 경로, 링크 대상, 인용 원문.
+<span class="k">-</span><span class="w"> </span>front matter의 Title·Slug·Date·Tags·Category. <span class="gs">**Summary는 하다체 문장으로 고치되 120~160자를 지킨다**</span> (meta description이 된다, CLAUDE.md SEO 규칙).
+<span class="k">-</span><span class="w"> </span>다음은 고치지 않고 저자에게 보고한다 (저자가 <span class="sb">`.docs/TODO.md`</span>로 관리한다):
+<span class="w">  </span><span class="k">-</span><span class="w"> </span>사실 오류·수치 불일치·동작하지 않는 코드·키워드 오기 (<span class="sb">`instance`</span> ↔ <span class="sb">`INSTANT`</span>)
+<span class="w">  </span><span class="k">-</span><span class="w"> </span>개인정보 노출 (계정 ID, 이메일)
+<span class="w">  </span><span class="k">-</span><span class="w"> </span>동기 문장이 필요한데 글에 근거가 없는 것
+<span class="w">  </span><span class="k">-</span><span class="w"> </span>코드·명령어 안의 오타
+<span class="k">-</span><span class="w"> </span>산문의 맞춤법 오타(`포멧`, <span class="sb">`케시`</span>)는 문장을 다듬으며 같이 고친다.
+
+산문으로 보고 고치는 것: 저자가 쓴 ```` ```text ```` 요약 도식·판별식(열 정렬 유지), mermaid 노드 라벨, 이미지 alt 텍스트, 공식 문서를 기계번역해 붙인 단락. 인라인 출처 <span class="sb">`([site](url))`</span>는 한 문단 한 출처면 문단 끝에, 문장마다 다르면 <span class="sb">`~다([site](url)).`</span>. 링크는 하나도 빼지 않는다.
+
+<span class="gu">## 6. 작업 순서</span>
+
+<span class="k">1.</span> 글을 처음부터 끝까지 읽는다. 저자 목소리가 살아 있는 문장을 먼저 찾고 그 리듬에 맞춘다. 2023~2024 Notion 메모체 글(`django migration unittest 및 트러블슈팅.md`)이 리듬의 기준이다.
+<span class="k">2.</span> 동기 문장이 있는지 본다.
+<span class="k">3.</span> 하다체로 바꾸면서 <span class="gs">**문장 단위로**</span> 다시 쓴다. 단어 치환으로 끝내지 않는다.
+<span class="k">4.</span> 4절 패턴을 걷어낸다. 대부분 삭제다.
+<span class="k">5.</span> 고친 문장을 직역 표 기준으로 한 번 더 읽는다. 조사(`이라는/라는`, <span class="sb">`을/를`</span>)가 앞말 받침과 맞는지도 본다.
+<span class="k">6.</span> 소리 내어 읽듯이 걸리는 곳을 고친다.
+<span class="k">7.</span> 검증 (아래).
+<span class="k">8.</span> 무엇을 바꿨는지, 판단이 애매했던 곳, 보고할 내용 문제를 정리해 저자에게 알린다.
+
+<span class="gu">## 7. 검증과 안전</span>
+
+<span class="k">-</span><span class="w"> </span>Notion export 글에는 NBSP(`\xa0`)가 섞여 있다. 문자열 치환이 실패하면 의심한다.
+<span class="k">-</span><span class="w"> </span>bullet 안에 코드 블록이 있으면 들여쓰기를 바꾸지 않는다. Python-Markdown이 <span class="sb">`&lt;pre&gt;&lt;code&gt;`</span>를 다르게 렌더링해서 <span class="sb">`#`</span> 주석이 <span class="sb">`&lt;h1&gt;`</span>이 된다.
+<span class="k">-</span><span class="w"> </span>편집 전(HEAD)과 후를 각각 빌드해서 글마다 <span class="sb">`&lt;pre&gt;`</span> 블록, <span class="sb">`&lt;img src&gt;`</span>, <span class="sb">`href`</span>, heading 수를 비교한다. 다르면 의도한 것인지 확인한다.
+
+<span class="sb">  ```</span>
+<span class="sb">  git archive HEAD content pelicanconf.py themes plugins | tar -x -C &lt;scratch&gt;/src</span>
+<span class="sb">  (cd &lt;scratch&gt;/src &amp;&amp; &lt;repo&gt;/.venv/bin/pelican content -o &lt;scratch&gt;/head -s pelicanconf.py -t themes/pelican-hyde -q)</span>
+<span class="sb">  .venv/bin/pelican content -o &lt;scratch&gt;/work -s pelicanconf.py -t themes/pelican-hyde -q</span>
+<span class="sb">  ```</span>
+
+<span class="k">-</span><span class="w"> </span>파일명을 바꿔도 URL은 Title에서 나온 slug라 바뀌지 않는다. Title을 바꾸면 URL이 바뀌니 하지 않는다.
+<span class="k">-</span><span class="w"> </span>여러 agent로 나눠 작업하면 scratch 폴더를 agent마다 따로 쓴다.
+<span class="k">-</span><span class="w"> </span><span class="gs">**commit·push는 저자가 요청할 때만.**</span> 저자는 <span class="sb">`git diff`</span>로 먼저 본다. commit 전에는 CLAUDE.md의 git identity 확인(`git config user.email`)을 한다. 사이트 HTML(`docs/`)은 저자가 직접 생성한다.
+</code></pre></div>
+</details>
+<p>skill의 뼈대는 이렇다.</p>
+<ul>
+<li>한 줄 기준: 아는 사람이 자기가 해 본 것을 동료에게 담담하게 설명하는 글. 판단이 흔들리면 "한국 개발자가 회의에서 실제로 이렇게 말하나?"를 묻는다.</li>
+<li>모드 두 개: 기존 글 다듬기는 주제, 구조, 코드, 사실을 그대로 두고 문장만 고친다. 새 글 쓰기는 내가 준 메모와 실측에서 출발하고 없는 경험을 지어내지 않는다.</li>
+<li>어미와 용어: 하다체, CS 용어는 영어 그대로, 조사는 발음 기준.</li>
+<li>더할 것: 동기 문장, 실패 먼저, 숫자와 이름, 짧은 문장, 담백한 마무리.</li>
+<li>뺄 것: AI 문장 패턴, 번역투 어휘, 영어 직역 표현, 과잉 서식.</li>
+<li>손대지 않을 것: 사실 오류나 개인정보 노출은 고치지 않고 보고한다.</li>
+<li>검증: 편집 전후 사이트를 각각 빌드해서 글마다 코드 블록, 이미지, 링크, heading 수가 같은지 비교한다. 문장만 바꿨는데 렌더링이 달라지면 안 된다.</li>
+<li>피드백: 내가 새 표현을 짚으면 그 자리만 고치지 말고 다른 글에서도 찾고, skill에 규칙으로 추가한다.</li>
+</ul>
+<h2>전후 비교</h2>
+<p>유형별로 가장 잘 고쳐진 곳을 하나씩 골랐다.</p>
+<h3>어미와 번역투</h3>
+<p>AWS CLI 글의 첫 문단이다. 합니다체를 하다체로 바꾸면서 "~하는 경우가 있습니다"를 두 번 반복하던 문장을, 왜 불편한지가 보이는 문장으로 다시 썼다.</p>
+<blockquote>
+<p>전: local aws cli에서 여러 계정을 switch해야 되는 경우가 있습니다. 예로 dev, stage, prod환경을 대상으로 aws cli를 사용해야 되는 경우가 있습니다.</p>
+<p>후: 로컬 AWS CLI에서 계정을 바꿔 가며 써야 할 때가 있다. dev, stage, prod 환경마다 계정이 다르면 명령 하나 칠 때마다 대상 계정을 신경 써야 한다.</p>
+</blockquote>
+<h3>서식과 이유 꼬리</h3>
+<p>Firestore 1부의 도입이다. 문장마다 붙은 bold와 "~때문입니다" 꼬리를 걷어냈다. 내용은 같다.</p>
+<blockquote>
+<p>전: 맞는 말인데, 이 문장만으로는 아무것도 할 수 없었습니다. **얼마나 빨리** 확장되는지, 확장된 상태가 **얼마나 유지**되는지, 확장이 트래픽보다 느리면 **무슨 일이 일어나는지**가 없었기 때문입니다.</p>
+<p>후: 맞는 말인데, 이 문장만으로는 아무것도 할 수 없었다. 얼마나 빨리 확장되는지, 확장된 상태가 얼마나 오래 가는지, 확장이 트래픽보다 느리면 무슨 일이 생기는지가 없었다.</p>
+</blockquote>
+<h3><code>A가 아니라 B</code>와 자기 글 해설</h3>
+<p>같은 글 1절이다. bold 인용 블록에 넣은 대구 문장과 "이 문장이 왜 중요한지는 조금 뒤에 드러납니다"라는 해설을 하나의 평서문으로 바꿨다.</p>
+<blockquote>
+<p>전: **Firestore는 Datastore의 다음 버전이 아니라, 같은 데이터 모델을 다른 저장 엔진 위에 다시 구현한 것이다.** 이 문장이 왜 중요한지는 조금 뒤에 드러납니다. 먼저 시간순으로 보겠습니다.</p>
+<p>후: Firestore를 이해하는 데 가장 도움이 된 사실은, Firestore가 Datastore와 같은 데이터 모델을 다른 저장 엔진 위에 다시 구현한 제품이라는 점이다. 시간순으로 보자.</p>
+</blockquote>
+<h3>반전 종결과 추상어</h3>
+<p>Firestore 2부 결론 부분이다. "거절한 것은 정책이었습니다"는 범인을 마지막에 공개하는 반전 문장이고, "저장 계층", "정책"은 실체가 없는 말이다. 실제 이름(admission control, split을 맡은 서버)으로 바꾸고 주어를 앞으로 뺐다.</p>
+<blockquote>
+<p>전: 용량은 부족하지 않았습니다. §12-3에서 본 대로 저장 계층은 멀쩡했고, 거절한 것은 정책이었습니다.</p>
+<p>후: 429를 낸 건 쓰기 admission control이었고, split을 맡은 서버는 §12-3에서 본 대로 여유가 있었다.</p>
+</blockquote>
+<h3>명사형 bullet을 문단으로</h3>
+<p>앞에서 본 Branchless 글이다. 한 생각을 잘게 쪼갠 bullet을 문단으로 풀고, <code>Fetch(인출)</code> 같은 괄호 번역을 뺐다. heading 구성과 이미지는 그대로다.</p>
+<blockquote>
+<p>후: CPU는 명령어 하나를 여러 단계로 나눠 처리한다. 앞 명령어가 다음 단계로 넘어가면 빈자리에 다음 명령어가 바로 들어간다. 명령어 하나가 끝나는 데 걸리는 시간은 같아도, 단위 시간에 끝나는 명령어 수가 늘어난다. 이게 pipelining이다.</p>
+<p>단계는 Fetch, Decode, Execute, Memory Access, Write Back 다섯 개다.</p>
+</blockquote>
+<h3>영어 직역</h3>
+<p>피드백 루프에서 짚은 두 문장이다. 코드를 어떻게 포장했는지가 아니라 무엇을 하는지를 쓰게 했다.</p>
+<blockquote>
+<p>전: Langfuse는 두 입구를 모두 받습니다.</p>
+<p>후: Langfuse는 OTel SDK(+ OTLP)로 보내든 Langfuse SDK로 보내든 다 받는다.</p>
+<p>전: Langfuse가 쓰는 우회법은 CTE로 감싸 <code>FINAL</code>을 떼고, <code>LIMIT 1 BY</code>로 직접 중복을 거르는 것입니다.</p>
+<p>후: Langfuse는 <code>FINAL</code>을 아예 빼고, 중복은 CTE 안에서 <code>LIMIT 1 BY</code>로 직접 거른다.</p>
+</blockquote>
+<h3>텍스트 도식</h3>
+<p>코드 블록 안이라도 내가 쓴 요약 도식은 산문과 같은 규칙으로 고쳤다. "정책"은 실제 메커니즘 이름으로, "되감긴다"(roll back의 직역)는 "줄어든다"로 바꿨다.</p>
+<div class="highlight"><pre><span></span><code>전
+읽기 확장(split)   구조다.  부하를 멈춰도 남는다.       약 24시간
+쓰기 허용량        정책이다. 부하를 멈추면 되감긴다.   40분 정지에 5배 축소
+
+후
+읽기 확장(split)   구조다.                 부하를 멈춰도 남는다.     약 24시간
+쓰기 허용량        admission control이다.  부하를 멈추면 줄어든다.   40분 정지에 5배 축소
+</code></pre></div>
+
+		<span class="post-tags">
+			Tags:
+			<ul>
+					<li><a href="https://blog.i544c.com/tag/ai.html" rel="tag">ai</a></li>
+					<li><a href="https://blog.i544c.com/tag/writing.html" rel="tag">writing</a></li>
+					<li><a href="https://blog.i544c.com/tag/claude-code.html" rel="tag">claude code</a></li>
+			</ul>
+		</span>
+
+</article>
+		</div>
+		<!-- Mermaid: .mermaid 블록이 있는 문서에서만 CDN 모듈을 불러온다 -->
+		<script type="module">
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+				// startOnLoad 는 쓰지 않는다. 동적 import 가 resolve 되는 시점이
+				// DOMContentLoaded 이후라 이벤트를 놓치는 경쟁 조건이 있다.
+				mermaid.initialize({
+					startOnLoad: false,
+					theme: 'neutral',
+					securityLevel: 'strict',
+					flowchart: { useMaxWidth: true },
+					sequence: { useMaxWidth: true }
+				});
+				await mermaid.run({ querySelector: '.mermaid' });
+			}
+		</script>
+	</body>
+</html>

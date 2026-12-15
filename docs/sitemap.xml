@@ -6,9 +6,16 @@ xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
 <url>
 <loc>https://blog.i544c.com/</loc>
-<lastmod>2026-12-15T15:59:34-00:00</lastmod>
+<lastmod>2026-12-15T16:19:34-00:00</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.5</priority>
+</url>
+
+<url>
+<loc>https://blog.i544c.com/ai-slop-sorireul-deudgo-beulrogeu-geul-26pyeoneul-airo-dasisseugi.html</loc>
+<lastmod>2026-12-15T18:00:00+09:00</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
 </url>
 
 <url>

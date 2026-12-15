@@ -11,7 +11,7 @@ Summary: CPU pipeline과 branch prediction이 틀렸을 때 드는 penalty를 �
 
 ![image.png](../images/Branchless_Programming/image.png)
 
-CPU는 명령어 하나를 여러 단계로 나눠 처리한다. 앞 명령어가 다음 단계로 넘어가면 빈자리에 다음 명령어를 바로 밀어 넣는다. 명령어 하나가 끝나는 데 걸리는 시간은 같아도, 단위 시간에 끝나는 명령어 수가 늘어난다. 이게 pipelining이다.
+CPU는 명령어 하나를 여러 단계로 나눠 처리한다. 앞 명령어가 다음 단계로 넘어가면 빈자리에 다음 명령어가 바로 들어간다. 명령어 하나가 끝나는 데 걸리는 시간은 같아도, 단위 시간에 끝나는 명령어 수가 늘어난다. 이게 pipelining이다.
 
 ![image.png](../images/Branchless_Programming/image%201.png)
 
